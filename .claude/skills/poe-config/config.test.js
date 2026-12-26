@@ -83,3 +83,31 @@ test('refuse une config sans le widget attendu', () => {
   config.widgets.pop()
   assert.throws(() => apply(config, settings, readSearches(readme)), /Widget absent/)
 })
+
+const waystone = ({ pack = 20, item = 12, monster = 19, mod = 'Monsters are Evasive', end = '' }) => `Rarity: Rare
+Waystone (Tier 15)
+Revives Available: 0 (augmented)
+Item Rarity: +${item}% (augmented)
+Pack Size: +${pack}% (augmented)
+Monster Rarity: +${monster}% (augmented)
+${mod}
+${end}`
+const matching = text => readSearches(readme).filter(search => [...search.text.matchAll(/"([^"]+)"/g)].every(([, part]) => part.startsWith('!')
+  ? !new RegExp(part.slice(1), 'i').test(text)
+  : new RegExp(part, 'i').test(text))).map(search => search.name)
+
+test('une waystone à 6 mods sans gros bonus est à corrompre', () => {
+  assert.deepStrictEqual(matching(waystone({ pack: 29 })), ['À corrompre'])
+})
+
+test('un seul gros bonus suffit pour la garder', () => {
+  assert.deepStrictEqual(matching(waystone({ pack: 30 })), ['Bonnes'])
+  assert.deepStrictEqual(matching(waystone({ pack: 100 })), ['Bonnes'])
+  assert.deepStrictEqual(matching(waystone({ item: 40 })), ['Bonnes'])
+  assert.deepStrictEqual(matching(waystone({ monster: 40 })), ['Bonnes'])
+})
+
+test('une waystone dangereuse ou déjà corrompue n\'est pas à corrompre', () => {
+  assert.deepStrictEqual(matching(waystone({ mod: '-6% maximum Player Resistances' })), ['Nulles'])
+  assert.deepStrictEqual(matching(waystone({ end: 'Corrupted' })), [])
+})

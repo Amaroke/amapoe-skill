@@ -59,7 +59,7 @@ Affiche les waystones à 6 mods, sans danger, mais sans gros bonus.
 Action : Vaal Orb, résultat aléatoire et irréversible.
 
 ```text
-"er 1[56]\)" "le: 0" "!corr|imum p|less r|of every|m rarity: \+([4-9].|1..)%|k size: \+(1[89]|[2-9].)%|r rarity: \+([4-9].|1..)%"
+"er 1[56]\)" "le: 0" "!corr|imum p|less r|of every|m rarity: \+([4-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([4-9].|1..)%"
 ```
 
 | Morceau | Effet |
@@ -75,7 +75,7 @@ Affiche les waystones à 6 mods, sans danger, avec au moins un gros bonus.
 Action : À jouer telles quelles.
 
 ```text
-"er 1[56]\)" "le: 0" "m rarity: \+([4-9].|1..)%|k size: \+(1[89]|[2-9].)%|r rarity: \+([4-9].|1..)%" "!imum p|less r|of every"
+"er 1[56]\)" "le: 0" "m rarity: \+([4-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([4-9].|1..)%" "!imum p|less r|of every"
 ```
 
 | Morceau | Effet |
@@ -100,7 +100,7 @@ Action : À jouer telles quelles.
 | Morceau | Seuil |
 | --- | --- |
 | `m rarity: \+([4-9].\|1..)%` | Item Rarity de 40 % ou plus |
-| `k size: \+(1[89]\|[2-9].)%` | Pack Size de 18 % ou plus |
+| `k size: \+([3-9].\|1..)%` | Pack Size de 30 % ou plus |
 | `r rarity: \+([4-9].\|1..)%` | Monster Rarity de 40 % ou plus |
 
 ## Syntaxe
