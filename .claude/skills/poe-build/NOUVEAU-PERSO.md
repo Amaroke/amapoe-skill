@@ -14,6 +14,6 @@
 https://poe.ninja/poe2/builds/<ligue>?class=<ascendance>&skills=<skill principal>
 ```
 
-6. Pour un perso à enregistrer, écrire `profil.md` avec les sections Priorités, Choix imposés, Objectifs en cours, Avancement, Farm, Règles du build, Conditions simulées et Cible. Reprendre la liste d'avancement de `persos/MyCharacter/profil.md`, tout à `inconnu`.
+6. Pour un perso à enregistrer, écrire `profil.md` avec les sections Priorités, Choix imposés, Objectifs en cours, Avancement, Règles du build, Conditions simulées et Cible. Reprendre la liste d'avancement de `persos/MyCharacter/profil.md`, tout à `inconnu`.
 
 Reprendre à l'étape 1 de SKILL.md, sans relire le perso ni le comparer.

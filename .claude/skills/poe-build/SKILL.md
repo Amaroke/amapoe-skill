@@ -1,6 +1,6 @@
 ---
 name: poe-build
-description: Analyse un perso PoE2 depuis son lien poe.ninja avec Path of Building. Conseille dans l'ordre passifs, gemmes, bonus et quêtes manqués, prochain achat avec ses filtres de trade, améliorations du stuff actuel et farm. Marche pour toutes les classes.
+description: Analyse un perso PoE2 depuis son lien poe.ninja avec Path of Building. Conseille dans l'ordre passifs, gemmes, bonus et quêtes manqués et prochain achat avec ses filtres de trade. Marche pour toutes les classes.
 disable-model-invocation: true
 argument-hint: "[plafond par achat en Divine Orbs] [nom du perso ou lien poe.ninja]"
 ---
@@ -9,7 +9,7 @@ argument-hint: "[plafond par achat en Divine Orbs] [nom du perso ou lien poe.nin
 
 Chaque perso enregistré a un dossier `persos/<nom>/` :
 
-- `profil.md` : ce qui dure. Liens, priorités, règles du build, conditions simulées, choix imposés, objectifs en cours, avancement, farm, cible.
+- `profil.md` : ce qui dure. Liens, priorités, règles du build, conditions simulées, choix imposés, objectifs en cours, avancement, cible.
 - `etat.md` : la dernière analyse seulement, réécrite en entier à chaque passage. L'historique est dans git.
 - `<nom>.xml` et `<nom>.json` : le build lu à la dernière analyse, pour la comparaison suivante.
 
@@ -79,7 +79,7 @@ node navigateur.js <dossier> <lien du perso>
 node donnees.js --verifier
 ```
 
-5. **Chercher sur le web**, à chaque lancement, sans ouvrir de fenêtre : WebSearch, puis `curl` pour lire une page. Trois sujets : les objectifs et quêtes restants du profil, les guides récents du même build, le farm du moment. Préférer Maxroll et les notes de patch. Un site qui vend de la monnaie ou des boosts ne compte que si une autre source confirme. Écarter ce qui date d'avant le patch actuel. Donner les liens utilisés dans la réponse.
+5. **Chercher sur le web**, à chaque lancement, sans ouvrir de fenêtre : WebSearch, puis `curl` pour lire une page. Deux sujets : les objectifs et quêtes restants du profil, les guides récents du même build. Préférer Maxroll et les notes de patch. Un site qui vend de la monnaie ou des boosts ne compte que si une autre source confirme. Écarter ce qui date d'avant le patch actuel. Donner les liens utilisés dans la réponse.
 
 6. **Lire les builds proches**, choisis à chaque analyse : niveau voisin, meilleurs en DPS et en EHP. Puis les lire avec `navigateur.js`.
 
@@ -95,7 +95,7 @@ node proches.js <recherche poe.ninja du profil> <niveau> <DPS> <EHP>
 node passifs.js <tree.nodes du joueur> [tree.nodes de la référence]
 ```
 
-8. **Gemmes et rotation.** Pour chaque skill : bon set d'armes, supports, niveau, qualité, esprit libre. Retirer chaque support du skill principal un par un, puis simuler des remplaçants à la place du plus faible. Déduire ensuite l'ordre des skills en combat, des gemmes et de leurs textes. Fini quand chaque skill est jugé et a un rôle, ou est signalé comme inutile.
+8. **Gemmes.** Pour chaque skill : bon set d'armes, supports, niveau, qualité, esprit libre. Retirer chaque support du skill principal un par un, puis simuler des remplaçants à la place du plus faible. Fini quand chaque skill est jugé, ou est signalé comme inutile.
 
 9. **Bonus et quêtes manqués.** Les récompenses de campagne sont des nœuds de l'arbre : comparer `tree.nodes` aux nœuds de `donnees/passifs.json`. Un bonus à choix a un nom sans texte, par exemple `Karui Lesson`, `Clan Relics` ou `Goddess of Justice` : le choix est dans `VariantOverride` du XML. Les `Boon` viennent des Remnants d'Expedition à dix runes. Compléter avec l'avancement du profil. Fini quand les trois prochains sont choisis, bonus permanents du perso d'abord, puis dans l'ordre de l'avancement.
 
@@ -123,11 +123,9 @@ node affixes.js --bases "Body Armour" str dex
 node prix.js <ligue> "soul-cores=Soul Core of Topotante" "unique-weapons=Skysliver"
 ```
 
-13. **Farm.** Une activité principale et une de rechange, selon le but et l'avancement du profil, avec ce que le perso supporte. Fini quand chacune a son réglage de carte et une source récente.
+13. **Enregistrer**, sauf pour le perso de quelqu'un d'autre : copier le XML et le JSON, réécrire `etat.md`, et déplacer dans le profil ce qui dure. Modifier la cible seulement avec une simulation. Lancer les tests, commit et push.
 
-14. **Enregistrer**, sauf pour le perso de quelqu'un d'autre : copier le XML et le JSON, réécrire `etat.md`, et déplacer dans le profil ce qui dure. Modifier la cible seulement avec une simulation. Lancer les tests, commit et push.
-
-`etat.md` contient, dans cet ordre : stats, changements, passifs, gemmes et rotation, bonus et quêtes, achats avec leur cascade, stuff actuel, farm, objets, non vérifié.
+`etat.md` contient, dans cet ordre : stats, changements, passifs, gemmes, bonus et quêtes, achats avec leur cascade, stuff actuel, objets, non vérifié.
 
 ## Règles
 
@@ -146,14 +144,14 @@ armure, évasion ou bouclier = (base + fixe) * (1 + somme des %) * 1.20
 
 ## Réponse
 
-Aucun tableau. Six sections, toujours dans cet ordre, une ligne par conseil avec son gain, les gratuits d'abord. Une section sans conseil tient en une ligne : « Rien à changer ».
+Aucun tableau. Quatre sections, toujours dans cet ordre, une ligne par conseil avec son gain, les gratuits d'abord. Une section sans conseil tient en une ligne : « Rien à changer ».
 
 1. **Passifs** : le nœud à prendre ou à retirer, et le set.
-2. **Gemmes** : le support, le niveau ou le réglage à changer. La rotation en une à trois lignes, seulement si elle change.
+2. **Gemmes** : le support, le niveau ou le réglage à changer.
 3. **Bonus et quêtes** : les trois prochains, avec leur récompense et l'endroit.
-4. **Équipement** : un achat détaillé, puis les deux suivants en une ligne chacun.
-5. **Stuff actuel** : qualité, runes, enchantement, catalyseurs, affixes libres, avec le prix quand il est lu.
-6. **Farm** : l'activité principale avec son réglage, puis celle de rechange.
+4. **Équipement** : une rune ou un enchantement seulement si le gain dépasse 5 % de DPS ou d'EHP, avec son prix, puis un achat détaillé, puis les deux suivants en une ligne chacun.
+
+Jamais de rotation, de farm, ni de rappel du stuff actuel : la qualité, les catalyseurs et les affixes libres restent dans `etat.md`.
 
 L'achat détaillé a cette forme :
 
