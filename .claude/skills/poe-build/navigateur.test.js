@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert')
 const http = require('node:http')
 const zlib = require('node:zlib')
-const { readCharacter } = require('./navigateur.js')
+const { readCharacter, readPage } = require('./navigateur.js')
 
 const xml = `<PathOfBuilding2><Build level="93" className="Witch" ascendClassName="Lich"><PlayerStat stat="Life" value="1500"/></Build>
 <Tree><Spec nodes="52,59" treeVersion="1_0"></Spec></Tree><Items><Item id="1">
@@ -37,6 +37,16 @@ test('explique ce que montre la page quand le code est absent', async () => {
   const page = await serve('<title>Vérification</title><p>Es-tu humain ?</p>')
   try {
     await assert.rejects(readCharacter(page.url, { headless: true, timeout: 2000 }), /Données introuvables.*Vérification/)
+  } finally {
+    page.close()
+  }
+})
+
+test('ouvre la fenêtre réduite dans la barre des tâches', async () => {
+  const page = await serve('<p>prêt</p>')
+  try {
+    const state = await readPage(page.url, { ready: 'document.body.innerText === "prêt"', extract: 'document.visibilityState', timeout: 10000 })
+    assert.strictEqual(state, 'hidden')
   } finally {
     page.close()
   }

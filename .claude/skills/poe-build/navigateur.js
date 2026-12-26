@@ -51,8 +51,7 @@ const readPage = async (url, { ready, extract, headless = false, timeout = 90000
     '--remote-debugging-port=0',
     '--no-first-run',
     '--no-default-browser-check',
-    ...(headless ? ['--headless=new'] : []),
-    'about:blank'
+    headless ? '--headless=new' : '--no-startup-window'
   ], { stdio: 'ignore' })
   const exited = new Promise(resolve => {
     browser.once('exit', resolve)
@@ -66,7 +65,7 @@ const readPage = async (url, { ready, extract, headless = false, timeout = 90000
     const [port, route] = fs.readFileSync(portFile, 'utf8').trim().split('\n')
     send = await connect(`ws://127.0.0.1:${port}${route}`)
 
-    const { targetId } = await send('Target.createTarget', { url })
+    const { targetId } = await send('Target.createTarget', headless ? { url } : { url, newWindow: true, windowState: 'minimized' })
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
     const evaluate = async expression => {
       const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, replMode: true, awaitPromise: true, returnByValue: true }, sessionId)
