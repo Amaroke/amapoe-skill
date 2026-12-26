@@ -28,7 +28,7 @@ Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `fi
 node .claude/skills/poe-config/config.js --verifier
 ```
 
-   Une ligne pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les deux : rien à faire, le dire et s'arrêter. Sinon, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
+   Une ligne pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les deux : le dire et passer à l'étape 7. Sinon, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
 3. **Appliquer** soi-même, sans demander au joueur :
 
 ```bash
@@ -46,6 +46,13 @@ git push
 ```
 
 6. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
+7. **Lister les différences avec NeverSink** à chaque lancement, même quand tout est à jour :
+
+```bash
+node .claude/skills/poe-config/config.js --differences
+```
+
+   Chaque ligne donne le changement, le palier, puis les objets. Dans la réponse, regrouper par effet pour le joueur, avec le nom des objets, dans cet ordre : masqué chez lui, affiché chez lui et masqué chez NeverSink avec le volume, volume changé, puis ce qui reste identique. Fini quand chaque ligne de la sortie est dans la réponse. Un groupe de plus de vingt objets peut se résumer par famille, avec ses exceptions.
 
 ## Garanties
 

@@ -2,8 +2,8 @@
   "filtre": {
     "nom": "Amaroke - Custom", "goldMinimum": 500,
     "paliers": { "b": 150, "c": 50, "d": 0, "t3": 50, "t4": 50, "t5": 50 },
-    "volumes": { "Vaal Orb": 100, "Exalted Orb": 50 },
-    "masques": ["Scroll of Wisdom", "Transmutation Shard", "Alchemy Shard", "Regal Shard", "Artificer's Shard", "Chance Shard"]
+    "volumes": { "Vaal Orb": 100, "Exalted Orb": 50, "Chaos Orb": 300, "Orb of Chance": 300 },
+    "masques": ["Scroll of Wisdom", "Transmutation Shard", "Alchemy Shard", "Regal Shard", "Artificer's Shard"]
   },
   "config": {
     "accountName": "Account#1234",

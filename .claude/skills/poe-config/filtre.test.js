@@ -3,7 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { build, newest, readLocal, update } = require('./filtre.js')
+const { build, compare, differences, newest, readLocal, update } = require('./filtre.js')
 
 const HEAD = level => `#${'='.repeat(20)}\n# NeverSink's Indepth Loot Filter - for Path of Exile 2\n#${'='.repeat(20)}\n# TYPE:     ${level}-NOM\n\n`
 const block = (state, tag, lines) => [`${state} # ${tag} !style`, ...lines.map(line => `\t${line}`)].join(state.startsWith('#') ? '\n#' : '\n')
@@ -129,6 +129,22 @@ test('prend la copie la plus récente', () => {
   assert.strictEqual(newest(undefined, github).text, 'github')
 })
 
+test('liste les objets masqués, affichés et changés de volume par rapport à NeverSink', () => {
+  const source = levels()
+  source[6] += '\nShow # $type->currency $tier->c\n\tBaseType == "Chance Shard" "Orb of Alchemy"\n\tPlayAlertSound 2 300\n\nShow # $type->currency->splinter $tier->t4\n\tStackSize >= 2\n\tBaseType == "Breach Splinter"\n\tPlayAlertSound 2 100\n'
+  const text = build(source, 500, { paliers: { c: 50, d: 0, t4: 40 }, volumes: { 'Exalted Orb': 60 }, masques: ['Chance Shard', 'Scroll of Wisdom'] })
+  assert.deepStrictEqual(differences(source[6], text), [
+    'MASQUE, currency c : Chance Shard',
+    'AFFICHE muet, currency->omen d : Omen of Gambling',
+    'AFFICHE muet, gold stack1, StackSize >= 500 : Gold',
+    'AFFICHE muet, sockets->general d : Greater Iron Rune, Greater Storm Rune',
+    'AFFICHE volume 60, currency d : Exalted Orb',
+    'VOLUME 100 vers 40, currency->splinter t4, StackSize >= 2 : Breach Splinter',
+    'VOLUME 300 vers 50, currency c : Orb of Alchemy'
+  ])
+  assert.deepStrictEqual(differences(source[6], source[6]), [])
+})
+
 const tempGame = t => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poe-filtre-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
@@ -157,6 +173,13 @@ test('vérifie sans écrire, écrit, puis se dit à jour', async t => {
   assert.ok(fs.existsSync(file))
   assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A JOUR')
   assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['Amaroke - Custom.filter', 'OnlineFilters'])
+})
+
+test('compare à la copie NeverSink la plus récente sans rien écrire', async t => {
+  const dir = tempGame(t)
+  const lines = await compare({ dir, settings, remote })
+  assert.ok(lines.includes('AFFICHE muet, gold stack1, StackSize >= 500 : Gold'))
+  assert.deepStrictEqual(fs.readdirSync(dir), ['OnlineFilters'])
 })
 
 test('garde l ancien filtre si GitHub échoue', async t => {

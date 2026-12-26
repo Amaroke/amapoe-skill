@@ -117,6 +117,37 @@ const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [] } 
   return print(masques.reduce(hideBase, tuned))
 }
 
+const soundOf = block => {
+  const volume = block.lines.map(line => line.match(/^\tPlayAlertSound \S+ (\d+)$/)?.[1]).find(Boolean)
+  return Number(volume ?? 0)
+}
+
+const describe = text => new Map(parse(text)
+  .filter(part => part.lines && !part.off && part.tier !== 'exhide')
+  .flatMap(part => {
+    const stack = part.lines.find(line => line.startsWith('\tStackSize '))?.trim()
+    const rule = [`${part.type} ${part.tier}`, stack].filter(Boolean).join(', ')
+    return basesOf(part).map(base => [`${rule} : ${base}`, { rule, base: base.slice(1, -1), shown: part.state === 'Show', volume: soundOf(part) }])
+  }))
+
+const differences = (source, text) => {
+  const [before, after] = [source, text].map(describe)
+  const groups = new Map()
+  for (const key of new Set([...after.keys(), ...before.keys()])) {
+    const { rule, base } = after.get(key) ?? before.get(key)
+    const [old, now] = [before, after].map(rules => rules.get(key) ?? { shown: false, volume: 0 })
+    const label = old.shown && !now.shown ? 'MASQUE'
+      : !old.shown && now.shown ? `AFFICHE ${now.volume ? `volume ${now.volume}` : 'muet'}`
+        : now.shown && old.volume !== now.volume ? `VOLUME ${old.volume} vers ${now.volume}` : null
+    if (!label) continue
+    const group = `${label}, ${rule}`
+    groups.set(group, [...(groups.get(group) ?? []), base])
+  }
+  const order = ['MASQUE', 'AFFICHE', 'VOLUME']
+  const rank = group => order.findIndex(word => group.startsWith(word))
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b) || (a < b ? -1 : 1)).map(([group, bases]) => `${group} : ${bases.join(', ')}`)
+}
+
 const newest = (local, github) => local && local.date > github.date ? local : github
 
 const readLocal = dir => {
@@ -151,11 +182,20 @@ const readGithub = async () => {
   })))
 }
 
-const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote = readGithub }) => {
+const readTexts = async (dir, remote) => {
   if (!fs.existsSync(dir)) throw new Error('Dossier du jeu absent : lance Path of Exile 2 une fois')
   const github = await remote()
   const local = readLocal(dir)
-  const texts = Object.fromEntries(Object.entries(github).map(([level, copy]) => [level, newest(local[level], copy).text]))
+  return Object.fromEntries(Object.entries(github).map(([level, copy]) => [level, newest(local[level], copy).text]))
+}
+
+const compare = async ({ dir = GAME, settings, remote = readGithub }) => {
+  const texts = await readTexts(dir, remote)
+  return differences(texts[6], build(texts, settings.goldMinimum, settings))
+}
+
+const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote = readGithub }) => {
+  const texts = await readTexts(dir, remote)
   const text = build(texts, settings.goldMinimum, settings)
   const stale = [dir, copyDir].filter(Boolean)
     .map(folder => path.join(folder, `${settings.nom}.filter`))
@@ -170,4 +210,4 @@ const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote
   return 'APPLIQUE'
 }
 
-module.exports = { build, newest, readLocal, update }
+module.exports = { build, compare, differences, newest, readLocal, update }

@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync, spawn } = require('node:child_process')
-const { update } = require('./filtre.js')
+const { compare, update } = require('./filtre.js')
 
 const ROOT = path.join(__dirname, '..', '..', '..')
 const CLOSE_TRIES = 10
@@ -118,6 +118,10 @@ const main = async args => {
       console.error(`${name} : ${error.message}`)
       process.exitCode = 1
     }
+  }
+  if (args.includes('--differences')) {
+    await attempt(settings.filtre.nom, async () => console.log((await compare({ settings: settings.filtre })).join('\n') || 'AUCUNE DIFFERENCE'))
+    return
   }
   await attempt('KALANDRA', () => kalandra(settings, checkOnly, custom))
   if (custom) return
