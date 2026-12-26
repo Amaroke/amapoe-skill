@@ -1,5 +1,5 @@
 {
-  "filtre": { "nom": "Amaroke - Custom", "goldMinimum": 500 },
+  "filtre": { "nom": "Amaroke - Custom", "goldMinimum": 500, "volumes": { "Vaal Orb": 100 } },
   "config": {
     "accountName": "Account#1234",
     "leagueId": "Conquerors of Wraeclast",

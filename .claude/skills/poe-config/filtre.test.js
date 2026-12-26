@@ -57,6 +57,14 @@ test('affiche le gold à partir du seuil et cache le reste', () => {
   assert.match(text, /^Hide # .*gold \$tier->any/m)
 })
 
+test('baisse le volume d une seule base et garde celui des autres', () => {
+  const source = levels()
+  source[6] += '\nShow # $type->currency $tier->b\n\tBaseType == "Chaos Orb" "Vaal Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n'
+  const text = build(source, 500, { 'Vaal Orb': 100 })
+  assert.match(text, /\nShow # .*tier->b\n\tBaseType == "Vaal Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 100\n\nShow # .*tier->b\n\tBaseType == "Chaos Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n/)
+  assert.throws(() => build(levels(), 500, { 'Vaal Orb': 100 }), /Vaal Orb/)
+})
+
 test('retire l en-tête en ligne et accepte les fins de ligne Windows', () => {
   const source = levels()
   source[6] = `#Online Item Filter\n#name:NeverSink-6\n${source[6]}`.replace(/\n/g, '\r\n')

@@ -8,7 +8,7 @@ argument-hint: "[rien pour appliquer, vérifier, ou le réglage à changer]"
 
 Ce repo est la source de la config :
 
-- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, mods dangereux, nom du filtre d'objets et gold minimum.
+- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, mods dangereux, nom du filtre d'objets, gold minimum et volume du son par objet, de 0 à 300.
 - `README.md` à la racine : les recherches waystones, copiées dans le widget Map rolling. Le nom de la section devient le nom de la recherche.
 
 ## Amaroke - Custom
