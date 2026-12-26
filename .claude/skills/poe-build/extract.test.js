@@ -21,7 +21,7 @@ Implicits: 1
 {prefix}Adds 5 to 149 Lightning Damage
 {prefix}{range:1}+(80-99) to maximum Life
 </Item><Slot name="Weapon 1" itemId="6"/><Slot name="Weapon 2" itemId="0"/></Items>
-<Skills><SkillSet id="1"><Skill enabled="true" label=""/><Skill enabled="true" label=""/><Skill enabled="false"><Gem nameSpec="Vide" level="1" enabled="true"/></Skill><Skill enabled="true"><Gem nameSpec="Charged Slash" level="20" quality="10" enabled="true"/><Gem nameSpec="Rage" level="1" quality="0" enabled="true"/></Skill><Skill enabled="false"><Gem nameSpec="Vide" level="1" quality="0" enabled="true"/></Skill></SkillSet></Skills></PathOfBuilding2>`
+<Skills><SkillSet id="1"><Skill enabled="true" label=""/><Skill enabled="true" label=""/><Skill enabled="false"><Gem nameSpec="Vide" level="1" enabled="true"/></Skill><Skill enabled="true" set1="true" set2="false" set3="true"><Gem nameSpec="Charged Slash" level="20" quality="10" enabled="true"/><Gem nameSpec="Rage" level="1" quality="0" enabled="true"/></Skill><Skill enabled="false"><Gem nameSpec="Vide" level="1" quality="0" enabled="true"/></Skill></SkillSet></Skills></PathOfBuilding2>`
 
 const run = async () => {
   const code = zlib.deflateSync(Buffer.from(xml)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_')
@@ -56,6 +56,10 @@ test('expose les passifs', async () => {
 test('donne le build et ses skills actifs', async () => {
   const { build, skills, stats } = await run()
   assert.deepEqual(build, { level: 88, class: 'Duelist', ascendancy: 'Master at Arms' })
-  assert.deepEqual(skills, [['Charged Slash 20', 'Rage 1']])
+  assert.deepEqual(skills, [{ sets: [1, 3], gems: ['Charged Slash 20/10', 'Rage 1'] }])
   assert.equal(stats.EnergyShield, 40)
+})
+
+test('garde le build brut pour le simulateur', async () => {
+  assert.equal((await run()).xml, xml)
 })

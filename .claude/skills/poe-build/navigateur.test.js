@@ -36,7 +36,7 @@ test('lit un perso dont le code arrive après le chargement', async () => {
 test('explique ce que montre la page quand le code est absent', async () => {
   const page = await serve('<title>Vérification</title><p>Es-tu humain ?</p>')
   try {
-    await assert.rejects(readCharacter(page.url, { headless: true, timeout: 2000 }), /Code introuvable.*Vérification/)
+    await assert.rejects(readCharacter(page.url, { headless: true, timeout: 2000 }), /Données introuvables.*Vérification/)
   } finally {
     page.close()
   }

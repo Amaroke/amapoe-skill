@@ -27,7 +27,10 @@ const tree = { nodes: attr(spec, 'nodes'), sets }
 const head = (xml.match(/<Build [^>]*>/) || [''])[0]
 const build = { level: +attr(head, 'level'), class: attr(head, 'className'), ascendancy: attr(head, 'ascendClassName') }
 const skills = (xml.match(/<Skill [^>]*enabled="true"[^>]*(?<!\/)>[\s\S]*?<\/Skill>/g) || [])
-  .map(group => (group.match(/<Gem [^>]*>/g) || []).filter(gem => attr(gem, 'enabled') !== 'false').map(gem => `${attr(gem, 'nameSpec')} ${attr(gem, 'level')}`))
-  .filter(group => group.length)
-const result = { build, stats, skills, items, empty, tree }
+  .map(group => ({
+    sets: [1, 2, 3].filter(set => attr(group.match(/<Skill [^>]*>/)[0], `set${set}`) !== 'false'),
+    gems: (group.match(/<Gem [^>]*>/g) || []).filter(gem => attr(gem, 'enabled') !== 'false').map(gem => `${attr(gem, 'nameSpec')} ${attr(gem, 'level')}${+attr(gem, 'quality') ? `/${attr(gem, 'quality')}` : ''}`)
+  }))
+  .filter(({ gems }) => gems.length)
+const result = { build, stats, skills, items, empty, tree, xml }
 result

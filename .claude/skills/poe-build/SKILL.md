@@ -1,6 +1,6 @@
 ---
 name: poe-build
-description: Analyse un perso PoE2 depuis son lien poe.ninja, donne les trois prochains achats avec leurs filtres de trade et corrige runes et passifs. Marche pour toutes les classes.
+description: Analyse un perso PoE2 depuis son lien poe.ninja avec Path of Building. Donne les trois prochains achats avec leurs filtres de trade, corrige runes, passifs et gemmes, et décrit la rotation. Marche pour toutes les classes.
 disable-model-invocation: true
 argument-hint: "[lien poe.ninja, ou nom d'un perso enregistré]"
 ---
@@ -9,74 +9,114 @@ argument-hint: "[lien poe.ninja, ou nom d'un perso enregistré]"
 
 Chaque perso enregistré a un dossier `persos/<nom>/` :
 
-- `profil.md` : lien, référence, priorités, budget, règles du build, cible.
-- `etat.md` : la dernière analyse, remplacée à chaque passage. L'historique est dans git.
+- `profil.md` : ce qui dure. Liens, priorités, budget, règles du build, conditions simulées, choix du joueur, cible.
+- `etat.md` : la dernière analyse seulement, réécrite en entier à chaque passage. L'historique est dans git.
+- `<nom>.xml` et `<nom>.json` : le build lu à la dernière analyse, pour la comparaison suivante.
 
 Tout ce qui est propre à un build va dans son profil, jamais dans ce fichier.
 
 ## Choisir le perso
 
-- **Nom ou lien d'un perso enregistré** : lire ses deux fichiers.
+- **Nom ou lien d'un perso enregistré** : lire `profil.md` et `etat.md`.
 - **Sans argument** : prendre le perso enregistré s'il est seul, sinon demander lequel.
-- **Lien inconnu** : faire l'étape 1, puis poser avec AskUserQuestion les questions que le lien ne tranche pas :
-  1. À qui est le perso : au joueur, à enregistrer, ou à quelqu'un d'autre, sans rien écrire.
-  2. Le guide ou le perso de référence. À défaut, un perso de même ascendance et même skill principal, mieux classé sur poe.ninja.
-  3. Les priorités, dans l'ordre.
-  4. Le budget par achat.
+- **Lien inconnu** : suivre [NOUVEAU-PERSO.md](NOUVEAU-PERSO.md).
 
-  Une question sautée prend la valeur par défaut. Priorités par défaut : résistances élémentaires au maximum, vitesse de déplacement, vie ou bouclier d'énergie, résistance chaos, dégâts du skill principal. Budget par défaut : non précisé.
+## Simuler
 
-  Déduire ensuite les règles du build des keystones, des skills et de l'ascendance : conversions de défense, tags du skill principal, affixes morts. Pour un perso à enregistrer, écrire `profil.md` avec les sections Priorités, Règles du build, Cible et Repères.
+Path of Building est la source de tous les gains annoncés. `simuler.js` part du build lu, applique des changements et donne les stats avant et après, avec les alertes de prérequis, de résistance et d'esprit :
+
+```bash
+node simuler.js <perso.xml> <demande.json>
+```
+
+Chaque variante repart du build de départ. Mettre toutes les variantes d'une étape dans une seule demande, et lancer les demandes indépendantes en parallèle :
+
+```json
+{
+  "principal": "Charged Slash",
+  "set": 1,
+  "config": { "conditionLeeching": true, "conditionEnemyShocked": true },
+  "variantes": [
+    { "nom": "épée", "changements": [{ "emplacement": "Weapon 2", "objet": "Rarity: RARE\nEssai\nHoly Longsword\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nImplicits: 0\n150% increased Physical Damage\n20% increased Attack Speed" }] },
+    { "nom": "runes", "changements": [{ "emplacement": "Gloves", "runes": ["Perfect Body Rune"] }] },
+    { "nom": "enchantement", "changements": [{ "emplacement": "Amulet", "enchantement": "Frazzled" }] },
+    { "nom": "gemmes", "changements": [{ "skill": "Charged Slash", "retirer": ["Rage III"], "ajouter": ["Rapid Attacks II"], "niveau": 20, "qualite": 20, "sets": [1] }] },
+    { "nom": "passifs", "changements": [{ "passifs": { "set": 0, "retirer": [58827], "ajouter": [27950], "attributs": { "14340": "Strength" } } }] }
+  ],
+  "passifs": { "set": 0, "points": 4 }
+}
+```
+
+- `principal` et `set` : le skill mesuré et le set d'armes actif. À donner pour juger un skill secondaire.
+- `config` : les conditions de combat, prises dans le profil. Un nom inconnu renvoie les noms proches. `config` marche aussi comme changement d'une variante, avec `niveauPerso` et `vide` pour retirer un objet.
+- `ajouter` un passif prend aussi son chemin, `retirer` enlève aussi sa suite.
+- `passifs` à la racine classe les notables à portée et les passifs les moins utiles. `set` vaut 0 pour les points communs, 1 à 3 pour les points d'un set.
+- Un objet s'écrit avec ses implicites d'abord, leur nombre dans `Implicits`, puis ses affixes sans fourchette.
+
+**Un gain nul veut dire « non mesuré », pas « inutile »** : rage déjà au maximum, zone, durée, étourdissement, effet déclenché. Chercher la condition à activer. S'il n'y en a pas, juger sur le texte et l'écrire.
 
 ## Étapes
 
-1. **Lire le perso** et sa référence, soi-même, sans rien demander au joueur :
+1. **Lire le perso**, soi-même, dans le dossier temporaire de la session :
 
 ```bash
-node navigateur.js <lien du perso> <lien de la référence>
+node navigateur.js <dossier> <lien du perso>
 ```
 
-   Le script ouvre Chrome ou Edge dans un profil séparé, lit chaque page et referme. Il attend 90 secondes : si la page affiche une vérification, demander au joueur de la valider dans la fenêtre, ne pas la contourner. Sortie longue : l'écrire dans le dossier temporaire de la session. Fini quand chaque emplacement a un objet ou est noté vide, et que les passifs sont lus. En dernier recours, demander au joueur de coller le code Path of Building.
-2. **Comparer à `etat.md`**, s'il existe. Fini quand chaque objet changé et chaque écart de stat est relevé.
-3. **Vérifier la fraîcheur.** Si la commande répond `A METTRE A JOUR`, relancer sans l'option, puis lancer les tests. Relire le guide s'il a changé depuis la date du profil.
+   Le script ouvre Chrome ou Edge dans un profil séparé et attend 90 secondes. Si la page affiche une vérification, demander au joueur de la valider dans la fenêtre. Fini quand le DPS et l'EHP simulés sans changement sont à moins de 2 % de ceux de poe.ninja. Sinon, le dire dans la réponse.
+
+2. **Comparer** le nouveau JSON à celui du profil, et les conseils de `etat.md` à ce qui a été fait. Fini quand chaque objet, gemme, passif et stat changé est relevé.
+
+3. **Vérifier la fraîcheur.** Sur `A METTRE A JOUR`, relancer sans l'option puis lancer les tests : Path of Building suit la même version.
 
 ```bash
 node donnees.js --verifier
 ```
 
-4. **Noter chaque emplacement en pourcentage.** Moyenne des affixes, chacun valant son jet divisé par son palier max, et 0 s'il est mort ou libre. Diviseur : 6 pour un rare, 4 pour un joyau rare, 2 pour un charme ou une flasque. Un unique se juge par son utilité, sans note. Fini quand les sets d'armes utilisés, joyaux, charmes et flasques ont aussi leur note. Les paliers, les libellés de trade et les runes possibles d'une base :
+4. **Lire les builds proches**, choisis à chaque analyse : niveau voisin, meilleurs en DPS et en EHP. Puis les lire avec `navigateur.js`.
+
+```bash
+node proches.js <recherche poe.ninja du profil> <niveau> <DPS> <EHP>
+```
+
+   Ils servent à trouver des idées, à simuler ensuite sur le perso. Écarter ce que le budget ou les choix du joueur excluent. Fini quand chaque écart de gemme, de rune, de base et de notable a été simulé ou écarté. Sans résultat, continuer sans.
+
+5. **Équipement.** Pour chaque emplacement, simuler un remplaçant réaliste : quatre à cinq bons affixes, sous leur palier max. Fini quand chaque emplacement, joyaux et sets secondaires compris, a son gain. Paliers, libellés de trade et runes d'une base, puis bases d'un type par attributs :
 
 ```bash
 node affixes.js "Champion Helm"
-```
-
-5. **Diagnostiquer les runes et l'enchantement d'amulette.** Pour chaque châsse, comparer la rune à la liste de la même commande. Une rune de résistance est un défaut quand un autre élément a du surplus gaspillé. Fini quand chaque châsse est jugée.
-6. **Diagnostiquer les passifs.** Le deuxième argument est facultatif. Contrôler aussi les points d'ascendance manquants sur 8, les attributs sous leur prérequis (`Str`, `Dex`, `Int` contre `ReqStr`, `ReqDex`, `ReqInt`) et les joyaux. Fini quand chaque écart est classé : à corriger, à prendre aux prochains niveaux, ou choix valable.
-
-```bash
-node passifs.js <tree.nodes du joueur> <tree.nodes de la référence>
-```
-
-7. **Choisir trois achats**, dans l'ordre où les faire : les emplacements qui servent le mieux les priorités du profil par rapport à leur coût probable et au budget. Chaque achat suppose les précédents faits, au minimum de leurs seuils. Calculer les seuils à partir des pertes réelles : après l'échange, résistances élémentaires, Force, Dextérité, Intelligence et Esprit restent au-dessus de leurs minimums. Fini quand chaque seuil est justifié par une perte ou par un gain chiffré. Pour comparer les bases d'un type, par attributs :
-
-```bash
 node affixes.js --bases "Body Armour" str dex
 ```
 
-8. **Enregistrer**, sauf pour le perso de quelqu'un d'autre. Remplacer `etat.md` : stats, objets avec leur note, achats conseillés, défauts de runes et de passifs. Modifier la cible du profil seulement si une source ou un calcul le justifie. Commit et push.
+6. **Runes et enchantement.** Simuler, pour chaque châsse, les meilleures runes de la liste de la base, et trois à cinq notables pour l'amulette. Une rune de résistance est un défaut quand le surplus la couvre. Fini quand chaque châsse est jugée.
 
-## Règles de calcul
+7. **Passifs.** Classer les points communs, puis chaque set avec le skill qu'il sert. Contrôler les points libres : l'ascendance va à 8, et les sets doivent avoir le même nombre de points. Fini quand chaque point libre a un nœud, et que les deux ou trois prochains niveaux sont planifiés. Noms et textes des nœuds, écarts avec un build proche :
+
+```bash
+node passifs.js <tree.nodes du joueur> [tree.nodes de la référence]
+```
+
+8. **Gemmes.** Pour chaque skill : bon set d'armes, supports, niveau, qualité, esprit libre. Retirer chaque support du skill principal un par un, puis simuler des remplaçants à la place du plus faible. Fini quand chaque skill est jugé.
+
+9. **Rotation.** L'ordre des skills en combat : buffs, montée des ressources, dégâts, et le set d'armes de chacun. La déduire des gemmes et de leurs textes, et respecter les choix du joueur. Fini quand chaque skill actif a un rôle ou est signalé comme inutile.
+
+10. **Choisir trois achats**, dans l'ordre où les faire : le meilleur gain sur les priorités du profil, par rapport à la difficulté probable à trouver l'objet et au budget. Les simuler en cascade, chacun avec les précédents faits et seulement aux minimums annoncés. Fini quand la cascade ne déclenche aucune alerte et garde les minimums du profil. Une alerte se corrige en relevant un seuil ou se signale dans la réponse.
+
+11. **Enregistrer**, sauf pour le perso de quelqu'un d'autre : copier le XML et le JSON, réécrire `etat.md`, et déplacer dans le profil ce qui dure. Modifier la cible seulement avec une simulation. Lancer les tests, commit et push.
+
+`etat.md` contient, dans cet ordre : stats, changements, objets, achats avec leur cascade, runes, passifs, gemmes, rotation, non vérifié.
+
+## Règles
 
 - Un rare a 3 préfixes et 3 suffixes. Un objet conseillé utilise uniquement des affixes présents pour sa base.
-- Après la campagne, l'équipement et les passifs doivent apporter 130 par résistance élémentaire : 75 + 60 de pénalité, moins 5 de quête. Le chaos n'a pas de pénalité : 75.
-- Valeurs affichées en boutique, à 20 % de qualité :
+- Le filtre de trade du DPS ou de la défense se calcule à 20 % de qualité, sans les runes :
 
 ```text
 DPS physique = (min + max) / 2 * (1 + somme des % physiques) * 1.20 * attaques par seconde
 armure, évasion ou bouclier = (base + fixe) * (1 + somme des %) * 1.20
 ```
 
-- Aucun moteur de simulation ici : présenter les gains comme calculés à la main, et les DPS et EHP de poe.ninja comme mesurés.
+- Les prix ne sont pas lus : ne pas en annoncer.
 
 ## Réponse
 
@@ -88,9 +128,9 @@ Vise : <stat> <minimum>+, <stat> <minimum>+, <stat> <minimum>+, <stat> <minimum>
 Gain : <deux ou trois stats, avant → après>
 ```
 
-Quatre stats au plus, de la plus à la moins importante, avec le minimum seul. Une stat secondaire du profil va en « Idéalement » quand un affixe est libre : c'est le premier filtre à relâcher. Pour une armure ou une arme, la défense totale ou le DPS total compte comme une stat. Ajouter une ligne « Attention » seulement si l'échange casse une résistance ou un prérequis.
+Quatre stats au plus, de la plus à la moins importante, avec le minimum seul. Une stat secondaire va en « Idéalement » quand un affixe est libre : c'est le premier filtre à relâcher. Pour une armure ou une arme, la défense totale ou le DPS total compte comme une stat. Ajouter une ligne « Attention » seulement si l'échange casse une résistance ou un prérequis.
 
-Sous chaque achat, donner de quoi remplir la recherche du site de trade : la base, puis chaque stat, chacune seule dans son bloc de code pour être copiée d'un clic, avec le minimum à saisir écrit juste au-dessus. Pour une armure, dire la catégorie et le minimum du filtre d'équipement à la place de la base.
+Sous chaque achat, donner de quoi remplir la recherche du site de trade : la base, puis chaque stat, chacune seule dans son bloc de code pour être copiée d'un clic, avec le minimum à saisir écrit juste au-dessus. Pour une armure ou une arme, dire la catégorie et le minimum du filtre d'équipement.
 
 Prendre le libellé exact, après `=>` dans `affixes.js`. Un affixe « reduced » se cherche en « increased » avec une valeur négative. Pour la vie, les attributs et les résistances, préférer les totaux du site, qui comptent aussi l'implicite, à ajouter au minimum :
 
@@ -98,9 +138,11 @@ Prendre le libellé exact, après `=>` dans `affixes.js`. Un affixe « reduced �
 node affixes.js --totaux
 ```
 
-Ensuite, une ligne par correction :
+Ensuite, une ligne par correction, avec son gain, les gratuites d'abord :
 
-- **Runes** : la rune à mettre, l'emplacement, le gain.
-- **Passifs** : le nœud à prendre ou la correction à faire.
+- **Gemmes** : le support ou le réglage à changer.
+- **Passifs** : le nœud à prendre ou à retirer, et le set.
+- **Runes** : la rune à mettre et l'emplacement.
+- **Rotation** : une à trois lignes.
 
-Les notes, les pertes et les calculs restent dans `etat.md`, pas dans la réponse.
+Terminer par ce qui n'est pas mesuré, s'il change une décision. Le reste va dans `etat.md`.

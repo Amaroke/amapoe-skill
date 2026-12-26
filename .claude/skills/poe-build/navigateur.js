@@ -7,6 +7,8 @@ const EXTRACT = fs.readFileSync(path.join(__dirname, 'extract.js'), 'utf8')
 const READY = "[...document.querySelectorAll('input')].some(input => /^e[JN][\\w+/=-]{200,}$/.test(input.value))"
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
+const fileName = url => decodeURIComponent(new URL(url).pathname.split('/').pop()).replace(/[<>:"/\\|?*]/g, '_')
+
 const findBrowser = () => {
   const roots = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean)
   const found = ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe']
@@ -42,7 +44,7 @@ const connect = async url => {
   })
 }
 
-const readCharacter = async (url, { headless = false, timeout = 90000 } = {}) => {
+const readPage = async (url, { ready, extract, headless = false, timeout = 90000 }) => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'poe-build-'))
   const browser = spawn(findBrowser(), [
     `--user-data-dir=${profile}`,
@@ -73,11 +75,11 @@ const readCharacter = async (url, { headless = false, timeout = 90000 } = {}) =>
     }
 
     const limit = Date.now() + timeout
-    while (!await evaluate(READY).catch(() => false)) {
-      if (Date.now() > limit) throw new Error(`Code introuvable, la page affiche : ${await evaluate("document.title + ' | ' + document.body.innerText.slice(0, 300)")}`)
+    while (!await evaluate(ready).catch(() => false)) {
+      if (Date.now() > limit) throw new Error(`Données introuvables, la page affiche : ${await evaluate("document.title + ' | ' + document.body.innerText.slice(0, 300)")}`)
       await sleep(500)
     }
-    return await evaluate(EXTRACT)
+    return await evaluate(extract)
   } finally {
     if (send) await send('Browser.close').catch(() => {})
     await Promise.race([exited, sleep(5000).then(() => browser.kill())])
@@ -87,14 +89,22 @@ const readCharacter = async (url, { headless = false, timeout = 90000 } = {}) =>
   }
 }
 
-module.exports = { readCharacter }
+const readCharacter = (url, options) => readPage(url, { ...options, ready: READY, extract: EXTRACT })
+
+module.exports = { readPage, readCharacter }
 
 if (require.main === module) {
-  const urls = process.argv.slice(2)
+  const [folder, ...urls] = process.argv.slice(2)
   const read = async () => {
-    if (!urls.length || urls.some(url => !/^https:\/\/poe\.ninja\/poe2\//.test(url))) throw new Error('Usage : node navigateur.js <lien poe.ninja> [lien de la référence]')
+    if (!urls.length || urls.some(url => !/^https:\/\/poe\.ninja\/poe2\//.test(url))) throw new Error('Usage : node navigateur.js <dossier> <lien poe.ninja> [autres liens]')
     const results = await Promise.all(urls.map(url => readCharacter(url)))
-    console.log(JSON.stringify(results, null, 1))
+    fs.mkdirSync(folder, { recursive: true })
+    results.forEach(({ xml, ...character }, i) => {
+      const file = path.join(folder, fileName(urls[i]))
+      fs.writeFileSync(`${file}.xml`, xml)
+      fs.writeFileSync(`${file}.json`, `${JSON.stringify(character, null, 1)}\n`)
+      console.log(`${file}.json et .xml : niveau ${character.build.level}, DPS ${Math.round(character.stats.TotalDPS)}, EHP ${Math.round(character.stats.TotalEHP)}`)
+    })
   }
   read().catch(error => {
     console.error(error.message)
