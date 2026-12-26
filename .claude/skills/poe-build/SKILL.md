@@ -31,6 +31,8 @@ Path of Building est la source de tous les gains annoncés. `simuler.js` part du
 node simuler.js <perso.xml> <demande.json>
 ```
 
+**Tout recalculer à chaque lancement**, avec le profil tel qu'il est maintenant, même si le perso n'a pas bougé : un choix imposé, une condition ou une priorité modifiés changent les gains, le classement et la cascade. Les chiffres de `etat.md` servent seulement à comparer. Si le joueur modifie le profil en cours d'analyse, resimuler ce qui en dépend avant de répondre. Fini quand chaque gain annoncé ou enregistré vient d'une simulation faite depuis la dernière modification du profil.
+
 Chaque variante repart du build de départ. Mettre toutes les variantes d'une étape dans une seule demande, et lancer les demandes indépendantes en parallèle :
 
 ```json
