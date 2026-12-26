@@ -1,4 +1,5 @@
 {
+  "filtre": { "nom": "NeverSink-7", "goldMinimum": 500 },
   "config": {
     "accountName": "Account#1234",
     "leagueId": "Conquerors of Wraeclast",

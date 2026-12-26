@@ -1,0 +1,119 @@
+const test = require('node:test')
+const assert = require('node:assert')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { build, newest, readLocal, update } = require('./filtre.js')
+
+const HEAD = level => `#${'='.repeat(20)}\n# NeverSink's Indepth Loot Filter - for Path of Exile 2\n#${'='.repeat(20)}\n# TYPE:     ${level}-NOM\n\n`
+const block = (state, tag, lines) => [`${state} # ${tag} !style`, ...lines.map(line => `\t${line}`)].join(state.startsWith('#') ? '\n#' : '\n')
+const gold = state => [
+  block('Show', '%D6 $type->gold $tier->stack2', ['StackSize >= 2000', 'BaseType == "Gold"', 'SetFontSize 40']),
+  block(state, '%D5 $type->gold $tier->stack1', ['StackSize >= 650', 'BaseType == "Gold"', 'PlayEffect Orange Temp']),
+  block('Hide', '%H3 $type->gold $tier->any', ['BaseType == "Gold"'])
+]
+const orb = (state, style) => block(state, '%D5 $type->currency $tier->d', ['Class == "Stackable Currency"', 'BaseType == "Exalted Orb"', ...style])
+const scroll = (state, style) => block(state, '%H1 $type->currency $tier->supplieslow', ['Class == "Stackable Currency"', 'BaseType == "Scroll of Wisdom"', ...style])
+const omen = (state, style) => block(state, '%H5 $type->currency->omen $tier->d', ['Class == "Omen"', 'BaseType == "Omen of Gambling"', ...style])
+const rest = [
+  block('Hide', '$type->currency $tier->exhide', ['Class == "Stackable Currency"', 'BaseType == "Exalted Orb"', 'SetFontSize 18']),
+  block('Hide', '$type->sockets->general $tier->d', ['Class == "Augment"', 'BaseType == "Iron Rune"']),
+  block('Show', '$type->currency $tier->restex', ['Class == "Stackable Currency"', 'SetFontSize 45'])
+]
+const filter = (level, blocks) => `${HEAD(level)}${blocks.join('\n\n')}\n`
+const levels = () => ({
+  6: filter(6, [...gold('#Show'), orb('Hide', ['SetFontSize 40']), scroll('Hide', ['SetFontSize 35']), omen('Hide', ['SetFontSize 40']), ...rest]),
+  5: filter(5, [...gold('Show'), orb('Show', ['SetFontSize 41', 'PlayAlertSound 2 300']), scroll('Hide', ['SetFontSize 35']), omen('Show', ['PlayEffect White']), ...rest]),
+  4: filter(4, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Hide', ['SetFontSize 35']), omen('Show', ['PlayEffect White']), ...rest]),
+  1: filter(1, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Show', ['SetFontSize 36']), omen('Show', ['PlayEffect White']), ...rest])
+})
+
+test('affiche les currencies cachées avec le style du niveau le plus strict qui les montre', () => {
+  const text = build(levels(), 500)
+  assert.match(text, /\nShow # %D5 \$type->currency \$tier->d !style\n\tClass == "Stackable Currency"\n\tBaseType == "Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 300\n/)
+  assert.match(text, /\nShow # %H1 .*supplieslow !style\n\tClass.*\n\tBaseType == "Scroll of Wisdom"\n\tSetFontSize 36\n/)
+  assert.match(text, /\nShow # .*omen \$tier->d !style\n\tClass == "Omen"\n\tBaseType.*\n\tPlayEffect White\n/)
+})
+
+test('ne laisse aucune currency cachée et garde le reste du niveau 6', () => {
+  const text = build(levels(), 500)
+  assert.doesNotMatch(text, /^Hide.*\$type->currency/m)
+  assert.match(text, /^Hide # \$type->sockets->general/m)
+  assert.match(text, /^Show # \$type->currency \$tier->restex/m)
+})
+
+test('affiche le gold à partir du seuil et cache le reste', () => {
+  const text = build(levels(), 500)
+  assert.match(text, /\nShow # .*gold \$tier->stack1 !style\n\tStackSize >= 500\n\tBaseType == "Gold"\n\tPlayEffect Orange Temp\n/)
+  assert.match(text, /\tStackSize >= 2000\n/)
+  assert.match(text, /^Hide # .*gold \$tier->any/m)
+})
+
+test('retire l en-tête en ligne et accepte les fins de ligne Windows', () => {
+  const source = levels()
+  source[6] = `#Online Item Filter\n#name:NeverSink-6\n${source[6]}`.replace(/\n/g, '\r\n')
+  const text = build(source, 500)
+  assert.ok(text.startsWith('#='))
+  assert.doesNotMatch(text, /Online Item Filter|\r/)
+})
+
+test('refuse un format inattendu', () => {
+  const sansGold = levels()
+  sansGold[6] = sansGold[6].replace(/stack1/g, 'autre')
+  assert.throws(() => build(sansGold, 500), /gold/)
+  const sansCurrency = levels()
+  sansCurrency[6] = filter(6, gold('#Show'))
+  assert.throws(() => build(sansCurrency, 500), /currency/)
+  const sansStyle = levels()
+  for (const level of [5, 4, 1]) sansStyle[level] = sansStyle[level].replace(/supplieslow/g, 'autre')
+  assert.throws(() => build(sansStyle, 500), /supplieslow/)
+  const autreType = levels()
+  autreType[6] += '\nHide # $type->nouveau $tier->x\n\tClass == "Stackable Currency"\n'
+  assert.throws(() => build(autreType, 500), /cachée/)
+})
+
+test('prend la copie la plus récente', () => {
+  const local = { text: 'local', date: new Date('2026-12-26T17:00:00Z') }
+  const github = { text: 'github', date: new Date('2026-12-25T18:00:00Z') }
+  assert.strictEqual(newest(local, github).text, 'local')
+  assert.strictEqual(newest({ ...local, date: new Date('2026-12-18') }, github).text, 'github')
+  assert.strictEqual(newest(undefined, github).text, 'github')
+})
+
+const tempGame = t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poe-filtre-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(dir, 'OnlineFilters'))
+  return dir
+}
+
+test('reconnaît les copies locales par leur niveau et ignore les autres filtres', t => {
+  const dir = tempGame(t)
+  fs.writeFileSync(path.join(dir, 'OnlineFilters', 'abc'), `#lastUpdate:2026-12-26T17:23:58Z\n${levels()[6]}`)
+  fs.writeFileSync(path.join(dir, 'OnlineFilters', 'def'), 'Show\n')
+  const local = readLocal(dir)
+  assert.deepStrictEqual(Object.keys(local), ['6'])
+  assert.strictEqual(local[6].date.toISOString(), '2026-12-26T17:23:58.000Z')
+})
+
+const settings = { nom: 'NeverSink-7', goldMinimum: 500 }
+const remote = async () => Object.fromEntries(Object.entries(levels()).map(([level, text]) => [level, { text, date: new Date('2026-12-25') }]))
+
+test('vérifie sans écrire, écrit, puis se dit à jour', async t => {
+  const dir = tempGame(t)
+  const file = path.join(dir, 'NeverSink-7.filter')
+  assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A CHANGER')
+  assert.ok(!fs.existsSync(file))
+  assert.strictEqual(await update({ dir, settings, remote }), 'APPLIQUE')
+  assert.ok(fs.existsSync(file))
+  assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A JOUR')
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['NeverSink-7.filter', 'OnlineFilters'])
+})
+
+test('garde l ancien filtre si GitHub échoue', async t => {
+  const dir = tempGame(t)
+  const file = path.join(dir, 'NeverSink-7.filter')
+  fs.writeFileSync(file, 'ancien')
+  await assert.rejects(update({ dir, settings, remote: async () => { throw new Error('GitHub injoignable') } }), /injoignable/)
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), 'ancien')
+})

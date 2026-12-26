@@ -1,6 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync, spawn } = require('node:child_process')
+const { update } = require('./filtre.js')
 
 const ROOT = path.join(__dirname, '..', '..', '..')
 const CLOSE_TRIES = 10
@@ -72,12 +73,9 @@ const close = async (app = { running, kill, sleep }) => {
   if (app.running()) throw new Error('Kalandra tourne encore, rien n a change')
 }
 
-const main = async args => {
-  const checkOnly = args.includes('--verifier')
-  const custom = args.find(arg => !arg.startsWith('--'))
+const kalandra = async (settings, checkOnly, custom) => {
   const file = custom || path.join(process.env.APPDATA, 'kalandra', 'apt-data', 'config.json')
   if (!fs.existsSync(file)) throw new Error('Config absente : installe Kalandra et lance-le une fois avec le jeu')
-  const settings = require('./reglages.json')
   const searches = readSearches(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'))
   const compute = () => {
     const before = JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -86,8 +84,8 @@ const main = async args => {
   }
 
   const { diff } = compute()
-  if (!diff.length) return console.log('A JOUR')
-  console.log(`A CHANGER :\n${diff.join('\n')}`)
+  if (!diff.length) return console.log('KALANDRA : A JOUR')
+  console.log(`KALANDRA : A CHANGER\n${diff.join('\n')}`)
   if (checkOnly) return
 
   if (!custom && running()) {
@@ -100,7 +98,7 @@ const main = async args => {
   fs.copyFileSync(file, backup)
   fs.writeFileSync(`${file}.tmp`, JSON.stringify(compute().after, null, 2))
   fs.renameSync(`${file}.tmp`, file)
-  console.log(`APPLIQUE, sauvegarde : ${backup}`)
+  console.log(`KALANDRA : APPLIQUE, sauvegarde : ${backup}`)
 
   const exe = path.join(process.env.LOCALAPPDATA, 'Programs', 'Kalandra', 'Kalandra.exe')
   if (!custom && fs.existsSync(exe)) {
@@ -109,9 +107,24 @@ const main = async args => {
   }
 }
 
+const main = async args => {
+  const settings = require('./reglages.json')
+  const checkOnly = args.includes('--verifier')
+  const custom = args.find(arg => !arg.startsWith('--'))
+  const attempt = async (name, action) => {
+    try {
+      await action()
+    } catch (error) {
+      console.error(`${name} : ${error.message}`)
+      process.exitCode = 1
+    }
+  }
+  await attempt('KALANDRA', () => kalandra(settings, checkOnly, custom))
+  if (custom) return
+  const { nom } = settings.filtre
+  await attempt(nom, async () => console.log(`${nom} : ${await update({ settings: settings.filtre, checkOnly })}`))
+}
+
 module.exports = { readSearches, apply, changes, close }
 
-if (require.main === module) main(process.argv.slice(2)).catch(error => {
-  console.error(error.message)
-  process.exitCode = 1
-})
+if (require.main === module) main(process.argv.slice(2))

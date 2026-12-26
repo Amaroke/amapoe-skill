@@ -1,0 +1,120 @@
+const fs = require('node:fs')
+const path = require('node:path')
+
+const REPO = 'NeverSinkDev/NeverSink-Filter-for-PoE2'
+const NAMES = ['0-SOFT', '1-REGULAR', '2-SEMI-STRICT', '3-STRICT', '4-VERY-STRICT', '5-UBER-STRICT', '6-UBER-PLUS-STRICT']
+const GAME = path.join(process.env.USERPROFILE || '', 'Documents', 'My Games', 'Path of Exile 2')
+const STYLE = /^\t(Set|Play|Minimap)/
+const HIDDEN_CURRENCY = /^\tClass .*"(Stackable Currency|Incubators|Omen)"/
+
+const parse = text => {
+  const parts = []
+  let block = null
+  for (const line of text.replace(/\r/g, '').split('\n')) {
+    const head = line.match(/^(#?)(Show|Hide)\b(.*)$/)
+    if (head) {
+      const tag = head[3].match(/\$type->(\S+) \$tier->(\S+)/)
+      block = { off: head[1] === '#', state: head[2], rest: head[3], type: tag?.[1] ?? '', tier: tag?.[2] ?? '', lines: [] }
+      parts.push(block)
+    } else if (block && line.startsWith(block.off ? '#\t' : '\t')) {
+      block.lines.push(block.off ? line.slice(1) : line)
+    } else {
+      block = null
+      parts.push(line)
+    }
+  }
+  return parts
+}
+
+const print = parts => parts.flatMap(part => {
+  if (typeof part === 'string') return [part]
+  const mark = part.off ? '#' : ''
+  return [`${mark}${part.state}${part.rest}`, ...part.lines.map(line => mark + line)]
+}).join('\n')
+
+const isCurrency = block => /^currency(->|$)/.test(block.type)
+
+const build = (texts, goldMinimum) => {
+  const source = texts[6].replace(/\r/g, '')
+  const parts = parse(source.slice(Math.max(source.search(/^#=/m), 0)))
+  const lower = [5, 4, 3, 2, 1, 0].filter(level => texts[level]).map(level => parse(texts[level]).filter(part => part.lines))
+  const styleOf = ({ type, tier }) => {
+    for (const blocks of lower) {
+      const shown = blocks.find(block => !block.off && block.state === 'Show' && block.type === type && block.tier === tier)
+      if (shown) return shown.lines.filter(line => STYLE.test(line))
+    }
+    throw new Error(`Aucun style NeverSink pour ${type} ${tier}`)
+  }
+  const show = block => ({ ...block, off: false, state: 'Show', lines: [...block.lines.filter(line => !STYLE.test(line)), ...styleOf(block)] })
+
+  let currencies = 0
+  let golds = 0
+  const result = parts.flatMap(part => {
+    if (!part.lines) return [part]
+    if (part.type === 'gold' && part.tier === 'stack1') {
+      const shown = show(part)
+      const lines = shown.lines.map(line => line.replace(/^\tStackSize >= \d+$/, `\tStackSize >= ${goldMinimum}`))
+      if (lines.includes(`\tStackSize >= ${goldMinimum}`)) golds++
+      return [{ ...shown, lines }]
+    }
+    if (part.off || part.state !== 'Hide' || !isCurrency(part)) return [part]
+    if (part.tier === 'exhide') return []
+    currencies++
+    return [show(part)]
+  })
+  if (golds !== 1) throw new Error('Format NeverSink inattendu : règle gold introuvable')
+  if (!currencies) throw new Error('Format NeverSink inattendu : aucune règle currency')
+  const hidden = result.find(part => part.lines && !part.off && part.state === 'Hide' && part.lines.some(line => HIDDEN_CURRENCY.test(line)))
+  if (hidden) throw new Error(`Format NeverSink inattendu : currency encore cachée par ${hidden.type} ${hidden.tier}`)
+  return print(result)
+}
+
+const newest = (local, github) => local && local.date > github.date ? local : github
+
+const readLocal = dir => {
+  const folder = path.join(dir, 'OnlineFilters')
+  if (!fs.existsSync(folder)) return {}
+  const found = {}
+  for (const file of fs.readdirSync(folder)) {
+    const text = fs.readFileSync(path.join(folder, file), 'utf8')
+    const level = text.match(/^# TYPE:\s+(\d)-/m)?.[1]
+    const date = new Date(text.match(/^#lastUpdate:(\S+)/m)?.[1] ?? NaN)
+    if (!text.includes("NeverSink's Indepth Loot Filter") || !level || Number.isNaN(date.getTime())) continue
+    if (!found[level] || date > found[level].date) found[level] = { text, date }
+  }
+  return found
+}
+
+const get = async url => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(30000) }).catch(error => {
+    throw new Error(`GitHub injoignable : ${error.message}`)
+  })
+  if (!response.ok) throw new Error(`GitHub injoignable : erreur ${response.status}`)
+  return response
+}
+
+const readGithub = async () => {
+  const [{ sha, commit }] = await (await get(`https://api.github.com/repos/${REPO}/commits?per_page=1`)).json()
+  const date = new Date(commit.committer.date)
+  return Object.fromEntries(await Promise.all(NAMES.map(async (name, level) => {
+    const file = encodeURIComponent(`NeverSink's filter 2 - ${name}.filter`)
+    const text = await (await get(`https://raw.githubusercontent.com/${REPO}/${sha}/${file}`)).text()
+    return [level, { text, date }]
+  })))
+}
+
+const update = async ({ dir = GAME, settings, checkOnly = false, remote = readGithub }) => {
+  if (!fs.existsSync(dir)) throw new Error('Dossier du jeu absent : lance Path of Exile 2 une fois')
+  const github = await remote()
+  const local = readLocal(dir)
+  const texts = Object.fromEntries(Object.entries(github).map(([level, copy]) => [level, newest(local[level], copy).text]))
+  const text = build(texts, settings.goldMinimum)
+  const file = path.join(dir, `${settings.nom}.filter`)
+  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return 'A JOUR'
+  if (checkOnly) return 'A CHANGER'
+  fs.writeFileSync(`${file}.tmp`, text)
+  fs.renameSync(`${file}.tmp`, file)
+  return 'APPLIQUE'
+}
+
+module.exports = { build, newest, readLocal, update }
