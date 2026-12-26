@@ -1,6 +1,6 @@
 ---
 name: poe-config
-description: Configure Kalandra, l'overlay de prix PoE2, avec les réglages et les filtres waystones de ce repo, et génère le filtre d'objets NeverSink-7. À utiliser pour appliquer, vérifier ou modifier la config de Kalandra ou le filtre d'objets, pour mettre à jour NeverSink, ou après un changement des recherches du README.
+description: Configure Kalandra, l'overlay de prix PoE2, avec les réglages et les filtres waystones de ce repo, et génère le filtre d'objets Amaroke - Custom. À utiliser pour appliquer, vérifier ou modifier la config de Kalandra ou le filtre d'objets, pour mettre à jour NeverSink, ou après un changement des recherches du README.
 argument-hint: "[rien pour appliquer, vérifier, ou le réglage à changer]"
 ---
 
@@ -11,7 +11,7 @@ Ce repo est la source de la config :
 - `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, mods dangereux, nom du filtre d'objets et gold minimum.
 - `README.md` à la racine : les recherches waystones, copiées dans le widget Map rolling. Le nom de la section devient le nom de la recherche.
 
-## NeverSink-7
+## Amaroke - Custom
 
 Filtre d'objets écrit dans le dossier du jeu : le niveau 6 de NeverSink, avec toutes les Stackable Currency et les Omen affichées, et le gold à partir du minimum réglé.
 
@@ -28,7 +28,7 @@ Filtre d'objets écrit dans le dossier du jeu : le niveau 6 de NeverSink, avec t
 node .claude/skills/poe-config/config.js --verifier
 ```
 
-   Une ligne pour `KALANDRA`, une pour `NeverSink-7`. `A JOUR` sur les deux : rien à faire, le dire et s'arrêter. Sinon, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
+   Une ligne pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les deux : rien à faire, le dire et s'arrêter. Sinon, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
 3. **Appliquer** soi-même, sans demander au joueur :
 
 ```bash
@@ -37,7 +37,7 @@ node .claude/skills/poe-config/config.js
 
    Si sa config change, le script ferme Kalandra, de force s'il ne répond pas en 5 secondes, écrit la config puis relance Kalandra. Il régénère ensuite le filtre.
 4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR` deux fois, et vérifier que Kalandra tourne.
-5. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `NeverSink-7` la première fois.
+5. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
 
 ## Garanties
 

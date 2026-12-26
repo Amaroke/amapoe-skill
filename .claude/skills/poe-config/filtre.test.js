@@ -96,23 +96,23 @@ test('reconnaît les copies locales par leur niveau et ignore les autres filtres
   assert.strictEqual(local[6].date.toISOString(), '2026-12-26T17:23:58.000Z')
 })
 
-const settings = { nom: 'NeverSink-7', goldMinimum: 500 }
+const settings = { nom: 'Amaroke - Custom', goldMinimum: 500 }
 const remote = async () => Object.fromEntries(Object.entries(levels()).map(([level, text]) => [level, { text, date: new Date('2026-12-25') }]))
 
 test('vérifie sans écrire, écrit, puis se dit à jour', async t => {
   const dir = tempGame(t)
-  const file = path.join(dir, 'NeverSink-7.filter')
+  const file = path.join(dir, 'Amaroke - Custom.filter')
   assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A CHANGER')
   assert.ok(!fs.existsSync(file))
   assert.strictEqual(await update({ dir, settings, remote }), 'APPLIQUE')
   assert.ok(fs.existsSync(file))
   assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A JOUR')
-  assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['NeverSink-7.filter', 'OnlineFilters'])
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['Amaroke - Custom.filter', 'OnlineFilters'])
 })
 
 test('garde l ancien filtre si GitHub échoue', async t => {
   const dir = tempGame(t)
-  const file = path.join(dir, 'NeverSink-7.filter')
+  const file = path.join(dir, 'Amaroke - Custom.filter')
   fs.writeFileSync(file, 'ancien')
   await assert.rejects(update({ dir, settings, remote: async () => { throw new Error('GitHub injoignable') } }), /injoignable/)
   assert.strictEqual(fs.readFileSync(file, 'utf8'), 'ancien')
