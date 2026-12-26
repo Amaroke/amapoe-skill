@@ -126,9 +126,15 @@ test('une rare corrompue avec une revive est jouable', () => {
   assert.deepStrictEqual(matching(waystone({ revives: 2, pack: 30, end: 'Corrupted' })), ['Good Maps'])
 })
 
-test('sans revive, ou corrompue sans être rare, elle est à trier', () => {
-  assert.deepStrictEqual(matching(waystone({ revives: 0, pack: 40 })), ['To Sort'])
-  assert.deepStrictEqual(matching(waystone({ revives: 0, end: 'Corrupted' })), ['To Sort'])
+test('une rare sans revive est jouable, corrompue ou non', () => {
+  for (const end of ['', 'Corrupted']) {
+    assert.deepStrictEqual(matching(waystone({ revives: 0, end })), ['OK Maps'])
+    assert.deepStrictEqual(matching(waystone({ revives: 0, pack: 40, end })), ['Good Maps'])
+  }
+})
+
+test('une normale ou une magique corrompue est à trier', () => {
+  assert.deepStrictEqual(matching(waystone({ rarity: 'Normal', revives: 5, end: 'Corrupted' })), ['To Sort'])
   assert.deepStrictEqual(matching(waystone({ rarity: 'Magic', revives: 4, end: 'Corrupted' })), ['To Sort'])
 })
 

@@ -56,54 +56,54 @@ Action : À vendre ou à jeter.
 
 ## 4. OK Maps
 
-Affiche les rares finies, sans danger, avec au moins 1 revive, sans gros bonus.
+Affiche les rares finies, sans danger, sans gros bonus. Les 0 revive en font partie.
 
 Action : À jouer.
 
 ```text
-"er 1[56]\)" "y: r" "le: 1|corr" "!le: 0|imum p|less r|of every|m rarity: \+([4-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([4-9].|1..)%"
+"er 1[56]\)" "y: r" "le: [01]|corr" "!imum p|less r|of every|m rarity: \+([4-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([4-9].|1..)%"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[56]\)"` | tier 15 ou 16 |
 | `"y: r"` | rareté Rare |
-| `"le: 1\|corr"` | 1 revive, ou corrompue donc plus modifiable |
-| `"!le: 0\|..."` | exclut les 0 revive, les mods dangereux et les gros bonus |
+| `"le: [01]\|corr"` | 0 ou 1 revive, ou corrompue donc plus modifiable |
+| `"!imum p\|..."` | exclut les mods dangereux et les gros bonus |
 
 ## 5. Good Maps
 
-Affiche les rares finies, sans danger, avec au moins 1 revive et au moins un gros bonus.
+Affiche les rares finies, sans danger, avec au moins un gros bonus. Les 0 revive en font partie.
 
 Action : À jouer en priorité.
 
 ```text
-"er 1[56]\)" "y: r" "le: 1|corr" "m rarity: \+([4-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([4-9].|1..)%" "!le: 0|imum p|less r|of every"
+"er 1[56]\)" "y: r" "le: [01]|corr" "m rarity: \+([4-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([4-9].|1..)%" "!imum p|less r|of every"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[56]\)"` | tier 15 ou 16 |
 | `"y: r"` | rareté Rare |
-| `"le: 1\|corr"` | 1 revive, ou corrompue donc plus modifiable |
+| `"le: [01]\|corr"` | 0 ou 1 revive, ou corrompue donc plus modifiable |
 | `"m rarity...\|k size...\|r rarity..."` | au moins un des trois gros bonus |
-| `"!le: 0\|..."` | exclut les 0 revive et les mods dangereux |
+| `"!imum p\|less r\|of every"` | exclut les mods dangereux |
 
 ## 6. To Sort
 
-Affiche le reste, sans danger : les waystones à 0 revive, et les normales ou magiques corrompues.
+Affiche le reste, sans danger : les normales ou magiques corrompues.
 
 Action : À trier à la main.
 
 ```text
-"er 1[56]\)" "le: 0|corr" "le: 0|y: [nm]" "!imum p|less r|of every"
+"er 1[56]\)" "y: [nm]" "corr" "!imum p|less r|of every"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[56]\)"` | tier 15 ou 16 |
-| `"le: 0\|corr"` | 0 revive, ou corrompue |
-| `"le: 0\|y: [nm]"` | 0 revive, ou rareté Normal ou Magic |
+| `"y: [nm]"` | rareté Normal ou Magic |
+| `"corr"` | corrompue |
 | `"!imum p\|less r\|of every"` | exclut les mods dangereux |
 
 ## Morceaux communs
