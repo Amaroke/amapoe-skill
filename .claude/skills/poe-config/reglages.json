@@ -1,0 +1,33 @@
+{
+  "config": {
+    "accountName": "Account#1234",
+    "leagueId": "Conquerors of Wraeclast",
+    "language": "en",
+    "readClientLog": true,
+    "priceOverlay": true,
+    "ritualPrices": true,
+    "alternativePricing": false
+  },
+  "touchePrix": "F6",
+  "toucheMods": "F7",
+  "widgets": {
+    "stash-prices": { "enabled": true, "tabName": "kalandra", "searchBudget": 400, "trashThreshold": { "amount": 1, "currency": "chaos" } },
+    "price-check": { "expeditionPrices": true, "suggestedPrice": true }
+  },
+  "modsDangereux": [
+    { "ref": "#% maximum Player Resistances" },
+    { "ref": "Players have #% less Recovery Rate of Life and Energy Shield", "negate": true },
+    { "ref": "Players and their Minions deal no damage for 3 out of every 10 seconds" }
+  ],
+  "marquesObsoletes": [
+    "Monsters reflect #% of Physical Damage",
+    "Monsters reflect #% of Elemental Damage",
+    "Area contains two Unique Bosses"
+  ],
+  "recherchesExemples": [
+    "\"Increased Pack Size\"",
+    "\"Additional Packs\"",
+    "\"Burning Ground\"",
+    "\"Less Recovery Rate\""
+  ]
+}
