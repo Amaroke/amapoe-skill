@@ -12,7 +12,7 @@ Test Edge
 Balanced Longsword
 Prefix: {range:0.292}LocalIncreasedPhysicalDamagePercent5
 Sockets: S S
-Rune: Greater Iron Rune
+Rune: Farrul&apos;s Rune of the Hunt
 LevelReq: 79
 Implicits: 1
 {enchant}{rune}36% increased Physical Damage
@@ -42,7 +42,7 @@ test('résout les jets exacts', async () => {
 test('garde les runes et les emplacements', async () => {
   const { items, empty, stats } = await run()
   assert.equal(items[0].slot, 'Weapon 1')
-  assert.ok(items[0].lines.includes('Rune: Greater Iron Rune'))
+  assert.ok(items[0].lines.includes('Rune: Farrul\'s Rune of the Hunt'))
   assert.deepEqual(empty, ['Weapon 2'])
   assert.equal(stats.Life, 2326)
 })

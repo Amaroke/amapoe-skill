@@ -1,0 +1,103 @@
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { spawn } = require('node:child_process')
+
+const EXTRACT = fs.readFileSync(path.join(__dirname, 'extract.js'), 'utf8')
+const READY = "[...document.querySelectorAll('input')].some(input => /^e[JN][\\w+/=-]{200,}$/.test(input.value))"
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+
+const findBrowser = () => {
+  const roots = [process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean)
+  const found = ['Google/Chrome/Application/chrome.exe', 'Microsoft/Edge/Application/msedge.exe']
+    .flatMap(file => roots.map(root => path.join(root, file)))
+    .find(file => fs.existsSync(file))
+  if (!found) throw new Error('Ni Chrome ni Edge sur ce PC')
+  return found
+}
+
+const connect = async url => {
+  const socket = new WebSocket(url)
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve
+    socket.onerror = () => reject(new Error('Connexion au navigateur impossible'))
+  })
+  const waiting = new Map()
+  let last = 0
+  socket.onmessage = ({ data }) => {
+    const { id, result, error } = JSON.parse(data)
+    if (!waiting.has(id)) return
+    const { resolve, reject } = waiting.get(id)
+    waiting.delete(id)
+    error ? reject(new Error(error.message)) : resolve(result)
+  }
+  socket.onclose = () => {
+    for (const { reject } of waiting.values()) reject(new Error('Navigateur fermé pendant la lecture'))
+    waiting.clear()
+  }
+  return (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    if (socket.readyState !== WebSocket.OPEN) return reject(new Error('Navigateur fermé pendant la lecture'))
+    waiting.set(++last, { resolve, reject })
+    socket.send(JSON.stringify({ id: last, method, params, sessionId }))
+  })
+}
+
+const readCharacter = async (url, { headless = false, timeout = 90000 } = {}) => {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'poe-build-'))
+  const browser = spawn(findBrowser(), [
+    `--user-data-dir=${profile}`,
+    '--remote-debugging-port=0',
+    '--no-first-run',
+    '--no-default-browser-check',
+    ...(headless ? ['--headless=new'] : []),
+    'about:blank'
+  ], { stdio: 'ignore' })
+  const exited = new Promise(resolve => {
+    browser.once('exit', resolve)
+    browser.once('error', resolve)
+  })
+  let send
+  try {
+    const portFile = path.join(profile, 'DevToolsActivePort')
+    for (let i = 0; i < 100 && !(fs.existsSync(portFile) && fs.readFileSync(portFile, 'utf8').includes('\n')); i++) await sleep(100)
+    if (!fs.existsSync(portFile)) throw new Error('Le navigateur ne démarre pas')
+    const [port, route] = fs.readFileSync(portFile, 'utf8').trim().split('\n')
+    send = await connect(`ws://127.0.0.1:${port}${route}`)
+
+    const { targetId } = await send('Target.createTarget', { url })
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
+    const evaluate = async expression => {
+      const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, replMode: true, awaitPromise: true, returnByValue: true }, sessionId)
+      if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text)
+      return result.value
+    }
+
+    const limit = Date.now() + timeout
+    while (!await evaluate(READY).catch(() => false)) {
+      if (Date.now() > limit) throw new Error(`Code introuvable, la page affiche : ${await evaluate("document.title + ' | ' + document.body.innerText.slice(0, 300)")}`)
+      await sleep(500)
+    }
+    return await evaluate(EXTRACT)
+  } finally {
+    if (send) await send('Browser.close').catch(() => {})
+    await Promise.race([exited, sleep(5000).then(() => browser.kill())])
+    try {
+      fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+    } catch {}
+  }
+}
+
+module.exports = { readCharacter }
+
+if (require.main === module) {
+  const urls = process.argv.slice(2)
+  const read = async () => {
+    if (!urls.length || urls.some(url => !/^https:\/\/poe\.ninja\/poe2\//.test(url))) throw new Error('Usage : node navigateur.js <lien poe.ninja> [lien de la référence]')
+    const results = await Promise.all(urls.map(url => readCharacter(url)))
+    console.log(JSON.stringify(results, null, 1))
+  }
+  read().catch(error => {
+    console.error(error.message)
+    process.exitCode = 1
+  })
+}

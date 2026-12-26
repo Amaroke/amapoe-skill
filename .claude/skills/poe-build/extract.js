@@ -1,7 +1,8 @@
 const code = [...document.querySelectorAll('input')].map(i => i.value).sort((a, b) => b.length - a.length)[0]
 const bytes = Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const xml = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).text()
-const attr = (tag, name) => (tag.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1]
+const decode = text => text?.replace(/&(apos|quot|lt|gt|amp);/g, (_, name) => ({ apos: "'", quot: '"', lt: '<', gt: '>', amp: '&' })[name])
+const attr = (tag, name) => decode((tag.match(new RegExp(`\\b${name}="([^"]*)"`)) || [])[1])
 const slots = {}
 for (const tag of xml.match(/<Slot [^>]*>/g) || []) slots[attr(tag, 'itemId')] = attr(tag, 'name')
 const empty = (xml.match(/<Slot [^>]*itemId="0"[^>]*>/g) || []).map(t => attr(t, 'name'))
@@ -15,7 +16,7 @@ const roll = line => {
 }
 const items = (xml.match(/<Item [\s\S]*?<\/Item>/g) || []).map(raw => {
   const text = raw.split('\n').map(roll).join('\n').replace(/<[^>]*>/g, '').replace(/\{[^}]*\}/g, '').replace(/(Unique ID|Crafted|LevelReq|Implicits):.*/g, '')
-  const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
+  const lines = decode(text).split('\n').map(l => l.trim()).filter(Boolean)
   return { slot: slots[attr(raw, 'id')] || 'Joyau', lines }
 })
 const wanted = /^(TotalDPS|CombinedDPS|FullDPS|Speed|CritChance|CritMultiplier|Str|ReqStr|Dex|ReqDex|Int|ReqInt|TotalEHP|PhysicalMaximumHitTaken|ChaosMaximumHitTaken|Life|Mana|Spirit|SpiritUnreserved|Armour|Evasion|EnergyShield|Ward|DeflectChance|EffectiveBlockChance|\w+Resist|\w+ResistOverCap|EffectiveMovementSpeedMod)$/

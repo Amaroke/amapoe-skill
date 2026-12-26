@@ -30,7 +30,13 @@ Tout ce qui est propre à un build va dans son profil, jamais dans ce fichier.
 
 ## Étapes
 
-1. **Lire le perso.** Ouvrir le lien dans le navigateur intégré, attendre 5 secondes, exécuter `extract.js` avec `javascript_tool`. Faire de même avec le perso de référence. Fini quand chaque emplacement a un objet ou est noté vide, et que les passifs sont lus. Si le code est introuvable, demander au joueur de le coller.
+1. **Lire le perso** et sa référence, soi-même, sans rien demander au joueur :
+
+```bash
+node navigateur.js <lien du perso> <lien de la référence>
+```
+
+   Le script ouvre Chrome ou Edge dans un profil séparé, lit chaque page et referme. Il attend 90 secondes : si la page affiche une vérification, demander au joueur de la valider dans la fenêtre, ne pas la contourner. Sortie longue : l'écrire dans le dossier temporaire de la session. Fini quand chaque emplacement a un objet ou est noté vide, et que les passifs sont lus. En dernier recours, demander au joueur de coller le code Path of Building.
 2. **Comparer à `etat.md`**, s'il existe. Fini quand chaque objet changé et chaque écart de stat est relevé.
 3. **Vérifier la fraîcheur.** Si la commande répond `A METTRE A JOUR`, relancer sans l'option, puis lancer les tests. Relire le guide s'il a changé depuis la date du profil.
 
