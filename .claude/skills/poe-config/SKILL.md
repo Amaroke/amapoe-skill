@@ -13,10 +13,10 @@ Ce repo est la source de la config :
 
 ## Amaroke - Custom
 
-Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `filtres/` à la racine du repo : le niveau 6 de NeverSink, avec toutes les Stackable Currency et les Omen affichées, et le gold à partir du minimum réglé.
+Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `filtres/` à la racine du repo : le niveau 6 de NeverSink, avec toutes les Stackable Currency, les Omen et les Greater Runes affichées, et le gold à partir du minimum réglé.
 
 - Base : la plus récente entre le GitHub de NeverSink et la copie en ligne téléchargée par le jeu.
-- Style d'une currency que le niveau 6 cache : celui du niveau le plus strict qui l'affiche, 5 puis 4 et ainsi de suite.
+- Style d'une currency ou d'une Greater Rune que le niveau 6 cache : celui du niveau le plus strict qui l'affiche, 5 puis 4 et ainsi de suite.
 - Le fichier généré et sa copie ne sont jamais modifiés à la main.
 
 ## Étapes

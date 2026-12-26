@@ -34,6 +34,12 @@ const print = parts => parts.flatMap(part => {
 
 const isCurrency = block => /^currency(->|$)/.test(block.type)
 
+const GREATER_RUNE = /^"Greater .*\bRune\b/
+
+const basesOf = block => block.lines.find(line => line.startsWith('\tBaseType == '))?.match(/"[^"]+"/g) ?? []
+
+const withBases = (block, bases) => ({ ...block, lines: block.lines.map(line => line.startsWith('\tBaseType == ') ? `\tBaseType == ${bases.join(' ')}` : line) })
+
 const build = (texts, goldMinimum) => {
   const source = texts[6].replace(/\r/g, '')
   const parts = parse(source.slice(Math.max(source.search(/^#=/m), 0)))
@@ -49,6 +55,7 @@ const build = (texts, goldMinimum) => {
 
   let currencies = 0
   let golds = 0
+  let runes = 0
   const result = parts.flatMap(part => {
     if (!part.lines) return [part]
     if (part.type === 'gold' && part.tier === 'stack1') {
@@ -57,13 +64,25 @@ const build = (texts, goldMinimum) => {
       if (lines.includes(`\tStackSize >= ${goldMinimum}`)) golds++
       return [{ ...shown, lines }]
     }
-    if (part.off || part.state !== 'Hide' || !isCurrency(part)) return [part]
+    if (part.off || part.state !== 'Hide') return [part]
+    if (part.type === 'sockets->general') {
+      const bases = basesOf(part)
+      const greater = bases.filter(base => GREATER_RUNE.test(base))
+      if (!greater.length) return [part]
+      const others = bases.filter(base => !GREATER_RUNE.test(base))
+      const hidden = others.length ? [withBases(part, others)] : []
+      if (part.tier === 'exhide') return hidden
+      runes++
+      return [withBases(show(part), greater), ...(hidden.length ? ['', ...hidden] : [])]
+    }
+    if (!isCurrency(part)) return [part]
     if (part.tier === 'exhide') return []
     currencies++
     return [show(part)]
   })
   if (golds !== 1) throw new Error('Format NeverSink inattendu : règle gold introuvable')
   if (!currencies) throw new Error('Format NeverSink inattendu : aucune règle currency')
+  if (!runes) throw new Error('Format NeverSink inattendu : aucune Greater Rune cachée')
   const hidden = result.find(part => part.lines && !part.off && part.state === 'Hide' && part.lines.some(line => HIDDEN_CURRENCY.test(line)))
   if (hidden) throw new Error(`Format NeverSink inattendu : currency encore cachée par ${hidden.type} ${hidden.tier}`)
   return print(result)

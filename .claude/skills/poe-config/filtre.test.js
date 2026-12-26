@@ -15,17 +15,18 @@ const gold = state => [
 const orb = (state, style) => block(state, '%D5 $type->currency $tier->d', ['Class == "Stackable Currency"', 'BaseType == "Exalted Orb"', ...style])
 const scroll = (state, style) => block(state, '%H1 $type->currency $tier->supplieslow', ['Class == "Stackable Currency"', 'BaseType == "Scroll of Wisdom"', ...style])
 const omen = (state, style) => block(state, '%H5 $type->currency->omen $tier->d', ['Class == "Omen"', 'BaseType == "Omen of Gambling"', ...style])
+const rune = (state, style) => block(state, '%H5 $type->sockets->general $tier->d', ['Class == "Augment"', 'BaseType == "Ancient Rune of Decay" "Greater Iron Rune" "Greater Storm Rune"', ...style])
 const rest = [
   block('Hide', '$type->currency $tier->exhide', ['Class == "Stackable Currency"', 'BaseType == "Exalted Orb"', 'SetFontSize 18']),
-  block('Hide', '$type->sockets->general $tier->d', ['Class == "Augment"', 'BaseType == "Iron Rune"']),
+  block('Hide', '$type->sockets->general $tier->exhide', ['Class == "Augment"', 'BaseType == "Greater Iron Rune" "Iron Rune"', 'SetFontSize 18']),
   block('Show', '$type->currency $tier->restex', ['Class == "Stackable Currency"', 'SetFontSize 45'])
 ]
 const filter = (level, blocks) => `${HEAD(level)}${blocks.join('\n\n')}\n`
 const levels = () => ({
-  6: filter(6, [...gold('#Show'), orb('Hide', ['SetFontSize 40']), scroll('Hide', ['SetFontSize 35']), omen('Hide', ['SetFontSize 40']), ...rest]),
-  5: filter(5, [...gold('Show'), orb('Show', ['SetFontSize 41', 'PlayAlertSound 2 300']), scroll('Hide', ['SetFontSize 35']), omen('Show', ['PlayEffect White']), ...rest]),
-  4: filter(4, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Hide', ['SetFontSize 35']), omen('Show', ['PlayEffect White']), ...rest]),
-  1: filter(1, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Show', ['SetFontSize 36']), omen('Show', ['PlayEffect White']), ...rest])
+  6: filter(6, [...gold('#Show'), orb('Hide', ['SetFontSize 40']), scroll('Hide', ['SetFontSize 35']), omen('Hide', ['SetFontSize 40']), rune('Hide', ['SetFontSize 40']), ...rest]),
+  5: filter(5, [...gold('Show'), orb('Show', ['SetFontSize 41', 'PlayAlertSound 2 300']), scroll('Hide', ['SetFontSize 35']), omen('Show', ['PlayEffect White']), rune('Show', ['SetFontSize 42', 'PlayEffect White']), ...rest]),
+  4: filter(4, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Hide', ['SetFontSize 35']), omen('Show', ['PlayEffect White']), rune('Show', ['SetFontSize 42', 'PlayEffect White']), ...rest]),
+  1: filter(1, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Show', ['SetFontSize 36']), omen('Show', ['PlayEffect White']), rune('Show', ['SetFontSize 42', 'PlayEffect White']), ...rest])
 })
 
 test('affiche les currencies cachées avec le style du niveau le plus strict qui les montre', () => {
@@ -40,6 +41,13 @@ test('ne laisse aucune currency cachée et garde le reste du niveau 6', () => {
   assert.doesNotMatch(text, /^Hide.*\$type->currency/m)
   assert.match(text, /^Hide # \$type->sockets->general/m)
   assert.match(text, /^Show # \$type->currency \$tier->restex/m)
+})
+
+test('affiche les Greater Runes et garde les autres runes cachées', () => {
+  const text = build(levels(), 500)
+  assert.match(text, /\nShow # .*sockets->general \$tier->d !style\n\tClass == "Augment"\n\tBaseType == "Greater Iron Rune" "Greater Storm Rune"\n\tSetFontSize 42\n\tPlayEffect White\n/)
+  assert.match(text, /\nHide # .*sockets->general \$tier->d !style\n\tClass == "Augment"\n\tBaseType == "Ancient Rune of Decay"\n\tSetFontSize 40\n/)
+  assert.match(text, /\nHide # .*sockets->general \$tier->exhide !style\n\tClass == "Augment"\n\tBaseType == "Iron Rune"\n/)
 })
 
 test('affiche le gold à partir du seuil et cache le reste', () => {
@@ -67,6 +75,9 @@ test('refuse un format inattendu', () => {
   const sansStyle = levels()
   for (const level of [5, 4, 1]) sansStyle[level] = sansStyle[level].replace(/supplieslow/g, 'autre')
   assert.throws(() => build(sansStyle, 500), /supplieslow/)
+  const sansRune = levels()
+  sansRune[6] = sansRune[6].replace(/Greater /g, '')
+  assert.throws(() => build(sansRune, 500), /Greater Rune/)
   const autreType = levels()
   autreType[6] += '\nHide # $type->nouveau $tier->x\n\tClass == "Stackable Currency"\n'
   assert.throws(() => build(autreType, 500), /cachée/)
