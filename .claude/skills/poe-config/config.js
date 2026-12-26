@@ -3,7 +3,7 @@ const path = require('node:path')
 const { execFileSync, spawn } = require('node:child_process')
 
 const ROOT = path.join(__dirname, '..', '..', '..')
-const WAIT = 30 * 60 * 1000
+const CLOSE_TRIES = 10
 
 const readSearches = readme => {
   const found = [...readme.replace(/\r/g, '').matchAll(/^## \d+\. (.+)\n(?:(?!^## )[\s\S])*?^```text\n(.+)\n```/gm)]
@@ -57,6 +57,20 @@ const changes = (before, after) => {
 
 const running = () => execFileSync('tasklist', ['/FI', 'IMAGENAME eq Kalandra.exe', '/NH'], { encoding: 'utf8' }).includes('Kalandra.exe')
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+const kill = force => {
+  try {
+    execFileSync('taskkill', ['/IM', 'Kalandra.exe', ...(force ? ['/T', '/F'] : [])], { stdio: 'ignore' })
+  } catch {}
+}
+
+const close = async (app = { running, kill, sleep }) => {
+  for (const force of [false, true]) {
+    if (!app.running()) return
+    app.kill(force)
+    for (let i = 0; i < CLOSE_TRIES && app.running(); i++) await app.sleep(500)
+  }
+  if (app.running()) throw new Error('Kalandra tourne encore, rien n a change')
+}
 
 const main = async args => {
   const checkOnly = args.includes('--verifier')
@@ -76,13 +90,9 @@ const main = async args => {
   console.log(`A CHANGER :\n${diff.join('\n')}`)
   if (checkOnly) return
 
-  if (!custom) {
-    const limit = Date.now() + WAIT
-    if (running()) console.log('EN ATTENTE : clic droit sur Kalandra pres de l horloge, puis Quit')
-    while (running()) {
-      if (Date.now() > limit) throw new Error('Kalandra tourne encore, rien n a change')
-      await sleep(1000)
-    }
+  if (!custom && running()) {
+    await close()
+    console.log('KALANDRA FERME')
     await sleep(1500)
   }
 
@@ -99,7 +109,7 @@ const main = async args => {
   }
 }
 
-module.exports = { readSearches, apply, changes }
+module.exports = { readSearches, apply, changes, close }
 
 if (require.main === module) main(process.argv.slice(2)).catch(error => {
   console.error(error.message)

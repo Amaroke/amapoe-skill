@@ -9,6 +9,10 @@ Repo personnel de filtres de recherche et de skills pour Path of Exile 2. Le cli
 - Skill `favour` : quoi prendre dans les Favours d'un Ritual.
 - Skill `poe-config` : applique à Kalandra les réglages et les recherches de ce repo. Le lancer après tout changement des recherches du README.
 
+## Git
+
+Repo non sensible : commit et push directement sur `main`, sans branche ni pull request. Cette règle remplace la règle globale sur les pull requests. Lancer les tests avant chaque push.
+
 ## Tests
 
 ```bash

@@ -21,14 +21,14 @@ node .claude/skills/poe-config/config.js --verifier
 ```
 
    `A JOUR` : rien à faire, le dire et s'arrêter. Sinon, la liste donne les réglages différents.
-3. **Appliquer**, dans le terminal du joueur avec `run_in_terminal`. Une écriture dans AppData depuis les autres outils peut rester invisible pour Kalandra :
+3. **Appliquer** soi-même, sans demander au joueur :
 
 ```bash
 node .claude/skills/poe-config/config.js
 ```
 
-   Le script attend jusqu'à 30 minutes que Kalandra soit fermé. Demander au joueur de le quitter par l'icône près de l'horloge, ne pas le couper soi-même.
-4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR`.
+   Le script ferme Kalandra, de force s'il ne répond pas en 5 secondes, écrit la config puis relance Kalandra.
+4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR`, et vérifier que Kalandra tourne.
 
 ## Garanties
 
