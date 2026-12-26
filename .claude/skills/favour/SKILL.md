@@ -1,6 +1,6 @@
 ---
 name: favour
-description: Dit quoi prendre, différer ou ignorer dans la fenêtre Favours d'un Ritual PoE2. À utiliser quand le joueur montre une capture de ses Favours, liste des Favours ou demande quoi prendre avec son Tribute.
+description: Dit quoi prendre, différer ou ignorer dans la fenêtre Favours d'un Ritual PoE2. À utiliser dès que le joueur envoie une capture d'une grille d'objets PoE2 (omens, uniques), même recadrée, sans nom, sans prix et sans texte, ou qu'il liste des Favours ou demande quoi prendre avec son Tribute.
 argument-hint: "[capture ou liste des Favours avec leur prix en Tribute]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[capture ou liste des Favours avec leur prix en Tribute]"
 
 ## Étapes
 
-1. **Lire la page.** Relever chaque objet avec son prix en Tribute, le Tribute restant, les rerolls restants, et les objets déjà différés (bordure). Un objet illisible est nommé comme tel, jamais deviné. Si le Tribute restant manque, répondre quand même par ordre de priorité. Fini quand chaque objet de la page est relevé.
+1. **Lire la page.** Relever chaque objet avec son prix en Tribute, le Tribute restant, les rerolls restants, et les objets déjà différés (bordure). Si le Tribute manque, répondre quand même, par valeur en chaos. Sans noms visibles, identifier par les icônes, voir ci-dessous. Un objet incertain est signalé avec ses candidats, jamais deviné. Fini quand chaque objet de la page est relevé.
 2. **Chercher les prix**, depuis le dossier de ce skill :
 
 ```bash
@@ -19,11 +19,25 @@ node prix.js "Omen of Whittling=4200" "Headhunter=15000"
 3. **Regarder l'utilité pour le perso.** Lire `../poe-build/data/MyCharacter/bis.md`. Un objet de la cible passe devant un objet à vendre de valeur proche.
 4. **Décider** avec les règles ci-dessous. Fini quand chaque objet a une décision et que le total dépensé tient dans le Tribute.
 
+## Identifier par les icônes
+
+Ouvrir https://poe.ninja/poe2/economy/conquerorsofwraeclast/omens dans le navigateur intégré, exécuter `icones.js` avec `javascript_tool`, puis appeler `galerie` et prendre une capture pour chaque type d'objet présent :
+
+```js
+galerie('omen')
+galerie('amulet|ring')
+galerie('helmet|glove|boots')
+galerie('body')
+galerie('shield|buckler|targe')
+```
+
+La taille dans la grille donne le type : 1x1 pour omen, amulette, anneau, joyau ou charme, 2x1 pour ceinture, 2x2 pour casque, gants ou bottes, 2x3 pour torse ou grand bouclier. Les paires Sinistral et Dextral se ressemblent : comparer en grand.
+
 ## Règles
 
 - **Prendre** : objet utile au perso ou rentable, dont le prix tient dans le budget. Sur la dernière page, prendre le meilleur objet abordable.
 - **Différer** : objet cher trop coûteux maintenant, ou premières pages quand il reste des rerolls. Il revient plus tard, moins cher. Lire les frais au survol du bouton, environ 10 à 15 % du prix.
-- **Ignorer** : objet de faible valeur qui n'aide pas le perso. Différer coûte le Tribute des rerolls.
+- **Ignorer** : objet sous 1 chaos environ qui n'aide pas le perso. Différer coûte le Tribute des rerolls.
 - **Reroll** : quand rien d'autre ne vaut le Tribute de la page, environ 1000 Tribute.
 - Garder 1000 à 1500 Tribute après le dernier reroll, pour différer une bonne surprise. Viser 2000 pendant un Rite of the Nameless.
 - Un objet différé à bordure rouge disparaît s'il n'est pas différé de nouveau.

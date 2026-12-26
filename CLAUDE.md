@@ -13,3 +13,7 @@ Repo personnel de filtres de recherche et de skills pour Path of Exile 2. Le cli
 ```bash
 node --test ".claude/skills/**/*.test.js"
 ```
+
+## Captures
+
+Une capture d'une grille d'objets PoE2 (omens, uniques), même envoyée sans texte : lancer le skill `favour`.
