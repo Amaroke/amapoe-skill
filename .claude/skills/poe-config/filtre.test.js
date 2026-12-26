@@ -117,3 +117,15 @@ test('garde l ancien filtre si GitHub échoue', async t => {
   await assert.rejects(update({ dir, settings, remote: async () => { throw new Error('GitHub injoignable') } }), /injoignable/)
   assert.strictEqual(fs.readFileSync(file, 'utf8'), 'ancien')
 })
+
+test('garde une copie identique dans le repo et la recrée si elle manque', async t => {
+  const dir = tempGame(t)
+  const copyDir = path.join(dir, 'repo', 'filtres')
+  const copy = path.join(copyDir, 'Amaroke - Custom.filter')
+  assert.strictEqual(await update({ dir, copyDir, settings, remote }), 'APPLIQUE')
+  assert.strictEqual(fs.readFileSync(copy, 'utf8'), fs.readFileSync(path.join(dir, 'Amaroke - Custom.filter'), 'utf8'))
+  fs.rmSync(copy)
+  assert.strictEqual(await update({ dir, copyDir, settings, checkOnly: true, remote }), 'A CHANGER')
+  assert.strictEqual(await update({ dir, copyDir, settings, remote }), 'APPLIQUE')
+  assert.ok(fs.existsSync(copy))
+})

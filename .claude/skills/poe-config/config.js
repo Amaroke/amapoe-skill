@@ -122,7 +122,7 @@ const main = async args => {
   await attempt('KALANDRA', () => kalandra(settings, checkOnly, custom))
   if (custom) return
   const { nom } = settings.filtre
-  await attempt(nom, async () => console.log(`${nom} : ${await update({ settings: settings.filtre, checkOnly })}`))
+  await attempt(nom, async () => console.log(`${nom} : ${await update({ copyDir: path.join(ROOT, 'filtres'), settings: settings.filtre, checkOnly })}`))
 }
 
 module.exports = { readSearches, apply, changes, close }

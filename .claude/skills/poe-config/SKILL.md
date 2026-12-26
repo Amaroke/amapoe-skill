@@ -13,11 +13,11 @@ Ce repo est la source de la config :
 
 ## Amaroke - Custom
 
-Filtre d'objets écrit dans le dossier du jeu : le niveau 6 de NeverSink, avec toutes les Stackable Currency et les Omen affichées, et le gold à partir du minimum réglé.
+Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `filtres/` à la racine du repo : le niveau 6 de NeverSink, avec toutes les Stackable Currency et les Omen affichées, et le gold à partir du minimum réglé.
 
 - Base : la plus récente entre le GitHub de NeverSink et la copie en ligne téléchargée par le jeu.
 - Style d'une currency que le niveau 6 cache : celui du niveau le plus strict qui l'affiche, 5 puis 4 et ainsi de suite.
-- Le fichier généré n'est jamais modifié à la main ni ajouté au repo.
+- Le fichier généré et sa copie ne sont jamais modifiés à la main.
 
 ## Étapes
 
@@ -37,7 +37,15 @@ node .claude/skills/poe-config/config.js
 
    Si sa config change, le script ferme Kalandra, de force s'il ne répond pas en 5 secondes, écrit la config puis relance Kalandra. Il régénère ensuite le filtre.
 4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR` deux fois, et vérifier que Kalandra tourne.
-5. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
+5. **Publier la copie du filtre**, sans demander, si `git status --short filtres` montre un changement. Lancer les tests, puis depuis la racine :
+
+```bash
+git add filtres
+git commit -m "Met à jour le filtre Amaroke - Custom" -- filtres
+git push
+```
+
+6. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
 
 ## Garanties
 

@@ -103,17 +103,22 @@ const readGithub = async () => {
   })))
 }
 
-const update = async ({ dir = GAME, settings, checkOnly = false, remote = readGithub }) => {
+const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote = readGithub }) => {
   if (!fs.existsSync(dir)) throw new Error('Dossier du jeu absent : lance Path of Exile 2 une fois')
   const github = await remote()
   const local = readLocal(dir)
   const texts = Object.fromEntries(Object.entries(github).map(([level, copy]) => [level, newest(local[level], copy).text]))
   const text = build(texts, settings.goldMinimum)
-  const file = path.join(dir, `${settings.nom}.filter`)
-  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) return 'A JOUR'
+  const stale = [dir, copyDir].filter(Boolean)
+    .map(folder => path.join(folder, `${settings.nom}.filter`))
+    .filter(file => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text)
+  if (!stale.length) return 'A JOUR'
   if (checkOnly) return 'A CHANGER'
-  fs.writeFileSync(`${file}.tmp`, text)
-  fs.renameSync(`${file}.tmp`, file)
+  for (const file of stale) {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(`${file}.tmp`, text)
+    fs.renameSync(`${file}.tmp`, file)
+  }
   return 'APPLIQUE'
 }
 
