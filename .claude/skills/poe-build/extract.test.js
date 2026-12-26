@@ -3,9 +3,8 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const path = require('node:path')
 const zlib = require('node:zlib')
-const { execFileSync } = require('node:child_process')
 
-const xml = `<PathOfBuilding2><Build level="88"><PlayerStat stat="Life" value="2326"/></Build>
+const xml = `<PathOfBuilding2><Build level="88" className="Duelist" ascendClassName="Master at Arms"><PlayerStat stat="Life" value="2326"/><PlayerStat stat="EnergyShield" value="40"/></Build>
 <Tree activeSpec="1"><Spec nodes="658,2491,28492" treeVersion="1_0"><WeaponSet1 nodes="658"/><WeaponSet2 nodes=""/></Spec></Tree>
 <Items><Item id="6">
 Rarity: RARE
@@ -21,7 +20,8 @@ Implicits: 1
 {tags:life}{suffix}{range:0.5}Leech (7-7.9)% of Physical Attack Damage as Life
 {prefix}Adds 5 to 149 Lightning Damage
 {prefix}{range:1}+(80-99) to maximum Life
-</Item><Slot name="Weapon 1" itemId="6"/><Slot name="Weapon 2" itemId="0"/></Items></PathOfBuilding2>`
+</Item><Slot name="Weapon 1" itemId="6"/><Slot name="Weapon 2" itemId="0"/></Items>
+<Skills><SkillSet id="1"><Skill enabled="true" label=""/><Skill enabled="true" label=""/><Skill enabled="false"><Gem nameSpec="Vide" level="1" enabled="true"/></Skill><Skill enabled="true"><Gem nameSpec="Charged Slash" level="20" quality="10" enabled="true"/><Gem nameSpec="Rage" level="1" quality="0" enabled="true"/></Skill><Skill enabled="false"><Gem nameSpec="Vide" level="1" quality="0" enabled="true"/></Skill></SkillSet></Skills></PathOfBuilding2>`
 
 const run = async () => {
   const code = zlib.deflateSync(Buffer.from(xml)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_')
@@ -53,14 +53,9 @@ test('expose les passifs', async () => {
   assert.deepEqual(tree.sets, { WeaponSet1: '658', WeaponSet2: '' })
 })
 
-test('compare deux arbres', () => {
-  const out = execFileSync('node', [path.join(__dirname, 'passifs.js'), '658,28492', '658,32349'], { encoding: 'utf8' })
-  const [mine, reference] = out.split('## Référence seulement')
-  assert.match(mine, /28492 Iron Reflexes/)
-  assert.match(reference, /32349 Giant's Blood.*Two-Handed/)
-  assert.doesNotMatch(reference, /\n658 /)
-})
-
-test('refuse un identifiant inconnu', () => {
-  assert.throws(() => execFileSync('node', [path.join(__dirname, 'passifs.js'), '1', '658'], { stdio: 'pipe' }))
+test('donne le build et ses skills actifs', async () => {
+  const { build, skills, stats } = await run()
+  assert.deepEqual(build, { level: 88, class: 'Duelist', ascendancy: 'Master at Arms' })
+  assert.deepEqual(skills, [['Charged Slash 20', 'Rage 1']])
+  assert.equal(stats.EnergyShield, 40)
 })

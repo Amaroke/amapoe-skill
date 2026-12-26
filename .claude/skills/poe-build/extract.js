@@ -18,10 +18,15 @@ const items = (xml.match(/<Item [\s\S]*?<\/Item>/g) || []).map(raw => {
   const lines = text.split('\n').map(l => l.trim()).filter(Boolean)
   return { slot: slots[attr(raw, 'id')] || 'Joyau', lines }
 })
-const wanted = /^(TotalDPS|Speed|CritChance|CritMultiplier|Str|ReqStr|Dex|ReqDex|Int|ReqInt|TotalEHP|PhysicalMaximumHitTaken|ChaosMaximumHitTaken|Life|Mana|Spirit|SpiritUnreserved|Armour|\w+Resist|\w+ResistOverCap|EffectiveMovementSpeedMod)$/
+const wanted = /^(TotalDPS|CombinedDPS|FullDPS|Speed|CritChance|CritMultiplier|Str|ReqStr|Dex|ReqDex|Int|ReqInt|TotalEHP|PhysicalMaximumHitTaken|ChaosMaximumHitTaken|Life|Mana|Spirit|SpiritUnreserved|Armour|Evasion|EnergyShield|Ward|DeflectChance|EffectiveBlockChance|\w+Resist|\w+ResistOverCap|EffectiveMovementSpeedMod)$/
 const stats = Object.fromEntries((xml.match(/<PlayerStat [^>]*>/g) || []).map(t => [attr(t, 'stat'), +attr(t, 'value')]).filter(([k]) => wanted.test(k)))
 const spec = (xml.match(/<Spec [\s\S]*?<\/Spec>/) || [''])[0]
 const sets = Object.fromEntries((spec.match(/<WeaponSet\d [^>]*>/g) || []).map(t => [t.match(/WeaponSet\d/)[0], attr(t, 'nodes')]))
 const tree = { nodes: attr(spec, 'nodes'), sets }
-const result = { stats, items, empty, tree }
+const head = (xml.match(/<Build [^>]*>/) || [''])[0]
+const build = { level: +attr(head, 'level'), class: attr(head, 'className'), ascendancy: attr(head, 'ascendClassName') }
+const skills = (xml.match(/<Skill [^>]*enabled="true"[^>]*(?<!\/)>[\s\S]*?<\/Skill>/g) || [])
+  .map(group => (group.match(/<Gem [^>]*>/g) || []).filter(gem => attr(gem, 'enabled') !== 'false').map(gem => `${attr(gem, 'nameSpec')} ${attr(gem, 'level')}`))
+  .filter(group => group.length)
+const result = { build, stats, skills, items, empty, tree }
 result
