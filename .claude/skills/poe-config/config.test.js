@@ -27,9 +27,7 @@ const base = () => ({
     { wmType: 'stash-search', wmTitle: 'Map rolling', entries: [
       { id: 1, name: '', text: '"Burning Ground"', hotkey: null },
       { id: 2, name: 'To Alch', text: 'ancienne recherche', hotkey: 'F8' },
-      { id: 3, name: 'Perso', text: 'ma recherche', hotkey: null },
-      { id: 4, name: 'Nulles', text: '"er 1[56]\\)" "imum p|less r|of every"', hotkey: null },
-      { id: 5, name: 'À alch', text: '"er 1[56]\\)" "y: [nm]" "!corr"', hotkey: null }
+      { id: 3, name: 'Perso', text: 'ma recherche', hotkey: null }
     ] }
   ]
 })

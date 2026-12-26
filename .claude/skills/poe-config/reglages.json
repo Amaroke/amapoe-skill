@@ -28,11 +28,6 @@
     "\"Increased Pack Size\"",
     "\"Additional Packs\"",
     "\"Burning Ground\"",
-    "\"Less Recovery Rate\"",
-    "\"er 1[56]\\)\" \"y: [nm]\" \"!corr\"",
-    "\"er 1[56]\\)\" \"imum p|less r|of every\"",
-    "\"er 1[56]\\)\" \"y: r\" \"le: [1-9]\" \"!corr|imum p|less r|of every\"",
-    "\"er 1[56]\\)\" \"le: 0\" \"!corr|imum p|less r|of every|m rarity: \\+([4-9].|1..)%|k size: \\+([3-9].|1..)%|r rarity: \\+([4-9].|1..)%\"",
-    "\"er 1[56]\\)\" \"le: 0\" \"m rarity: \\+([4-9].|1..)%|k size: \\+([3-9].|1..)%|r rarity: \\+([4-9].|1..)%\" \"!imum p|less r|of every\""
+    "\"Less Recovery Rate\""
   ]
 }
