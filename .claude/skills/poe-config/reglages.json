@@ -1,5 +1,10 @@
 {
-  "filtre": { "nom": "Amaroke - Custom", "goldMinimum": 500, "volumes": { "Vaal Orb": 100 } },
+  "filtre": {
+    "nom": "Amaroke - Custom", "goldMinimum": 500,
+    "paliers": { "b": 150, "c": 50, "d": 0, "t3": 50, "t4": 50, "t5": 50 },
+    "volumes": { "Vaal Orb": 100, "Exalted Orb": 50 },
+    "masques": ["Scroll of Wisdom", "Transmutation Shard", "Alchemy Shard", "Regal Shard", "Artificer's Shard", "Chance Shard"]
+  },
   "config": {
     "accountName": "Account#1234",
     "leagueId": "Conquerors of Wraeclast",

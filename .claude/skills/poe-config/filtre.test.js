@@ -60,9 +60,39 @@ test('affiche le gold à partir du seuil et cache le reste', () => {
 test('baisse le volume d une seule base et garde celui des autres', () => {
   const source = levels()
   source[6] += '\nShow # $type->currency $tier->b\n\tBaseType == "Chaos Orb" "Vaal Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n'
-  const text = build(source, 500, { 'Vaal Orb': 100 })
+  const text = build(source, 500, { volumes: { 'Vaal Orb': 100 } })
   assert.match(text, /\nShow # .*tier->b\n\tBaseType == "Vaal Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 100\n\nShow # .*tier->b\n\tBaseType == "Chaos Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n/)
-  assert.throws(() => build(levels(), 500, { 'Vaal Orb': 100 }), /Vaal Orb/)
+  assert.throws(() => build(levels(), 500, { volumes: { 'Vaal Orb': 100 } }), /Vaal Orb/)
+})
+
+test('règle le volume par palier sans toucher aux autres sons ni aux volumes par objet', () => {
+  const source = levels()
+  source[6] += [
+    '',
+    block('Show', '$type->sockets->general $tier->c', ['BaseType == "Cat Idol"', 'PlayAlertSound 2 300']),
+    block('Show', '$type->specialcurrency->wombgifts $tier->c', ['BaseType == "Ornate Wombgift"', 'PlayAlertSound 2 300']),
+    block('Show', '$type->currency->splinter $tier->t4', ['BaseType == "Breach Splinter"', 'PlayAlertSound 2 100']),
+    block('Show', '$type->gems->lineage $tier->c', ['BaseType == "Heft"', 'PlayAlertSound 3 300']),
+    ''
+  ].join('\n\n')
+  const text = build(source, 500, { paliers: { c: 50, d: 0, t4: 40 }, volumes: { 'Exalted Orb': 60 } })
+  assert.match(text, /"Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 60\n/)
+  assert.match(text, /"Cat Idol"\n\tPlayAlertSound 2 50\n/)
+  assert.match(text, /"Ornate Wombgift"\n\tPlayAlertSound 2 50\n/)
+  assert.match(text, /"Breach Splinter"\n\tPlayAlertSound 2 40\n/)
+  assert.match(text, /"Heft"\n\tPlayAlertSound 3 300\n/)
+  assert.match(build(levels(), 500, { paliers: { d: 0 } }), /"Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 0\n/)
+  assert.throws(() => build(levels(), 500, { paliers: { z: 50 } }), /palier z/)
+})
+
+test('masque les bases demandées et garde les autres du même bloc', () => {
+  const source = levels()
+  source[6] += '\nShow # $type->currency $tier->c\n\tClass == "Stackable Currency"\n\tBaseType == "Chance Shard" "Orb of Alchemy"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n\tMinimapIcon 1 Yellow Circle\n'
+  const text = build(source, 500, { masques: ['Scroll of Wisdom', 'Chance Shard'] })
+  assert.match(text, /\nHide # .*supplieslow !style\n\tClass.*\n\tBaseType == "Scroll of Wisdom"\n\tSetFontSize 36\n/)
+  assert.match(text, /\nHide # .*tier->c\n\tClass.*\n\tBaseType == "Chance Shard"\n\tSetFontSize 42\n\nShow # .*tier->c\n\tClass.*\n\tBaseType == "Orb of Alchemy"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n\tMinimapIcon/)
+  assert.doesNotMatch(text, /^Show.*\n(\t.*\n)*\tBaseType.*"(Scroll of Wisdom|Chance Shard)"/m)
+  assert.throws(() => build(levels(), 500, { masques: ['Chance Shard'] }), /Chance Shard/)
 })
 
 test('retire l en-tête en ligne et accepte les fins de ligne Windows', () => {

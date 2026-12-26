@@ -40,23 +40,34 @@ const basesOf = block => block.lines.find(line => line.startsWith('\tBaseType ==
 
 const withBases = (block, bases) => ({ ...block, lines: block.lines.map(line => line.startsWith('\tBaseType == ') ? `\tBaseType == ${bases.join(' ')}` : line) })
 
-const setVolume = (parts, base, volume) => {
-  const quoted = `"${base}"`
-  let found = 0
-  const result = parts.flatMap(part => {
-    if (!part.lines || part.off || part.state !== 'Show' || !basesOf(part).includes(quoted)) return [part]
-    if (!part.lines.some(line => line.startsWith('\tPlayAlertSound '))) return [part]
-    found++
-    const others = basesOf(part).filter(other => other !== quoted)
-    const single = withBases(part, [quoted])
-    const quiet = { ...single, lines: single.lines.map(line => line.replace(/^(\tPlayAlertSound \S+) \d+$/, `$1 ${volume}`)) }
-    return [quiet, ...(others.length ? ['', withBases(part, others)] : [])]
-  })
-  if (!found) throw new Error(`Format NeverSink inattendu : aucun son pour ${base}`)
-  return result
+const isShown = part => part.lines && !part.off && part.state === 'Show'
+
+const withVolume = (block, volume) => ({ ...block, lines: block.lines.map(line => line.replace(/^(\tPlayAlertSound \S+) \d+$/, `$1 ${volume}`)) })
+
+const hasSound = part => part.lines.some(line => line.startsWith('\tPlayAlertSound '))
+
+const setTierVolume = (parts, tier, volume) => {
+  const matches = part => isShown(part) && part.tier === tier && /^(currency|specialcurrency|sockets->general)(->|$)/.test(part.type) && hasSound(part)
+  if (!parts.some(matches)) throw new Error(`Format NeverSink inattendu : aucun son au palier ${tier}`)
+  return parts.map(part => matches(part) ? withVolume(part, volume) : part)
 }
 
-const build = (texts, goldMinimum, volumes = {}) => {
+const changeBase = (parts, base, matches, change, error) => {
+  const quoted = `"${base}"`
+  const selected = part => isShown(part) && basesOf(part).includes(quoted) && matches(part)
+  if (!parts.some(selected)) throw new Error(`Format NeverSink inattendu : ${error} ${base}`)
+  return parts.flatMap(part => {
+    if (!selected(part)) return [part]
+    const others = basesOf(part).filter(other => other !== quoted)
+    return [change(withBases(part, [quoted])), ...(others.length ? ['', withBases(part, others)] : [])]
+  })
+}
+
+const setVolume = (parts, base, volume) => changeBase(parts, base, hasSound, block => withVolume(block, volume), 'aucun son pour')
+
+const hideBase = (parts, base) => changeBase(parts, base, isCurrency, block => ({ ...block, state: 'Hide', lines: block.lines.filter(line => !/^\t(Play|Minimap)/.test(line)) }), 'aucune règle currency pour')
+
+const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [] } = {}) => {
   const source = texts[6].replace(/\r/g, '')
   const parts = parse(source.slice(Math.max(source.search(/^#=/m), 0)))
   const lower = [5, 4, 3, 2, 1, 0].filter(level => texts[level]).map(level => parse(texts[level]).filter(part => part.lines))
@@ -101,7 +112,9 @@ const build = (texts, goldMinimum, volumes = {}) => {
   if (!runes) throw new Error('Format NeverSink inattendu : aucune Greater Rune cachée')
   const hidden = result.find(part => part.lines && !part.off && part.state === 'Hide' && part.lines.some(line => HIDDEN_CURRENCY.test(line)))
   if (hidden) throw new Error(`Format NeverSink inattendu : currency encore cachée par ${hidden.type} ${hidden.tier}`)
-  return print(Object.entries(volumes).reduce((all, [base, volume]) => setVolume(all, base, volume), result))
+  const tiered = Object.entries(paliers).reduce((all, [tier, volume]) => setTierVolume(all, tier, volume), result)
+  const tuned = Object.entries(volumes).reduce((all, [base, volume]) => setVolume(all, base, volume), tiered)
+  return print(masques.reduce(hideBase, tuned))
 }
 
 const newest = (local, github) => local && local.date > github.date ? local : github
@@ -143,7 +156,7 @@ const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote
   const github = await remote()
   const local = readLocal(dir)
   const texts = Object.fromEntries(Object.entries(github).map(([level, copy]) => [level, newest(local[level], copy).text]))
-  const text = build(texts, settings.goldMinimum, settings.volumes)
+  const text = build(texts, settings.goldMinimum, settings)
   const stale = [dir, copyDir].filter(Boolean)
     .map(folder => path.join(folder, `${settings.nom}.filter`))
     .filter(file => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text)

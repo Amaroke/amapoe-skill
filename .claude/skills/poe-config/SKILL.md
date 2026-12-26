@@ -8,12 +8,12 @@ argument-hint: "[rien pour appliquer, vérifier, ou le réglage à changer]"
 
 Ce repo est la source de la config :
 
-- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, mods dangereux, nom du filtre d'objets, gold minimum et volume du son par objet, de 0 à 300.
+- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, mods dangereux, nom du filtre d'objets, gold minimum, volume du son de 0 à 300 par palier NeverSink (`paliers`, `t3` à `t5` pour les splinters) et par objet (`volumes`, prioritaire), objets masqués (`masques`).
 - `README.md` à la racine : les recherches waystones, copiées dans le widget Map rolling. Le nom de la section devient le nom de la recherche.
 
 ## Amaroke - Custom
 
-Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `filtres/` à la racine du repo : le niveau 6 de NeverSink, avec toutes les Stackable Currency, les Omen et les Greater Runes affichées, et le gold à partir du minimum réglé.
+Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `filtres/` à la racine du repo : le niveau 6 de NeverSink, avec toutes les Stackable Currency, les Omen et les Greater Runes affichées sauf `masques`, et le gold à partir du minimum réglé.
 
 - Base : la plus récente entre le GitHub de NeverSink et la copie en ligne téléchargée par le jeu.
 - Style d'une currency ou d'une Greater Rune que le niveau 6 cache : celui du niveau le plus strict qui l'affiche, 5 puis 4 et ainsi de suite.
