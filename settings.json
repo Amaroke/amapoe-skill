@@ -1,8 +1,17 @@
 {
-  "trash": [
-    { "mod": "Monsters have #% increased Critical Hit Chance", "piece": "hit ch" },
-    { "mod": "Players have #% less Recovery Rate of Life and Energy Shield", "piece": "less rec" }
-  ],
+  "waystones": { "add": [], "keep": [] },
+  "tablets": {
+    "minimumChaos": 5,
+    "mods": {
+      "Any": { "items, waystones and wombgifts found": "s found in map", "rare monsters": "of rare m", "effectiveness": "d eff", "random modifiers": "m modif", "experience": "experience" },
+      "Ritual": { "omens": "omens", "tribute": "tribute", "rerolls": "rerolling" },
+      "Abyss": { "pit rewards": "twice as l", "closed pits": "closed pit", "desecrated currency": "desecr" },
+      "Breach": { "hiveblood": "hiveb" },
+      "Delirium": { "unique bosses": "unique bosses", "splinters": "simul", "deliriousness": "deliriousness" },
+      "Overseer": { "boss waystones": "tones dr" },
+      "Expedition": { "verisium": "l veris", "frozen bosses": "encased", "logbooks": "logb" }
+    }
+  },
   "filter": {
     "name": "Amapoe",
     "goldMinimum": 500,

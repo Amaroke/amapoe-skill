@@ -1,13 +1,4 @@
----
-name: poe-build
-description: Analyses a PoE2 character from its poe.ninja link with Path of Building. Advises, in order, passives, gems, missed bonuses and quests, and the next purchase with its trade filters. Works for every class.
-disable-model-invocation: true
-argument-hint: "[budget per purchase in Divine Orbs] [character name or poe.ninja link]"
----
-
 # Analyse a character
-
-Answer in the user's language. Keep item and stat names in English. Run every command from the repo root.
 
 Each character has a folder `characters/<name>/`, ignored by Git and without any online backup:
 
@@ -19,10 +10,10 @@ Everything specific to a build goes in its profile, never in this file.
 
 ## Choose the character
 
-The arguments are an optional budget per purchase in Divine Orbs, then the character. `/poe-build 5 MyCharacter`: 5 Divine Orbs at most per purchase. Without a budget, rank by gain and say so.
+The arguments are an optional budget per purchase in Divine Orbs, then the character. `/poe build 5 MyCharacter`: 5 Divine Orbs at most per purchase. Without a budget, rank by gain and say so.
 
 - **Name or link of a saved character**: read `profile.md` and the most recent analysis.
-- **No argument**: take the saved character if there is only one, otherwise ask which one.
+- **No argument**: take the character of `settings.local.json`.
 - **Unknown link**: follow [NEW-CHARACTER.md](NEW-CHARACTER.md).
 
 ## Simulate
@@ -94,7 +85,7 @@ node lib/builds.js <poe.ninja search of the profile> <level> <DPS> <EHP>
 7. **Passives.** Rank the shared points, then each set with the skill it serves. Check the free points: the ascendancy goes up to 8, and the sets must have the same number of points. Done when every free point has a node and the next two or three levels are planned. Names and texts of the nodes, differences with a close build:
 
 ```bash
-node .claude/skills/poe-build/passives.js <tree.nodes of the player> [tree.nodes of the reference]
+node lib/passives.js <tree.nodes of the player> [tree.nodes of the reference]
 ```
 
 8. **Gems.** For each skill: right weapon set, supports, level, quality, free spirit. Remove each support of the main skill one by one, then simulate replacements for the weakest. Done when every skill is judged, or reported as useless.
@@ -104,8 +95,8 @@ node .claude/skills/poe-build/passives.js <tree.nodes of the player> [tree.nodes
 10. **Gear.** For each slot, simulate a realistic replacement: four or five good affixes, below their top tier. Done when every slot, jewels and secondary sets included, has its gain. Tiers, trade labels and runes of a base, then bases of a type by attributes:
 
 ```bash
-node .claude/skills/poe-build/affixes.js "Champion Helm"
-node .claude/skills/poe-build/affixes.js --bases "Body Armour" str dex
+node lib/affixes.js "Champion Helm"
+node lib/affixes.js --bases "Body Armour" str dex
 ```
 
    Choose three purchases, in the order to make them: the best gain on the profile's priorities, against the likely difficulty of finding the item and the budget. Simulate them as a cascade, each with the previous ones done and only at the announced minimums. Done when the cascade raises no warning and keeps the profile's thresholds. A warning is fixed by raising a minimum, or reported in the answer. `simulate.js` does not count rarity: add it up by hand.
@@ -119,10 +110,10 @@ node .claude/skills/poe-build/affixes.js --bases "Body Armour" str dex
 - free affix: count the `{prefix}` and `{suffix}` of the XML, not the `None`, wrong when the item has a special affix
 - `Corrupted` item: nothing can be changed
 
-12. **Prices** of the runes, gems, catalysts and uniques advised, never those of rares. The category is the end of the poe.ninja address: `runes`, `soul-cores`, `idols`, `breach-catalyst`, `uncut-gems`, `lineage-support-gems`, `liquid-emotions`, `currency`, `unique-weapons`, `unique-armours`, `unique-accessories`, `unique-charms`, `unique-jewels`:
+12. **Prices** of the runes, gems, catalysts and uniques advised, never those of rares. Exact names, in the league of `settings.local.json`:
 
 ```bash
-node .claude/skills/poe-build/prices.js <league> "soul-cores=Soul Core of Topotante" "unique-weapons=Skysliver"
+node lib/prices.js "Soul Core of Topotante" "Skysliver"
 ```
 
 13. **Save**: copy the XML and the JSON, write the day's analysis, and move what lasts to the profile. Change the target only with a simulation. Nothing to commit: the folder is ignored by Git.
@@ -171,7 +162,7 @@ Under the detailed purchase, give what is needed to fill in the trade site searc
 Use the exact label, after `=>` in `affixes.js`. A "reduced" affix is searched as "increased" with a negative value. For life, attributes and resistances, prefer the site's totals, which also count the implicit, to be added to the minimum:
 
 ```bash
-node .claude/skills/poe-build/affixes.js --totals
+node lib/affixes.js --totals
 ```
 
 End with what is not measured, if it changes a decision. The rest goes in the analysis file.

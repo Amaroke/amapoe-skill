@@ -2,7 +2,7 @@
 
 English game client, 250 characters at most each. The section name becomes the search name in Kalandra.
 
-`{trash}` is replaced by the mods listed in `trash` in `settings.json`.
+The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` with the big bonuses, `{tablets}` with the tablets worth money.
 
 Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 5. Juicy is a selection within Playable.
 
@@ -60,22 +60,22 @@ Action: play.
 
 ## 6. Juicy
 
-Playable waystones with at least one very big loot bonus.
+Playable waystones with at least one bonus at half of its realistic ceiling or more, the "legendary" level of Waystone Analyzer.
 
 Action: play with your best tablets.
 
 ```text
-"er 1[4-6]\)" "corr" "m rarity: \+([5-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([5-9].|1..)%" "!{trash}"
+"er 1[4-6]\)" "corr" "{juicy}" "!{trash}"
 ```
 
 ## 7. Good Tablets
 
-Unique tablets, and tablets with at least one mod that players pay for.
+Types and uniques above `tablets.minimumChaos` on poe.ninja, and tablets with a mod listed in `tablets.mods`.
 
 Action: play, or price check before selling.
 
 ```text
-"tablet" "y: u|s found in map|of rare m|d eff|m modif|omens|tribute|rerolling|twice as l|closed pit|desecr|hiveb|unique bosses|simul|deliriousness|experience|tones dr|l veris|encased|logb"
+"tablet" "{tablets}"
 ```
 
 ## 8. Other Tablets
@@ -85,7 +85,7 @@ Every other tablet.
 Action: reroll, or use on ordinary maps.
 
 ```text
-"tablet" "!y: u|s found in map|of rare m|d eff|m modif|omens|tribute|rerolling|twice as l|closed pit|desecr|hiveb|unique bosses|simul|deliriousness|experience|tones dr|l veris|encased|logb"
+"tablet" "!{tablets}"
 ```
 
 ## Waystone pieces
@@ -99,20 +99,6 @@ Action: reroll, or use on ordinary maps.
 | `le: 0` | 0 revives, so 6 mods |
 | `le: [1-9]` | at least 1 revive, so 5 mods at most |
 | `corr` | corrupted |
-| `m rarity: \+([5-9].\|1..)%` | Item Rarity of 50% or more |
-| `k size: \+([3-9].\|1..)%` | Pack Size of 30% or more |
-| `r rarity: \+([5-9].\|1..)%` | Monster Rarity of 50% or more |
-
-## Tablet pieces
-
-| Tablet | Pieces |
-| --- | --- |
-| Any | `y: u` unique, `s found in map` item rarity, waystones and wombgifts, `of rare m` rare monsters, `d eff` monster effectiveness, `m modif` random modifiers, `experience` |
-| Ritual | `omens`, `tribute`, `rerolling` |
-| Abyss | `twice as l` pit rewards, `closed pit`, `desecr` Desecrated Currency |
-| Breach | `hiveb` Hiveblood |
-| Delirium | `unique bosses`, `simul` Simulacrum Splinters, `deliriousness` |
-| Overseer | `tones dr` waystones dropped by bosses |
-| Expedition | `l veris` additional Verisium Remnants and Sentries, `encased` additional bosses, `logb` Logbooks |
+| `m rarity: \+([5-9].\|1..)%` | Item Rarity of 50% or more, and so on for each bonus |
 
 A space between two groups means AND, `|` means OR, `!` excludes.

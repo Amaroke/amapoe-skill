@@ -1,12 +1,12 @@
 # amapoe-skill
 
-Claude Code skills for Path of Exile 2. The game client is in English: keep item and stat names in English.
+Claude Code skill for Path of Exile 2. The game client is in English: keep item and stat names in English.
 
 ## Content
 
-- Skill `poe-build`: next purchases, runes, passives and gems, simulated with Path of Building.
-- Skill `poe-config`: waystone and tablet searches, Kalandra config and loot filter.
-- `lib/`: code used by `poe-build`. poe.ninja reader, simulator, close builds, game data.
+- `.claude/skills/poe/`: the `/poe` skill. `SKILL.md` routes to `FILTERS.md` (searches, Kalandra, loot filter) and `BUILD.md` (next upgrades).
+- `lib/`: all the code. `config.js` previews and applies the filters, `simulate.js` runs Path of Building.
+- `settings.json`, `searches.md`: public defaults and search template.
 - `characters/<name>/` and `settings.local.json`: personal, ignored by Git.
 
 ## Public repo
@@ -20,5 +20,5 @@ Commit and push directly to `main`, without a branch or pull request. Commit mes
 ## Tests
 
 ```bash
-node --test "lib/*.test.js" ".claude/skills/**/*.test.js"
+node --test "lib/*.test.js"
 ```

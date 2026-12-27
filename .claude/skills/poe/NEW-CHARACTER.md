@@ -1,6 +1,6 @@
 # New character
 
-1. Read the character, step 2 of [SKILL.md](SKILL.md).
+1. Read the character, step 2 of [BUILD.md](BUILD.md).
 2. Ask with AskUserQuestion what the link does not settle. A skipped question takes the default:
    1. Thresholds never to break. Default: 30% movement speed on boots, maximum elemental resistances, requirements.
    2. Balance of gains. Default: DPS and EHP equally, then rarity.
@@ -25,6 +25,6 @@ https://poe.ninja/poe2/builds/<league>?class=<ascendancy>&skills=<main skill>
    - Expedition quest, five bosses
    - Master quests: Doryani, Hilda and Jado
    - Atlas trees: Abyss, Breach, Ritual, Delirium
-7. If the character is the one to play now, put its link and its close builds search in `settings.local.json`, which `poe-config` uses.
+7. If the character is the one to play now, put its link in `character` in `settings.local.json`: the filters adapt to it.
 
-Resume at step 1 of SKILL.md, without reading the character again or comparing it.
+Resume at step 1 of BUILD.md, without reading the character again or comparing it.
