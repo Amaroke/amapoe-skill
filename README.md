@@ -27,7 +27,7 @@ The template is in [searches.md](searches.md). You can always refuse or accept a
 
 ### Loot filter
 
-The filter starts from the strictest level of [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), then shows what your settings ask for: currency, Greater Runes, Verisium, gems, trial keys and relics, with your own sound volumes. It is generated on your PC from the latest NeverSink version and is not stored in this repo.
+The filter starts from the strictest level of [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), then shows what your settings ask for: currency, Greater Runes, Verisium, gems and relics, with your own sound volumes. Trial keys (Inscribed Ultimatum and Barya) and Uncut Skill and Spirit Gems below level 19 are hidden. It is generated on your PC from the latest NeverSink version and is not stored in this repo.
 
 ### Nothing changes without your approval
 

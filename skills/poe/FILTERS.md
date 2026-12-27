@@ -28,7 +28,7 @@ Adapted to the character:
 - `character`: poe.ninja link, in `settings.local.json` only.
 - `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label. `discardFrom`, `ratings` by label and `juicy`, the minimum of each bonus in multiples of 10.
 - `tablets`: `mods` by tablet type, `Any` for the general ones. No tablet mod may match both a general and a mechanic piece.
-- `filter`: filter name, gold minimum, sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden items (`hidden`), items always shown (`shown`).
+- `filter`: filter name, gold minimum, minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden currency and trial keys (`hidden`), items always shown (`shown`).
 - `kalandra`, `widgets`, `priceKey`, `modsKey`: Kalandra options, stash tab, trash threshold and keys.
 
 `searches.md` is the template of the stash searches. The section name becomes the search name in Kalandra.
@@ -37,7 +37,7 @@ Adapted to the character:
 
 Written in the game folder: NeverSink level 6, with every Stackable Currency, Omen and Greater Rune shown except `hidden`, and gold from the minimum set.
 
-- `shown`: `types`, the NeverSink types where nothing is hidden, and `bases`, the uniques to show by base. The sound of those that level 6 hid is set to `volume`.
+- `shown`: `types`, the NeverSink types where nothing is hidden, except gems below `gemMinimum`, and `bases`, the uniques to show by base. The sound of those that level 6 hid is set to `volume`.
 - Source: the most recent between NeverSink's GitHub and the online copy downloaded by the game.
 - Style of an item that level 6 hides: the one of the strictest level that shows it.
 - Never edit the generated file by hand.
