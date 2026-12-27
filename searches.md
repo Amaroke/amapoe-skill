@@ -60,7 +60,7 @@ Action: play.
 
 ## 6. Juicy
 
-Playable waystones with at least one bonus at half of its realistic ceiling or more, the "legendary" level of Waystone Analyzer.
+Playable waystones with at least one bonus that reaches its minimum in `waystones.juicy`.
 
 Action: play with your best tablets.
 
@@ -99,6 +99,6 @@ Action: reroll, or use on ordinary maps.
 | `le: 0` | 0 revives, so 6 mods |
 | `le: [1-9]` | at least 1 revive, so 5 mods at most |
 | `corr` | corrupted |
-| `m rarity: \+([5-9].\|1..)%` | Item Rarity of 50% or more, and so on for each bonus |
+| `(m rarity\|r rarity): \+([5-9].\|1..)%` | Item Rarity or Monster Rarity of 50% or more, and so on for each bonus |
 
 A space between two groups means AND, `|` means OR, `!` excludes.

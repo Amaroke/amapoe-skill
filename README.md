@@ -18,9 +18,9 @@ A [Claude Code](https://claude.com/claude-code) skill for Path of Exile 2. Give 
 
 ### Stash searches
 
-Eight searches, ready to click in Kalandra. Their values come from tools that follow the game, read again at each run:
+Eight searches, ready to click in Kalandra. Their values are adapted to your character and to the prices of the day:
 
-- **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Playable and Juicy. The dangerous mods and the big bonuses come from [Waystone Analyzer](https://github.com/Captain-VII/poe2-waystone-analyzer-v3). Your character's defences then decide which dangerous mods you can accept.
+- **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Playable and Juicy. Every tier 15 mod listed by poe2db has a danger rating from 0 to 5 in the settings. Your character's defences raise or lower it, and a mod rated 4 or more is discarded.
 - **Tablets**: Good Tablets and Other Tablets, sorted with the poe.ninja prices of the day and a list of sought-after mods.
 
 The template is in [searches.md](searches.md). You can always refuse or accept a mod yourself in the settings.
@@ -62,7 +62,7 @@ The first run downloads about 110 MB of Path of Building files. Claude answers i
 
 | File | Content | In Git |
 | --- | --- | --- |
-| [settings.json](settings.json) | Defaults: tablet mods and minimum price, sounds, shown and hidden items, gold threshold, overlay options | yes |
+| [settings.json](settings.json) | Defaults: waystone danger ratings and big bonuses, tablet mods and minimum price, sounds, shown and hidden items, gold threshold, overlay options | yes |
 | `settings.local.json` | Your character, account and league, plus any default you want to override | no |
 | `characters/<name>/` | Your profile and past analyses | no |
 | `lib/data/` | Affixes, bases, runes and passives downloaded from Path of Building | no |
@@ -72,7 +72,7 @@ Your settings always win over what you changed inside Kalandra, except for the s
 ## Limits
 
 - No source publishes tablet prices per mod: that list is a choice, in the settings. Prices per type and per unique are live.
-- The dangerous mods come from a community list, not from a simulation of the waystone.
+- The danger ratings are a judgement on the tier 15 values, not a simulation of the waystone. Desecrated mods are not rated.
 - Prices of rare items are never estimated.
 - The searches are tested on sample waystone and tablet texts, not by the game itself.
 
@@ -89,7 +89,6 @@ The simulator tests need Path of Building, downloaded on the first run.
 - [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) for the loot filter, MIT license
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) for the simulator and the game data, MIT license
 - [poe.ninja](https://poe.ninja) for characters, builds and prices
-- [Waystone Analyzer](https://github.com/Captain-VII/poe2-waystone-analyzer-v3) for the danger and bonus levels, read online and not copied
 - [poe2db](https://poe2db.tw) for the waystone and tablet mods
 - [Kalandra](https://github.com/davidcristian/Kalandra) for the overlay
 

@@ -2,11 +2,11 @@
 
 ## Where the values come from
 
-Read again at each run, nothing to install:
+Prices, defences and the loot filter are read again at each run, nothing to install:
 
 | Value | Source |
 | --- | --- |
-| Dangerous waystone mods and big bonuses | [Waystone Analyzer](https://github.com/Captain-VII/poe2-waystone-analyzer-v3), `data/game-data.json` |
+| Dangerous waystone mods and big bonuses | `waystones.ratings` and `waystones.juicy` in `settings.json`, a judgement on the tier 15 values of poe2db |
 | Tablet and unique tablet prices | poe.ninja |
 | Character defences | Path of Building export of poe.ninja |
 | Loot filter | NeverSink |
@@ -14,8 +14,10 @@ Read again at each run, nothing to install:
 
 Adapted to the character:
 
-- A mod that Waystone Analyzer calls severe is discarded. The elemental and chaos ones are accepted when the physical maximum hit is the lowest: they are not what kills first.
-- Less life recovery is discarded when the character's life regeneration is zero or negative.
+- A mod rated `waystones.discardFrom` or more is discarded. Scale: 0 harmless, 1 slower, 2 annoying, 3 risky, 4 dangerous, 5 deadly.
+- When the physical maximum hit is the lowest, the `elemental` mods, chaos included, lose 2 points and the `physical` ones gain 1.
+- When life regeneration is zero or negative, the `recovery` mods gain 1 point.
+- After a patch, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones, then rate the new or changed mods. A test fails when a mod has no rating.
 - A tablet is good when its type or name reaches `tablets.minimumChaos`, or when it has a mod of `tablets.mods`. That mod list is a choice: no source publishes prices per mod.
 
 ## Settings
@@ -23,7 +25,7 @@ Adapted to the character:
 `settings.json` holds the public defaults, `settings.local.json` the personal ones, which win. A list replaces the default list.
 
 - `character`: poe.ninja link, in `settings.local.json` only.
-- `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label.
+- `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label. `discardFrom`, `ratings` by label and `juicy`, the minimum of each bonus in multiples of 10.
 - `tablets`: `minimumChaos`, and `mods` by tablet type.
 - `filter`: filter name, gold minimum, sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden items (`hidden`), items always shown (`shown`).
 - `kalandra`, `widgets`, `priceKey`, `modsKey`: Kalandra options, stash tab, trash threshold and keys.
@@ -70,7 +72,7 @@ node lib/config.js --differences
 
 - Kalandra's config is backed up next to it before each write. To go back: quit Kalandra and rename the backup to `config.json`.
 - Searches added by the player, search hotkeys, and orange and green marks are kept. Red marks are exactly the discarded mods.
-- If poe.ninja or Waystone Analyzer does not answer or changes its format, Kalandra keeps its searches and the script shows the error.
+- If poe.ninja does not answer or changes its format, Kalandra keeps its searches and the script shows the error.
 - If GitHub does not answer or NeverSink changes its format, the script shows an error and keeps the old filter.
 - The game's own config is never modified.
 
