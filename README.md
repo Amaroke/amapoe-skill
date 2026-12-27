@@ -20,7 +20,7 @@ A [Claude Code](https://claude.com/claude-code) skill for Path of Exile 2. Give 
 
 Eight searches, ready to click in Kalandra. Their values are adapted to your character and to the prices of the day:
 
-- **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Playable and Juicy. Every tier 15 mod listed by poe2db has a danger rating from 0 to 5 in the settings. Your character's defences raise or lower it, and a mod rated 4 or more is discarded.
+- **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Good and Juicy. Every tier 15 mod listed by poe2db has a danger rating from 0 to 5 in the settings. Your character's defences raise or lower it, and a mod rated 4 or more is discarded.
 - **Tablets**: Good Tablets and Other Tablets, sorted with the poe.ninja prices of the day and a list of sought-after mods.
 
 The template is in [searches.md](searches.md). You can always refuse or accept a mod yourself in the settings.

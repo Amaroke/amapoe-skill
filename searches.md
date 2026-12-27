@@ -4,7 +4,7 @@ English game client, 250 characters at most each. The section name becomes the s
 
 The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` with the big bonuses, `{tablets}` with the tablets worth money.
 
-Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 5. Juicy is a selection within Playable.
+Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 6.
 
 Tablets: every tablet matches exactly one of the searches 7 and 8.
 
@@ -48,19 +48,19 @@ Action: sell or discard.
 "er 1[4-6]\)" "y: r|corr" "{trash}"
 ```
 
-## 5. Playable
+## 5. Good
 
-Every corrupted waystone without a trash mod, whatever its rarity.
+Every corrupted waystone without a trash mod or a big bonus, whatever its rarity.
 
 Action: play.
 
 ```text
-"er 1[4-6]\)" "corr" "!{trash}"
+"er 1[4-6]\)" "corr" "!{trash}|{juicy}"
 ```
 
 ## 6. Juicy
 
-Playable waystones with at least one bonus that reaches its minimum in `waystones.juicy`.
+Corrupted waystones without a trash mod, with at least one bonus that reaches its minimum in `waystones.juicy`.
 
 Action: play with your best tablets.
 
