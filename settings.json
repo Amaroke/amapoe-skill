@@ -5,7 +5,7 @@
     "discardFrom": 4,
     "ratings": {
       "Monster Damage Penetrates #% Elemental Resistances": { "danger": 5, "against": "elemental" },
-      "#% maximum Player Resistances": { "danger": 5, "against": "elemental" },
+      "#% maximum Player Resistances": { "danger": 4, "against": "elemental" },
       "#% increased Monster Damage": { "danger": 4 },
       "Monsters have #% increased Critical Hit Chance": { "danger": 4 },
       "Monsters have #% increased Attack, Cast and Movement Speed": { "danger": 4 },

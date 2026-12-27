@@ -6,7 +6,7 @@ The script fills the braces: `{trash}` with the waystone mods to discard, `{juic
 
 Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 6.
 
-Tablets: every tablet matches exactly one of the searches 7 and 8.
+Tablets: every tablet matches exactly one of the searches 7 to 10.
 
 ## 1. To Alch
 
@@ -68,24 +68,44 @@ Action: play with your best tablets.
 "er 1[4-6]\)" "corr" "{juicy}" "!{trash}"
 ```
 
-## 7. Good Tablets
+## 7. Tablets To Alch
 
-Types and uniques above `tablets.minimumChaos` on poe.ninja, and tablets with a mod listed in `tablets.mods`.
+Every uncorrupted normal or magic tablet. A tablet can only become rare with the Atlas passives Environment of the Exceptional or Divine Power.
+
+Action: Orb of Alchemy, which replaces the mods of magic tablets.
+
+```text
+"tablet" "y: [nm]" "!corr"
+```
+
+## 8. Tablets To Exalt or Corrupt
+
+Uncorrupted rares that would be good tablets. The item text does not show open mod slots, so one search serves both actions.
+
+Action: Exalted Orb as long as the game accepts it, then corrupt.
+
+```text
+"tablet" "y: r" "!corr" "{tablets}"
+```
+
+## 9. Good Tablets
+
+Corrupted or unique tablets to keep: types and uniques above `tablets.minimumChaos` on poe.ninja, and tablets with a mod listed in `tablets.mods`.
 
 Action: play, or price check before selling.
 
 ```text
-"tablet" "{tablets}"
+"tablet" "y: u|corr" "{tablets}"
 ```
 
-## 8. Other Tablets
+## 10. Other Tablets
 
-Every other tablet.
+Every other rare, unique or corrupted tablet.
 
 Action: reroll, or use on ordinary maps.
 
 ```text
-"tablet" "!{tablets}"
+"tablet" "y: [ru]|corr" "!{tablets}"
 ```
 
 ## Waystone pieces
