@@ -82,7 +82,7 @@ Action: Orb of Alchemy, which replaces the mods of magic tablets.
 
 Uncorrupted rares that would be good tablets. The item text does not show open mod slots, so one search serves both actions.
 
-Action: Exalted Orb as long as the game accepts it, then corrupt.
+Action: Exalted Orb as long as the game accepts it, then play or sell. Corrupting takes an Ancient Infuser, not a Vaal Orb, and can destroy the tablet: keep it for the last use.
 
 ```text
 "tablet" "y: r" "!corr" "{tablets}"
