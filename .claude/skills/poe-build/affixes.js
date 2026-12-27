@@ -1,22 +1,22 @@
-const load = name => require(`./donnees/${name}.json`)
-const bases = load('bases')
-const mods = load('affixes')
-const runes = load('runes')
+const { load, ready } = require('../../../lib/data.js')
 
-const DOMAINS = { Jewel: 'joyau', Charm: 'charme', Flask: 'flasque' }
+const cache = {}
+const data = name => cache[name] ??= load(name)
+
+const DOMAINS = { Jewel: 'jewel', Charm: 'charm', Flask: 'flask' }
 
 const findBase = name => {
-  const found = Object.keys(bases).find(base => base.toLowerCase() === name.toLowerCase())
-  if (found) return { name: found, ...bases[found] }
-  const close = Object.keys(bases).filter(base => base.toLowerCase().includes(name.toLowerCase())).slice(0, 10)
-  throw new Error(`Base inconnue : ${name}${close.length ? `, proches : ${close.join(', ')}` : ''}`)
+  const found = Object.keys(data('bases')).find(base => base.toLowerCase() === name.toLowerCase())
+  if (found) return { name: found, ...data('bases')[found] }
+  const close = Object.keys(data('bases')).filter(base => base.toLowerCase().includes(name.toLowerCase())).slice(0, 10)
+  throw new Error(`Unknown base: ${name}${close.length ? `, close matches: ${close.join(', ')}` : ''}`)
 }
 
 const listBases = (type, attributes = []) => {
-  const types = [...new Set(Object.values(bases).map(base => base.type))]
+  const types = [...new Set(Object.values(data('bases')).map(base => base.type))]
   const wanted = types.find(known => known.toLowerCase() === type.toLowerCase())
-  if (!wanted) throw new Error(`Type inconnu : ${type}, types : ${types.join(', ')}`)
-  return Object.entries(bases)
+  if (!wanted) throw new Error(`Unknown type: ${type}, types: ${types.join(', ')}`)
+  return Object.entries(data('bases'))
     .filter(([, base]) => base.type === wanted)
     .filter(([, { req }]) => !attributes.length || ['str', 'dex', 'int'].every(attribute => attributes.includes(attribute) === Boolean(req[attribute])))
     .map(([name, base]) => ({ name, ...base }))
@@ -30,9 +30,9 @@ const canRoll = (keys, tags) => {
 
 const topMods = name => {
   const base = findBase(name)
-  const domain = DOMAINS[base.type] ?? 'objet'
+  const domain = DOMAINS[base.type] ?? 'item'
   const best = new Map()
-  for (const [modDomain, side, level, , lines, keys, trade] of mods) {
+  for (const [modDomain, side, level, , lines, keys, trade] of data('affixes')) {
     if (modDomain !== domain || !canRoll(keys, base.tags)) continue
     const text = lines.join(' / ')
     const key = side + text.replace(/\(?\d[\d.]*(?:-\d[\d.]*\))?/g, '#')
@@ -46,25 +46,25 @@ const runesFor = name => {
   const has = tag => tags.includes(tag)
   const broad = ['wand', 'staff', 'sceptre'].some(has) ? 'caster' : has('weapon') ? 'weapon' : has('armour') ? 'armour' : null
   const slots = [...new Set([broad, type.toLowerCase(), ...['shield', 'sword'].filter(has)])]
-  return Object.fromEntries(Object.entries(runes)
+  return Object.fromEntries(Object.entries(data('runes'))
     .map(([rune, found]) => [rune, slots.flatMap(slot => found[slot] ?? [])])
     .filter(([, lines]) => lines.length))
 }
 
-const describe = ({ name, type, implicit, stats, req }) => `${name} [${type}] ${JSON.stringify(stats)} requis ${JSON.stringify(req)}${implicit ? ` implicite : ${implicit}` : ''}`
+const describe = ({ name, type, implicit, stats, req }) => `${name} [${type}] ${JSON.stringify(stats)} requires ${JSON.stringify(req)}${implicit ? ` implicit: ${implicit}` : ''}`
 
 const main = ([option, ...rest]) => {
   if (option === '--bases') return listBases(rest[0] ?? '', rest.slice(1)).map(describe)
-  if (option === '--totaux') return load('totaux')
-  if (!option) throw new Error('Usage : node affixes.js "<base>", ou --bases <type> [str] [dex] [int], ou --totaux')
+  if (option === '--totals') return data('totals')
+  if (!option) throw new Error('Usage: node affixes.js "<base>", or --bases <type> [str] [dex] [int], or --totals')
   return [
     describe(findBase(option)),
     '',
-    '## Affixes, palier max',
+    '## Affixes, top tier',
     ...topMods(option).map(({ side, level, text, trade }) => `${side} ${level} ${text}${trade.length ? ` => ${trade.join(' + ')}` : ''}`),
     '',
     '## Runes',
-    ...Object.entries(runesFor(option)).map(([rune, lines]) => `${rune} : ${lines.join(' / ')}`)
+    ...Object.entries(runesFor(option)).map(([rune, lines]) => `${rune}: ${lines.join(' / ')}`)
   ]
 }
 

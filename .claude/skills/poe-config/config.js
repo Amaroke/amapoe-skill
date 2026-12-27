@@ -1,25 +1,22 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync, spawn } = require('node:child_process')
-const { compare, update } = require('./filtre.js')
-const { MODS, analyse, currentMods } = require('./danger.js')
+const { createHash } = require('node:crypto')
+const { compare, prepare } = require('./filter.js')
+const { MODS, analyse, characterName, findMods } = require('./danger.js')
+const { render, readSearches } = require('./searches.js')
 
 const ROOT = path.join(__dirname, '..', '..', '..')
-const README = path.join(ROOT, 'README.md')
-const REFERENCE = path.join(__dirname, 'reference.json')
+const LOCAL = path.join(ROOT, 'settings.local.json')
 const CLOSE_TRIES = 10
-const SEARCH_LIMIT = 250
 
-const readSearches = readme => {
-  const found = [...readme.replace(/\r/g, '').matchAll(/^## \d+\. (.+)\n(?:(?!^## )[\s\S])*?^```text\n(.+)\n```/gm)]
-  if (!found.length) throw new Error('Aucune recherche dans le README')
-  return found.map(([, name, text]) => ({ name, text }))
-}
+const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const merge = (base, local) => Object.fromEntries([...new Set([...Object.keys(base), ...Object.keys(local)])]
+  .map(key => [key, isObject(base[key]) && isObject(local[key]) ? merge(base[key], local[key]) : key in local ? local[key] : base[key]]))
 
-const withDangers = (settings, readme) => {
-  const chosen = currentMods(readme, MODS)
+const withDangers = (settings, chosen) => {
   const refs = list => list.map(({ ref }) => ({ ref }))
-  return { ...settings, modsDangereux: refs(chosen), modsRelaches: refs(MODS.filter(mod => !chosen.includes(mod))) }
+  return { ...settings, dangerous: refs(chosen), released: refs(MODS.filter(mod => !chosen.includes(mod))) }
 }
 
 const sameMod = (a, b) => a.ref === b.ref && Boolean(a.negate) === Boolean(b.negate)
@@ -28,24 +25,23 @@ const apply = (current, settings, searches) => {
   const config = structuredClone(current)
   const widget = (type, title) => {
     const found = config.widgets.find(w => w.wmType === type && (!title || w.wmTitle === title))
-    if (!found) throw new Error(`Widget absent : ${title || type}`)
+    if (!found) throw new Error(`Missing widget: ${title || type}`)
     return found
   }
-  Object.assign(config, structuredClone(settings.config))
-  config.screenReading.key = settings.touchePrix
+  Object.assign(config, structuredClone(settings.kalandra))
+  config.screenReading.key = settings.priceKey
   for (const [type, values] of Object.entries(settings.widgets)) Object.assign(widget(type), structuredClone(values))
 
   const xp = widget('experience-tracker')
   xp.wmFlags = xp.wmFlags.filter(flag => flag !== 'menu::skip')
 
   const check = widget('item-check')
-  check.hotkey = settings.toucheMods
-  const release = mark => settings.modsRelaches.some(mod => sameMod(mark, mod)) && mark.decision.startsWith('d') ? { ...mark, decision: `-${mark.decision.slice(1)}` } : mark
+  check.hotkey = settings.modsKey
+  const release = mark => settings.released.some(mod => sameMod(mark, mod)) && mark.decision.startsWith('d') ? { ...mark, decision: `-${mark.decision.slice(1)}` } : mark
   const marks = check.maps.selectedStats
-    .filter(mark => !settings.marquesObsoletes.includes(mark.ref))
     .map(release)
     .filter(mark => /[^-]/.test(mark.decision))
-  for (const mod of settings.modsDangereux) {
+  for (const mod of settings.dangerous) {
     const mark = marks.find(m => sameMod(m, mod))
     if (mark) mark.decision = `d${mark.decision.slice(1)}`
     else marks.push({ ...mod, decision: 'd--' })
@@ -54,7 +50,7 @@ const apply = (current, settings, searches) => {
 
   const rolling = widget('stash-search', 'Map rolling')
   const previous = rolling.entries
-  const kept = previous.filter(entry => !settings.recherchesExemples.includes(entry.text) && !searches.some(s => s.name === entry.name))
+  const kept = previous.filter(entry => !searches.some(s => s.name === entry.name))
   const ours = searches.map(({ name, text }) => ({ name, text, hotkey: previous.find(entry => entry.name === name)?.hotkey ?? null }))
   rolling.entries = [...ours, ...kept].map((entry, i) => ({ ...entry, id: i + 1 }))
   return config
@@ -75,7 +71,7 @@ const explain = (before, after) => {
   const list = (kind, items, key, value) => {
     const [old, now] = [before, after].map(config => new Map(items(config).map(item => [item[key], item[value]])))
     return [...new Set([...now.keys(), ...old.keys()])].filter(name => old.get(name) !== now.get(name))
-      .map(name => `${kind} ${name} : ${!old.has(name) ? `ajoutée, ${now.get(name)}` : !now.has(name) ? 'retirée' : `${old.get(name)} vers ${now.get(name)}`}`)
+      .map(name => `${kind} ${name}: ${!old.has(name) ? `added, ${now.get(name)}` : !now.has(name) ? 'removed' : `${old.get(name)} to ${now.get(name)}`}`)
   }
   const others = config => new Map(flatten({
     ...config,
@@ -83,10 +79,10 @@ const explain = (before, after) => {
   }))
   const [old, now] = [others(before), others(after)]
   return [
-    ...list('recherche', config => find(config, 'stash-search').entries, 'name', 'text'),
-    ...list('marque', config => find(config, 'item-check').maps.selectedStats, 'ref', 'decision'),
+    ...list('search', config => find(config, 'stash-search').entries, 'name', 'text'),
+    ...list('mark', config => find(config, 'item-check').maps.selectedStats, 'ref', 'decision'),
     ...[...new Set([...old.keys(), ...now.keys()])].filter(key => old.get(key) !== now.get(key))
-      .map(key => `${key.replace(/^widgets\.\d+:/, '')} : ${JSON.stringify(old.get(key)) ?? 'absent'} vers ${JSON.stringify(now.get(key)) ?? 'absent'}`)
+      .map(key => `${key.replace(/^widgets\.\d+:/, '')}: ${JSON.stringify(old.get(key)) ?? 'missing'} to ${JSON.stringify(now.get(key)) ?? 'missing'}`)
   ]
 }
 
@@ -104,85 +100,141 @@ const close = async (app = { running, kill, sleep }) => {
     app.kill(force)
     for (let i = 0; i < CLOSE_TRIES && app.running(); i++) await app.sleep(500)
   }
-  if (app.running()) throw new Error('Kalandra tourne encore, rien n a change')
+  if (app.running()) throw new Error('Kalandra is still running, nothing was changed')
 }
 
-const danger = async (settings, checkOnly) => {
-  const before = fs.readFileSync(README, 'utf8')
-  const saved = fs.existsSync(REFERENCE) ? JSON.parse(fs.readFileSync(REFERENCE, 'utf8')) : null
-  const { readme, changed, reference, lines } = await analyse(before, settings, saved)
-  const tooLong = readSearches(readme).find(({ text }) => text.length > SEARCH_LIMIT)
-  if (tooLong) throw new Error(`Recherche ${tooLong.name} trop longue`)
-  console.log(`DANGER : ${changed ? checkOnly ? 'A CHANGER' : 'APPLIQUE' : 'A JOUR'}\n${lines.join('\n')}`)
-  if (changed && !checkOnly) fs.writeFileSync(README, readme)
-  if (reference !== saved && !checkOnly) fs.writeFileSync(REFERENCE, `${JSON.stringify(reference, null, 2)}\n`)
-  return readme
+const planId = sections => createHash('sha256').update(JSON.stringify(sections.map(({ name, status, lines, digest }) => [name, status, lines, digest]))).digest('hex').slice(0, 8)
+
+const report = sections => sections.map(({ name, status, lines }) => [`${name}: ${status}`, ...lines].join('\n')).join('\n\n')
+
+const applyPlan = async (sections, id) => {
+  if (id !== planId(sections)) throw new Error('The changes are not the ones that were approved, nothing was applied')
+  const done = []
+  for (const section of sections) {
+    if (section.status !== 'TO CHANGE') continue
+    try {
+      done.push({ name: section.name, status: 'APPLIED', lines: await section.write() ?? [] })
+    } catch (error) {
+      done.push({ name: section.name, status: 'ERROR', lines: [error.message] })
+    }
+  }
+  return done
 }
 
-const kalandra = async (reglages, readme, checkOnly, custom) => {
+const attempt = async (name, action) => {
+  try {
+    return await action()
+  } catch (error) {
+    return { name, status: 'ERROR', lines: [error.message] }
+  }
+}
+
+const writeFile = (file, text) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(`${file}.tmp`, text)
+  fs.renameSync(`${file}.tmp`, file)
+}
+
+const planDangers = async (settings, folder) => {
+  const file = path.join(folder, 'waystones.json')
+  const saved = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null
+  const known = saved ? findMods(saved.discarded) : null
+  const save = (discarded, reference) => writeFile(file, `${JSON.stringify({ discarded, reference }, null, 2)}\n`)
+  const section = await attempt('DANGEROUS MODS', async () => {
+    const { chosen, changed, reference, lines } = await analyse(settings, saved ?? undefined)
+    if (saved && reference !== saved.reference) save(saved.discarded, reference)
+    return {
+      name: 'DANGEROUS MODS',
+      status: changed || !saved ? 'TO CHANGE' : 'UP TO DATE',
+      lines,
+      chosen,
+      write: () => save(chosen.map(({ name }) => name), reference)
+    }
+  })
+  return { section, chosen: section.chosen ?? known }
+}
+
+const planSearches = (text, file) => {
+  const old = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
+  const before = new Map(old === null ? [] : readSearches(old).map(({ name, text }) => [name, text]))
+  return {
+    name: 'SEARCHES',
+    status: old === text ? 'UP TO DATE' : 'TO CHANGE',
+    lines: readSearches(text).filter(({ name, text }) => before.get(name) !== text).map(({ name, text }) => `${name}: ${text}`),
+    write: () => writeFile(file, text)
+  }
+}
+
+const planKalandra = (settings, searches, custom) => {
   const file = custom || path.join(process.env.APPDATA, 'kalandra', 'apt-data', 'config.json')
-  if (!fs.existsSync(file)) throw new Error('Config absente : installe Kalandra et lance-le une fois avec le jeu')
-  const settings = withDangers(reglages, readme)
-  const searches = readSearches(readme)
+  if (!fs.existsSync(file)) throw new Error('No Kalandra config: install Kalandra and start it once with the game')
   const compute = () => {
     const before = JSON.parse(fs.readFileSync(file, 'utf8'))
     const after = apply(before, settings, searches)
     return { after, diff: changes(before, after), lines: explain(before, after) }
   }
-
   const { diff, lines } = compute()
-  if (!diff.length) return console.log('KALANDRA : A JOUR')
-  console.log(`KALANDRA : A CHANGER\n${(lines.length ? lines : diff).join('\n')}`)
-  if (checkOnly) return
-
-  if (!custom && running()) {
-    await close()
-    console.log('KALANDRA FERME')
-    await sleep(1500)
+  return {
+    name: 'KALANDRA',
+    status: diff.length ? 'TO CHANGE' : 'UP TO DATE',
+    lines: lines.length ? lines : diff,
+    write: async () => {
+      if (!custom && running()) {
+        await close()
+        await sleep(1500)
+      }
+      const backup = path.join(path.dirname(file), `config-before-poe-config-${Date.now()}.json`)
+      fs.copyFileSync(file, backup)
+      writeFile(file, JSON.stringify(compute().after, null, 2))
+      const exe = path.join(process.env.LOCALAPPDATA, 'Programs', 'Kalandra', 'Kalandra.exe')
+      if (!custom && fs.existsSync(exe)) spawn(exe, [], { detached: true, stdio: 'ignore' }).unref()
+      return [`backup: ${backup}`]
+    }
   }
+}
 
-  const backup = path.join(path.dirname(file), `config-avant-poe-config-${Date.now()}.json`)
-  fs.copyFileSync(file, backup)
-  fs.writeFileSync(`${file}.tmp`, JSON.stringify(compute().after, null, 2))
-  fs.renameSync(`${file}.tmp`, file)
-  console.log(`KALANDRA : APPLIQUE, sauvegarde : ${backup}`)
+const planFilter = async settings => {
+  const { status, lines, text, write } = await prepare({ settings })
+  return { name: settings.name, status, lines, digest: createHash('sha256').update(text).digest('hex'), write: () => { write() } }
+}
 
-  const exe = path.join(process.env.LOCALAPPDATA, 'Programs', 'Kalandra', 'Kalandra.exe')
-  if (!custom && fs.existsSync(exe)) {
-    spawn(exe, [], { detached: true, stdio: 'ignore' }).unref()
-    console.log('KALANDRA RELANCE')
-  }
+const makePlan = async (settings, custom) => {
+  const folder = path.join(ROOT, 'characters', characterName(settings.danger.character))
+  const [{ section, chosen }, filter] = await Promise.all([
+    planDangers(settings.danger, folder),
+    attempt(settings.filter.name, () => planFilter(settings.filter))
+  ])
+  if (!chosen) return [section, filter]
+  const text = render(fs.readFileSync(path.join(__dirname, 'searches.md'), 'utf8'), chosen)
+  return [
+    section,
+    await attempt('SEARCHES', () => planSearches(text, path.join(folder, 'searches.md'))),
+    await attempt('KALANDRA', () => planKalandra(withDangers(settings, chosen), readSearches(text), custom)),
+    filter
+  ]
 }
 
 const main = async args => {
-  const settings = require('./reglages.json')
-  const checkOnly = args.includes('--verifier')
-  const custom = args.find(arg => !arg.startsWith('--'))
-  const attempt = async (name, action) => {
-    try {
-      await action()
-    } catch (error) {
-      console.error(`${name} : ${error.message}`)
-      process.exitCode = 1
-    }
-  }
-  if (args.includes('--differences')) {
-    await attempt(settings.filtre.nom, async () => console.log((await compare({ settings: settings.filtre })).join('\n') || 'AUCUNE DIFFERENCE'))
+  if (!fs.existsSync(LOCAL)) throw new Error('Copy settings.local.example.json to settings.local.json and fill it in')
+  const settings = merge(require('./settings.json'), JSON.parse(fs.readFileSync(LOCAL, 'utf8')))
+  if (args.includes('--differences')) return console.log((await compare({ settings: settings.filter })).join('\n') || 'NO DIFFERENCE')
+
+  const plan = await makePlan(settings, args.find(arg => arg.startsWith('--kalandra='))?.slice('--kalandra='.length))
+  const id = args.includes('--apply') ? args[args.indexOf('--apply') + 1] : null
+  if (id) {
+    const done = await applyPlan(plan, id)
+    console.log(report(done) || 'NOTHING TO APPLY')
+    if (done.some(({ status }) => status === 'ERROR')) process.exitCode = 1
     return
   }
-  let readme = fs.readFileSync(README, 'utf8')
-  if (!custom) await attempt('DANGER, mods inchangés', async () => {
-    readme = await danger(settings.danger, checkOnly)
-  })
-  await attempt('KALANDRA', () => kalandra(settings, readme, checkOnly, custom))
-  if (custom) return
-  const { nom } = settings.filtre
-  await attempt(nom, async () => {
-    const { etat, lignes } = await update({ copyDir: path.join(ROOT, 'filtres'), settings: settings.filtre, checkOnly })
-    console.log([`${nom} : ${etat}`, ...lignes].join('\n'))
-  })
+  console.log(report(plan))
+  if (plan.some(({ status }) => status === 'TO CHANGE')) console.log(`\nPLAN ${planId(plan)}`)
+  if (plan.some(({ status }) => status === 'ERROR')) process.exitCode = 1
 }
 
-module.exports = { readSearches, withDangers, apply, changes, explain, close }
+module.exports = { merge, withDangers, apply, changes, explain, close, planId, applyPlan, planDangers, planSearches, planKalandra }
 
-if (require.main === module) main(process.argv.slice(2))
+if (require.main === module) main(process.argv.slice(2)).catch(error => {
+  console.error(error.message)
+  process.exitCode = 1
+})

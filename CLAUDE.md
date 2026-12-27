@@ -1,20 +1,24 @@
-# PoE2
+# amapoe-skill
 
-Repo personnel de filtres de recherche et de skills pour Path of Exile 2. Le client du jeu est en anglais : garder les noms d'objets et de stats en anglais.
+Claude Code skills for Path of Exile 2. The game client is in English: keep item and stat names in English.
 
-## Contenu
+## Content
 
-- `README.md` : recherches de coffre pour les waystones, 250 caractères au plus chacune.
-- `filtres/` : copie du filtre d'objets généré par `poe-config`, à ne pas modifier à la main.
-- Skill `poe-build` : prochains achats, runes, passifs et gemmes simulés avec Path of Building, pour tout perso PoE2 depuis son lien poe.ninja.
-- Skill `poe-config` : applique à Kalandra les réglages et les recherches de ce repo, choisit les mods de waystone à jeter selon les défenses du perso, et génère le filtre d'objets Amaroke - Custom. Le lancer après tout changement des recherches du README.
+- Skill `poe-build`: next purchases, runes, passives and gems, simulated with Path of Building.
+- Skill `poe-config`: waystone mods to discard, stash searches, Kalandra config and loot filter.
+- `lib/`: code shared by both skills. poe.ninja reader, simulator, close builds, game data.
+- `characters/<name>/` and `settings.local.json`: personal, ignored by Git.
+
+## Public repo
+
+Never commit an account name, a character name, a poe.ninja character link or a build read from poe.ninja. Tests use invented data: `lib/fixtures/build.xml` is a made-up build.
 
 ## Git
 
-Repo non sensible : commit et push directement sur `main`, sans branche ni pull request. Cette règle remplace la règle globale sur les pull requests. Lancer les tests avant chaque push.
+Commit and push directly to `main`, without a branch or pull request. Commit messages in English. Run the tests before each push.
 
 ## Tests
 
 ```bash
-node --test ".claude/skills/**/*.test.js"
+node --test "lib/*.test.js" ".claude/skills/**/*.test.js"
 ```

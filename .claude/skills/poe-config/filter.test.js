@@ -3,9 +3,9 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
-const { build, compare, differences, newest, readLocal, update } = require('./filtre.js')
+const { build, compare, differences, newest, prepare, readLocal } = require('./filter.js')
 
-const HEAD = level => `#${'='.repeat(20)}\n# NeverSink's Indepth Loot Filter - for Path of Exile 2\n#${'='.repeat(20)}\n# TYPE:     ${level}-NOM\n\n`
+const HEAD = level => `#${'='.repeat(20)}\n# NeverSink's Indepth Loot Filter - for Path of Exile 2\n#${'='.repeat(20)}\n# TYPE:     ${level}-NAME\n\n`
 const block = (state, tag, lines) => [`${state} # ${tag} !style`, ...lines.map(line => `\t${line}`)].join(state.startsWith('#') ? '\n#' : '\n')
 const gold = state => [
   block('Show', '%D6 $type->gold $tier->stack2', ['StackSize >= 2000', 'BaseType == "Gold"', 'SetFontSize 40']),
@@ -29,35 +29,35 @@ const levels = () => ({
   1: filter(1, [...gold('Show'), orb('Show', ['SetFontSize 99']), scroll('Show', ['SetFontSize 36']), omen('Show', ['PlayEffect White']), rune('Show', ['SetFontSize 42', 'PlayEffect White']), ...rest])
 })
 
-test('affiche les currencies cachées avec le style du niveau le plus strict qui les montre', () => {
+test('shows hidden currencies with the style of the strictest level that shows them', () => {
   const text = build(levels(), 500)
   assert.match(text, /\nShow # %D5 \$type->currency \$tier->d !style\n\tClass == "Stackable Currency"\n\tBaseType == "Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 300\n/)
   assert.match(text, /\nShow # %H1 .*supplieslow !style\n\tClass.*\n\tBaseType == "Scroll of Wisdom"\n\tSetFontSize 36\n/)
   assert.match(text, /\nShow # .*omen \$tier->d !style\n\tClass == "Omen"\n\tBaseType.*\n\tPlayEffect White\n/)
 })
 
-test('ne laisse aucune currency cachée et garde le reste du niveau 6', () => {
+test('leaves no hidden currency and keeps the rest of level 6', () => {
   const text = build(levels(), 500)
   assert.doesNotMatch(text, /^Hide.*\$type->currency/m)
   assert.match(text, /^Hide # \$type->sockets->general/m)
   assert.match(text, /^Show # \$type->currency \$tier->restex/m)
 })
 
-test('affiche les Greater Runes et garde les autres runes cachées', () => {
+test('shows Greater Runes and keeps the other runes hidden', () => {
   const text = build(levels(), 500)
   assert.match(text, /\nShow # .*sockets->general \$tier->d !style\n\tClass == "Augment"\n\tBaseType == "Greater Iron Rune" "Greater Storm Rune"\n\tSetFontSize 42\n\tPlayEffect White\n/)
   assert.match(text, /\nHide # .*sockets->general \$tier->d !style\n\tClass == "Augment"\n\tBaseType == "Ancient Rune of Decay"\n\tSetFontSize 40\n/)
   assert.match(text, /\nHide # .*sockets->general \$tier->exhide !style\n\tClass == "Augment"\n\tBaseType == "Iron Rune"\n/)
 })
 
-test('affiche le gold à partir du seuil et cache le reste', () => {
+test('shows gold from the threshold and hides the rest', () => {
   const text = build(levels(), 500)
   assert.match(text, /\nShow # .*gold \$tier->stack1 !style\n\tStackSize >= 500\n\tBaseType == "Gold"\n\tPlayEffect Orange Temp\n/)
   assert.match(text, /\tStackSize >= 2000\n/)
   assert.match(text, /^Hide # .*gold \$tier->any/m)
 })
 
-test('baisse le volume d une seule base et garde celui des autres', () => {
+test('lowers the volume of a single base and keeps the others', () => {
   const source = levels()
   source[6] += '\nShow # $type->currency $tier->b\n\tBaseType == "Chaos Orb" "Vaal Orb"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n'
   const text = build(source, 500, { volumes: { 'Vaal Orb': 100 } })
@@ -65,7 +65,7 @@ test('baisse le volume d une seule base et garde celui des autres', () => {
   assert.throws(() => build(levels(), 500, { volumes: { 'Vaal Orb': 100 } }), /Vaal Orb/)
 })
 
-test('règle le volume par palier sans toucher aux autres sons ni aux volumes par objet', () => {
+test('sets the volume by tier without touching other sounds or per-item volumes', () => {
   const source = levels()
   source[6] += [
     '',
@@ -75,59 +75,59 @@ test('règle le volume par palier sans toucher aux autres sons ni aux volumes pa
     block('Show', '$type->gems->lineage $tier->c', ['BaseType == "Heft"', 'PlayAlertSound 3 300']),
     ''
   ].join('\n\n')
-  const text = build(source, 500, { paliers: { c: 50, d: 0, t4: 40 }, volumes: { 'Exalted Orb': 60 } })
+  const text = build(source, 500, { tiers: { c: 50, d: 0, t4: 40 }, volumes: { 'Exalted Orb': 60 } })
   assert.match(text, /"Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 60\n/)
   assert.match(text, /"Cat Idol"\n\tPlayAlertSound 2 50\n/)
   assert.match(text, /"Ornate Wombgift"\n\tPlayAlertSound 2 50\n/)
   assert.match(text, /"Breach Splinter"\n\tPlayAlertSound 2 40\n/)
   assert.match(text, /"Heft"\n\tPlayAlertSound 3 300\n/)
-  assert.match(build(levels(), 500, { paliers: { d: 0 } }), /"Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 0\n/)
-  assert.throws(() => build(levels(), 500, { paliers: { z: 50 } }), /palier z/)
+  assert.match(build(levels(), 500, { tiers: { d: 0 } }), /"Exalted Orb"\n\tSetFontSize 41\n\tPlayAlertSound 2 0\n/)
+  assert.throws(() => build(levels(), 500, { tiers: { z: 50 } }), /tier z/)
 })
 
-test('masque les bases demandées et garde les autres du même bloc', () => {
+test('hides the requested bases and keeps the others of the same block', () => {
   const source = levels()
   source[6] += '\nShow # $type->currency $tier->c\n\tClass == "Stackable Currency"\n\tBaseType == "Chance Shard" "Orb of Alchemy"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n\tMinimapIcon 1 Yellow Circle\n'
-  const text = build(source, 500, { masques: ['Scroll of Wisdom', 'Chance Shard'] })
+  const text = build(source, 500, { hidden: ['Scroll of Wisdom', 'Chance Shard'] })
   assert.match(text, /\nHide # .*supplieslow !style\n\tClass.*\n\tBaseType == "Scroll of Wisdom"\n\tSetFontSize 36\n/)
   assert.match(text, /\nHide # .*tier->c\n\tClass.*\n\tBaseType == "Chance Shard"\n\tSetFontSize 42\n\nShow # .*tier->c\n\tClass.*\n\tBaseType == "Orb of Alchemy"\n\tSetFontSize 42\n\tPlayAlertSound 2 300\n\tMinimapIcon/)
   assert.doesNotMatch(text, /^Show.*\n(\t.*\n)*\tBaseType.*"(Scroll of Wisdom|Chance Shard)"/m)
-  assert.throws(() => build(levels(), 500, { masques: ['Chance Shard'] }), /Chance Shard/)
+  assert.throws(() => build(levels(), 500, { hidden: ['Chance Shard'] }), /Chance Shard/)
 })
 
-test('affiche tout ce qui est caché dans les familles demandées', () => {
+test('shows everything hidden in the requested types', () => {
   const source = levels()
   const hidden = state => ['', block(state, '$type->verisium $tier->any', ['BaseType == "Verisium"', ...(state === 'Show' ? ['PlayAlertSound 2 300'] : [])]), block(state, '$type->gems->uncut $tier->otherskilleg', ['AreaLevel >= 65', 'BaseType "Uncut Skill Gem"', 'SetFontSize 35']), block('Hide', '$type->gems->uncut $tier->exhide', ['BaseType "Uncut Skill Gem"', 'SetFontSize 18']), ''].join('\n\n')
   source[6] += hidden('Hide')
   source[5] += hidden('Show')
-  const text = build(source, 500, { affiches: { types: ['verisium', 'gems'], volume: 50 } })
+  const text = build(source, 500, { shown: { types: ['verisium', 'gems'], volume: 50 } })
   assert.match(text, /\nShow # .*verisium \$tier->any !style\n\tBaseType == "Verisium"\n\tPlayAlertSound 2 50\n/)
   assert.match(text, /\nShow # .*otherskilleg !style\n\tAreaLevel >= 65\n\tBaseType "Uncut Skill Gem"\n\tSetFontSize 35\n/)
   assert.doesNotMatch(text, /^Hide.*type->(verisium|gems)/m)
   assert.match(build(source, 500), /^Hide.*type->verisium/m)
-  assert.throws(() => build(source, 500, { affiches: { types: ['gem'] } }), /type gem/)
+  assert.throws(() => build(source, 500, { shown: { types: ['gem'] } }), /type gem/)
   const lines = differences(source[6], text)
-  assert.ok(lines.includes('AFFICHE muet, gems->uncut otherskilleg : Uncut Skill Gem'))
-  assert.ok(lines.includes('AFFICHE volume 50, verisium any : Verisium'))
+  assert.ok(lines.includes('SHOWN silent, gems->uncut otherskilleg: Uncut Skill Gem'))
+  assert.ok(lines.includes('SHOWN volume 50, verisium any: Verisium'))
 })
 
-test('affiche une base cachée sans montrer les autres du bloc', () => {
+test('shows a hidden base without showing the others of the block', () => {
   const source = levels()
   const uniques = (state, style) => `\n${block(state, '$type->uniques $tier->t3', ['Rarity Unique', 'BaseType == "Altar Robe" "Seal Relic"', ...style])}\n`
   source[6] += uniques('Hide', [])
   source[5] += uniques('Show', ['PlayAlertSound 3 300'])
-  const text = build(source, 500, { affiches: { bases: ['Seal Relic'], volume: 50 } })
+  const text = build(source, 500, { shown: { bases: ['Seal Relic'], volume: 50 } })
   assert.match(text, /\nShow # .*uniques \$tier->t3 !style\n\tRarity Unique\n\tBaseType == "Seal Relic"\n\tPlayAlertSound 3 50\n\nHide # .*uniques \$tier->t3 !style\n\tRarity Unique\n\tBaseType == "Altar Robe"\n/)
-  assert.throws(() => build(source, 500, { affiches: { bases: ['Faute'] } }), /base Faute/)
+  assert.throws(() => build(source, 500, { shown: { bases: ['Typo'] } }), /base Typo/)
 })
 
-test('un objet qui change de palier n est ni masqué ni affiché', () => {
+test('an item that changes tier is neither hidden nor shown', () => {
   const rule = (tier, volume) => `Show # $type->currency $tier->${tier}\n\tBaseType == "Vaal Orb"\n\tPlayAlertSound 2 ${volume}\n`
-  assert.deepStrictEqual(differences(rule('b', 300), rule('c', 50)), ['DEPLACE volume 300 vers 50, currency b vers currency c : Vaal Orb'])
-  assert.deepStrictEqual(differences(rule('b', 50), rule('c', 50)), ['DEPLACE, currency b vers currency c : Vaal Orb'])
+  assert.deepStrictEqual(differences(rule('b', 300), rule('c', 50)), ['MOVED volume 300 to 50, currency b to currency c: Vaal Orb'])
+  assert.deepStrictEqual(differences(rule('b', 50), rule('c', 50)), ['MOVED, currency b to currency c: Vaal Orb'])
 })
 
-test('retire l en-tête en ligne et accepte les fins de ligne Windows', () => {
+test('removes the online header and accepts Windows line endings', () => {
   const source = levels()
   source[6] = `#Online Item Filter\n#name:NeverSink-6\n${source[6]}`.replace(/\n/g, '\r\n')
   const text = build(source, 500)
@@ -135,25 +135,25 @@ test('retire l en-tête en ligne et accepte les fins de ligne Windows', () => {
   assert.doesNotMatch(text, /Online Item Filter|\r/)
 })
 
-test('refuse un format inattendu', () => {
-  const sansGold = levels()
-  sansGold[6] = sansGold[6].replace(/stack1/g, 'autre')
-  assert.throws(() => build(sansGold, 500), /gold/)
-  const sansCurrency = levels()
-  sansCurrency[6] = filter(6, gold('#Show'))
-  assert.throws(() => build(sansCurrency, 500), /currency/)
-  const sansStyle = levels()
-  for (const level of [5, 4, 1]) sansStyle[level] = sansStyle[level].replace(/supplieslow/g, 'autre')
-  assert.throws(() => build(sansStyle, 500), /supplieslow/)
-  const sansRune = levels()
-  sansRune[6] = sansRune[6].replace(/Greater /g, '')
-  assert.throws(() => build(sansRune, 500), /Greater Rune/)
-  const autreType = levels()
-  autreType[6] += '\nHide # $type->nouveau $tier->x\n\tClass == "Stackable Currency"\n'
-  assert.throws(() => build(autreType, 500), /cachée/)
+test('rejects an unexpected format', () => {
+  const noGold = levels()
+  noGold[6] = noGold[6].replace(/stack1/g, 'other')
+  assert.throws(() => build(noGold, 500), /gold/)
+  const noCurrency = levels()
+  noCurrency[6] = filter(6, gold('#Show'))
+  assert.throws(() => build(noCurrency, 500), /currency/)
+  const noStyle = levels()
+  for (const level of [5, 4, 1]) noStyle[level] = noStyle[level].replace(/supplieslow/g, 'other')
+  assert.throws(() => build(noStyle, 500), /supplieslow/)
+  const noRune = levels()
+  noRune[6] = noRune[6].replace(/Greater /g, '')
+  assert.throws(() => build(noRune, 500), /Greater Rune/)
+  const otherType = levels()
+  otherType[6] += '\nHide # $type->new $tier->x\n\tClass == "Stackable Currency"\n'
+  assert.throws(() => build(otherType, 500), /still hidden/)
 })
 
-test('prend la copie la plus récente', () => {
+test('takes the most recent copy', () => {
   const local = { text: 'local', date: new Date('2026-12-26T17:00:00Z') }
   const github = { text: 'github', date: new Date('2026-12-25T18:00:00Z') }
   assert.strictEqual(newest(local, github).text, 'local')
@@ -161,30 +161,30 @@ test('prend la copie la plus récente', () => {
   assert.strictEqual(newest(undefined, github).text, 'github')
 })
 
-test('liste les objets masqués, affichés et changés de volume par rapport à NeverSink', () => {
+test('lists items hidden, shown and changed in volume compared with NeverSink', () => {
   const source = levels()
   source[6] += '\nShow # $type->currency $tier->c\n\tBaseType == "Chance Shard" "Orb of Alchemy"\n\tPlayAlertSound 2 300\n\nShow # $type->currency->splinter $tier->t4\n\tStackSize >= 2\n\tBaseType == "Breach Splinter"\n\tPlayAlertSound 2 100\n'
-  const text = build(source, 500, { paliers: { c: 50, d: 0, t4: 40 }, volumes: { 'Exalted Orb': 60 }, masques: ['Chance Shard', 'Scroll of Wisdom'] })
+  const text = build(source, 500, { tiers: { c: 50, d: 0, t4: 40 }, volumes: { 'Exalted Orb': 60 }, hidden: ['Chance Shard', 'Scroll of Wisdom'] })
   assert.deepStrictEqual(differences(source[6], text), [
-    'MASQUE, currency c : Chance Shard',
-    'AFFICHE muet, currency->omen d : Omen of Gambling',
-    'AFFICHE muet, gold stack1, StackSize >= 500 : Gold',
-    'AFFICHE muet, sockets->general d : Greater Iron Rune, Greater Storm Rune',
-    'AFFICHE volume 60, currency d : Exalted Orb',
-    'VOLUME 100 vers 40, currency->splinter t4, StackSize >= 2 : Breach Splinter',
-    'VOLUME 300 vers 50, currency c : Orb of Alchemy'
+    'HIDDEN, currency c: Chance Shard',
+    'SHOWN silent, currency->omen d: Omen of Gambling',
+    'SHOWN silent, gold stack1, StackSize >= 500: Gold',
+    'SHOWN silent, sockets->general d: Greater Iron Rune, Greater Storm Rune',
+    'SHOWN volume 60, currency d: Exalted Orb',
+    'VOLUME 100 to 40, currency->splinter t4, StackSize >= 2: Breach Splinter',
+    'VOLUME 300 to 50, currency c: Orb of Alchemy'
   ])
   assert.deepStrictEqual(differences(source[6], source[6]), [])
 })
 
 const tempGame = t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poe-filtre-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'poe-filter-'))
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
   fs.mkdirSync(path.join(dir, 'OnlineFilters'))
   return dir
 }
 
-test('reconnaît les copies locales par leur niveau et ignore les autres filtres', t => {
+test('recognises local copies by their level and ignored other filters', t => {
   const dir = tempGame(t)
   fs.writeFileSync(path.join(dir, 'OnlineFilters', 'abc'), `#lastUpdate:2026-12-26T17:23:58Z\n${levels()[6]}`)
   fs.writeFileSync(path.join(dir, 'OnlineFilters', 'def'), 'Show\n')
@@ -193,54 +193,48 @@ test('reconnaît les copies locales par leur niveau et ignore les autres filtres
   assert.strictEqual(local[6].date.toISOString(), '2026-12-26T17:23:58.000Z')
 })
 
-const settings = { nom: 'Amaroke - Custom', goldMinimum: 500 }
+const update = async ({ checkOnly, ...options }) => {
+  const { status, lines, write } = await prepare(options)
+  if (checkOnly || status === 'UP TO DATE') return { status, lines }
+  write()
+  return { status: 'APPLIED', lines }
+}
+const settings = { name: 'My Filter', goldMinimum: 500 }
 const remote = async () => Object.fromEntries(Object.entries(levels()).map(([level, text]) => [level, { text, date: new Date('2026-12-25') }]))
 
-test('vérifie sans écrire, écrit, puis se dit à jour', async t => {
+test('checks without writing, writes, then reports up to date', async t => {
   const dir = tempGame(t)
-  const file = path.join(dir, 'Amaroke - Custom.filter')
-  assert.strictEqual((await update({ dir, settings, checkOnly: true, remote })).etat, 'A CHANGER')
+  const file = path.join(dir, 'My Filter.filter')
+  assert.strictEqual((await update({ dir, settings, checkOnly: true, remote })).status, 'TO CHANGE')
   assert.ok(!fs.existsSync(file))
-  assert.strictEqual((await update({ dir, settings, remote })).etat, 'APPLIQUE')
+  assert.strictEqual((await update({ dir, settings, remote })).status, 'APPLIED')
   assert.ok(fs.existsSync(file))
-  assert.strictEqual((await update({ dir, settings, checkOnly: true, remote })).etat, 'A JOUR')
-  assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['Amaroke - Custom.filter', 'OnlineFilters'])
+  assert.strictEqual((await update({ dir, settings, checkOnly: true, remote })).status, 'UP TO DATE')
+  assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['My Filter.filter', 'OnlineFilters'])
 })
 
-test('dit ce qui a changé depuis le dernier filtre', async t => {
+test('says what changed since the last filter', async t => {
   const dir = tempGame(t)
   const run = options => update({ dir, settings: { ...settings, ...options }, remote })
-  assert.deepStrictEqual((await run()).lignes, ['nouveau filtre'])
-  assert.deepStrictEqual((await run()).lignes, [])
-  assert.deepStrictEqual((await update({ dir, settings: { ...settings, masques: ['Scroll of Wisdom'] }, checkOnly: true, remote })).lignes, ['MASQUE, currency supplieslow : Scroll of Wisdom'])
-  assert.deepStrictEqual((await run({ masques: ['Scroll of Wisdom'] })).lignes, ['MASQUE, currency supplieslow : Scroll of Wisdom'])
-  assert.deepStrictEqual((await run()).lignes, ['AFFICHE muet, currency supplieslow : Scroll of Wisdom'])
-  assert.deepStrictEqual((await run({ goldMinimum: 800 })).lignes, ['SEUIL StackSize >= 500 vers StackSize >= 800, gold stack1 : Gold'])
+  assert.deepStrictEqual((await run()).lines, ['new filter'])
+  assert.deepStrictEqual((await run()).lines, [])
+  assert.deepStrictEqual((await update({ dir, settings: { ...settings, hidden: ['Scroll of Wisdom'] }, checkOnly: true, remote })).lines, ['HIDDEN, currency supplieslow: Scroll of Wisdom'])
+  assert.deepStrictEqual((await run({ hidden: ['Scroll of Wisdom'] })).lines, ['HIDDEN, currency supplieslow: Scroll of Wisdom'])
+  assert.deepStrictEqual((await run()).lines, ['SHOWN silent, currency supplieslow: Scroll of Wisdom'])
+  assert.deepStrictEqual((await run({ goldMinimum: 800 })).lines, ['THRESHOLD StackSize >= 500 to StackSize >= 800, gold stack1: Gold'])
 })
 
-test('compare à la copie NeverSink la plus récente sans rien écrire', async t => {
+test('compares with the latest NeverSink copy without writing', async t => {
   const dir = tempGame(t)
   const lines = await compare({ dir, settings, remote })
-  assert.ok(lines.includes('AFFICHE muet, gold stack1, StackSize >= 500 : Gold'))
+  assert.ok(lines.includes('SHOWN silent, gold stack1, StackSize >= 500: Gold'))
   assert.deepStrictEqual(fs.readdirSync(dir), ['OnlineFilters'])
 })
 
-test('garde l ancien filtre si GitHub échoue', async t => {
+test('keeps the old filter when GitHub fails', async t => {
   const dir = tempGame(t)
-  const file = path.join(dir, 'Amaroke - Custom.filter')
-  fs.writeFileSync(file, 'ancien')
-  await assert.rejects(update({ dir, settings, remote: async () => { throw new Error('GitHub injoignable') } }), /injoignable/)
-  assert.strictEqual(fs.readFileSync(file, 'utf8'), 'ancien')
-})
-
-test('garde une copie identique dans le repo et la recrée si elle manque', async t => {
-  const dir = tempGame(t)
-  const copyDir = path.join(dir, 'repo', 'filtres')
-  const copy = path.join(copyDir, 'Amaroke - Custom.filter')
-  assert.strictEqual((await update({ dir, copyDir, settings, remote })).etat, 'APPLIQUE')
-  assert.strictEqual(fs.readFileSync(copy, 'utf8'), fs.readFileSync(path.join(dir, 'Amaroke - Custom.filter'), 'utf8'))
-  fs.rmSync(copy)
-  assert.strictEqual((await update({ dir, copyDir, settings, checkOnly: true, remote })).etat, 'A CHANGER')
-  assert.strictEqual((await update({ dir, copyDir, settings, remote })).etat, 'APPLIQUE')
-  assert.ok(fs.existsSync(copy))
+  const file = path.join(dir, 'My Filter.filter')
+  fs.writeFileSync(file, 'old')
+  await assert.rejects(update({ dir, settings, remote: async () => { throw new Error('GitHub unreachable') } }), /unreachable/)
+  assert.strictEqual(fs.readFileSync(file, 'utf8'), 'old')
 })

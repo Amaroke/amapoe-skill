@@ -1,4 +1,4 @@
-const { readPage } = require('./navigateur.js')
+const { readPage } = require('../../../lib/poe-ninja.js')
 
 const READY = "document.querySelectorAll('table tbody tr').length > 0"
 const EXTRACT = `[...document.querySelectorAll('table')].map(table => {
@@ -22,7 +22,7 @@ const findPrice = (rows, wanted) => {
   const target = wanted.toLowerCase()
   const exact = named.filter(({ name }) => name.toLowerCase() === target)
   const found = exact.length ? exact : named.filter(({ name }) => name.toLowerCase().startsWith(`${target},`))
-  return found.map(({ name, value, unit, quantity = '1' }) => Number(quantity) === 1 ? `${name} : ${value} ${unit}`.trim() : `${value} ${unit} pour ${quantity} ${name}`).join('\n') || `${wanted} : prix introuvable`
+  return found.map(({ name, value, unit, quantity = '1' }) => Number(quantity) === 1 ? `${name}: ${value} ${unit}`.trim() : `${value} ${unit} for ${quantity} ${name}`).join('\n') || `${wanted}: price not found`
 }
 
 module.exports = { priceUrl, findPrice }
@@ -31,9 +31,9 @@ if (require.main === module) {
   const [league, ...items] = process.argv.slice(2)
   const main = async () => {
     const wanted = items.map(item => item.split('=')).filter(([category, name]) => category && name)
-    if (!league || !wanted.length || wanted.length !== items.length) throw new Error('Usage : node prix.js <ligue> "<catégorie>=<nom>" [autres]')
+    if (!league || !wanted.length || wanted.length !== items.length) throw new Error('Usage: node prices.js <league> "<category>=<name>" [more]')
     const lines = await Promise.all(wanted.map(([category, name]) => readPage(priceUrl(league, category, name), { ready: READY, extract: EXTRACT, timeout: 30000 })
-      .then(rows => findPrice(rows, name), error => `${name} : ${error.message.split('\n')[0]}`)))
+      .then(rows => findPrice(rows, name), error => `${name}: ${error.message.split('\n')[0]}`)))
     console.log(lines.join('\n'))
   }
   main().catch(error => {

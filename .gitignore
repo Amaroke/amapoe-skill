@@ -1,0 +1,6 @@
+characters/
+lib/data/
+settings.local.json
+CLAUDE.local.md
+.claude/settings.local.json
+*.filter

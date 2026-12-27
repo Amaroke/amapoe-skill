@@ -16,7 +16,7 @@ const median = values => {
   return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
 }
 
-const stale = (saved, { level, builds }, now) => !saved || saved.builds !== builds || Math.abs(saved.niveau - level) > MAX_LEVELS || now - Date.parse(saved.date) > MAX_AGE
+const stale = (saved, { level, builds }, now) => !saved || saved.builds !== builds || Math.abs(saved.level - level) > MAX_LEVELS || now - Date.parse(saved.date) > MAX_AGE
 
 const build = async (rows, character, measure, now) => {
   const waiting = peers(rows, character)
@@ -29,13 +29,13 @@ const build = async (rows, character, measure, now) => {
       } catch {}
     }
   }))
-  if (measured.length < MINIMUM) throw new Error(`${measured.length} build proche lisible, il en faut ${MINIMUM}`)
+  if (measured.length < MINIMUM) throw new Error(`${measured.length} readable close builds, ${MINIMUM} needed`)
   return {
     date: new Date(now).toISOString().slice(0, 10),
-    niveau: character.level,
+    level: character.level,
     builds: character.builds,
-    persos: measured.length,
-    coups: Object.fromEntries(Object.keys(measured[0]).map(type => [type, median(measured.map(hits => hits[type]))]))
+    characters: measured.length,
+    hits: Object.fromEntries(Object.keys(measured[0]).map(type => [type, median(measured.map(hits => hits[type]))]))
   }
 }
 

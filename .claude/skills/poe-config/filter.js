@@ -50,14 +50,14 @@ const hasSound = part => part.lines.some(line => line.startsWith('\tPlayAlertSou
 
 const setTierVolume = (parts, tier, volume) => {
   const matches = part => isShown(part) && part.tier === tier && /^(currency|specialcurrency|sockets->general)(->|$)/.test(part.type) && hasSound(part)
-  if (!parts.some(matches)) throw new Error(`Format NeverSink inattendu : aucun son au palier ${tier}`)
+  if (!parts.some(matches)) throw new Error(`Unexpected NeverSink format: no sound at tier ${tier}`)
   return parts.map(part => matches(part) ? withVolume(part, volume) : part)
 }
 
 const changeBase = (parts, base, matches, change, error) => {
   const quoted = `"${base}"`
   const selected = part => isShown(part) && basesOf(part).includes(quoted) && matches(part)
-  if (!parts.some(selected)) throw new Error(`Format NeverSink inattendu : ${error} ${base}`)
+  if (!parts.some(selected)) throw new Error(`Unexpected NeverSink format: ${error} ${base}`)
   return parts.flatMap(part => {
     if (!selected(part)) return [part]
     const others = basesOf(part).filter(other => other !== quoted)
@@ -65,11 +65,11 @@ const changeBase = (parts, base, matches, change, error) => {
   })
 }
 
-const setVolume = (parts, base, volume) => changeBase(parts, base, hasSound, block => withVolume(block, volume), 'aucun son pour')
+const setVolume = (parts, base, volume) => changeBase(parts, base, hasSound, block => withVolume(block, volume), 'no sound for')
 
-const hideBase = (parts, base) => changeBase(parts, base, isCurrency, block => ({ ...block, state: 'Hide', lines: block.lines.filter(line => !/^\t(Play|Minimap)/.test(line)) }), 'aucune règle currency pour')
+const hideBase = (parts, base) => changeBase(parts, base, isCurrency, block => ({ ...block, state: 'Hide', lines: block.lines.filter(line => !/^\t(Play|Minimap)/.test(line)) }), 'no currency rule for')
 
-const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [], affiches: { types = [], bases: wanted = [], volume: shownVolume } = {} } = {}) => {
+const build = (texts, goldMinimum, { tiers = {}, volumes = {}, hidden: unwanted = [], shown: { types = [], bases: wanted = [], volume: shownVolume } = {} } = {}) => {
   const source = texts[6].replace(/\r/g, '')
   const parts = parse(source.slice(Math.max(source.search(/^#=/m), 0)))
   const lower = [5, 4, 3, 2, 1, 0].filter(level => texts[level]).map(level => parse(texts[level]).filter(part => part.lines))
@@ -78,14 +78,14 @@ const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [], a
       const shown = blocks.find(block => !block.off && block.state === 'Show' && block.type === type && block.tier === tier)
       if (shown) return shown.lines.filter(line => STYLE.test(line))
     }
-    throw new Error(`Aucun style NeverSink pour ${type} ${tier}`)
+    throw new Error(`No NeverSink style for ${type} ${tier}`)
   }
   const show = block => ({ ...block, off: false, state: 'Show', lines: [...block.lines.filter(line => !STYLE.test(line)), ...styleOf(block)] })
 
   const showQuiet = block => shownVolume === undefined ? show(block) : withVolume(show(block), shownVolume)
   const hasType = (part, type) => part.lines && (part.type === type || part.type.startsWith(`${type}->`))
-  for (const type of types) if (!parts.some(part => hasType(part, type))) throw new Error(`Format NeverSink inattendu : type ${type} introuvable`)
-  for (const base of wanted) if (!parts.some(part => part.lines && basesOf(part).includes(`"${base}"`))) throw new Error(`Format NeverSink inattendu : base ${base} introuvable`)
+  for (const type of types) if (!parts.some(part => hasType(part, type))) throw new Error(`Unexpected NeverSink format: type ${type} not found`)
+  for (const base of wanted) if (!parts.some(part => part.lines && basesOf(part).includes(`"${base}"`))) throw new Error(`Unexpected NeverSink format: base ${base} not found`)
 
   let currencies = 0
   let golds = 0
@@ -119,14 +119,14 @@ const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [], a
     currencies++
     return [show(part)]
   })
-  if (golds !== 1) throw new Error('Format NeverSink inattendu : règle gold introuvable')
-  if (!currencies) throw new Error('Format NeverSink inattendu : aucune règle currency')
-  if (!runes) throw new Error('Format NeverSink inattendu : aucune Greater Rune cachée')
+  if (golds !== 1) throw new Error('Unexpected NeverSink format: gold rule not found')
+  if (!currencies) throw new Error('Unexpected NeverSink format: no currency rule')
+  if (!runes) throw new Error('Unexpected NeverSink format: no hidden Greater Rune')
   const hidden = result.find(part => part.lines && !part.off && part.state === 'Hide' && part.lines.some(line => HIDDEN_CURRENCY.test(line)))
-  if (hidden) throw new Error(`Format NeverSink inattendu : currency encore cachée par ${hidden.type} ${hidden.tier}`)
-  const tiered = Object.entries(paliers).reduce((all, [tier, volume]) => setTierVolume(all, tier, volume), result)
+  if (hidden) throw new Error(`Unexpected NeverSink format: currency still hidden by ${hidden.type} ${hidden.tier}`)
+  const tiered = Object.entries(tiers).reduce((all, [tier, volume]) => setTierVolume(all, tier, volume), result)
   const tuned = Object.entries(volumes).reduce((all, [base, volume]) => setVolume(all, base, volume), tiered)
-  return print(masques.reduce(hideBase, tuned))
+  return print(unwanted.reduce(hideBase, tuned))
 }
 
 const soundOf = block => {
@@ -155,22 +155,22 @@ const differences = (source, text) => {
     if (!next) continue
     const [other, now] = next
     moved.add(key).add(other)
-    const volume = old.volume === now.volume ? '' : ` volume ${old.volume} vers ${now.volume}`
-    if (old.tag === now.tag) add(`SEUIL ${old.stack ?? 'aucun'} vers ${now.stack ?? 'aucun'}${volume}, ${old.tag}`, old.base)
-    else add(`DEPLACE${volume}, ${old.rule} vers ${now.rule}`, old.base)
+    const volume = old.volume === now.volume ? '' : ` volume ${old.volume} to ${now.volume}`
+    if (old.tag === now.tag) add(`THRESHOLD ${old.stack ?? 'none'} to ${now.stack ?? 'none'}${volume}, ${old.tag}`, old.base)
+    else add(`MOVED${volume}, ${old.rule} to ${now.rule}`, old.base)
   }
   for (const key of new Set([...after.keys(), ...before.keys()])) {
     if (moved.has(key)) continue
     const { rule, base } = after.get(key) ?? before.get(key)
     const [old, now] = [before, after].map(rules => rules.get(key) ?? { shown: false, volume: 0 })
-    const label = old.shown && !now.shown ? 'MASQUE'
-      : !old.shown && now.shown ? `AFFICHE ${now.volume ? `volume ${now.volume}` : 'muet'}`
-        : now.shown && old.volume !== now.volume ? `VOLUME ${old.volume} vers ${now.volume}` : null
+    const label = old.shown && !now.shown ? 'HIDDEN'
+      : !old.shown && now.shown ? `SHOWN ${now.volume ? `volume ${now.volume}` : 'silent'}`
+        : now.shown && old.volume !== now.volume ? `VOLUME ${old.volume} to ${now.volume}` : null
     if (label) add(`${label}, ${rule}`, base)
   }
-  const order = ['MASQUE', 'AFFICHE', 'VOLUME', 'SEUIL', 'DEPLACE']
+  const order = ['HIDDEN', 'SHOWN', 'VOLUME', 'THRESHOLD', 'MOVED']
   const rank = group => order.findIndex(word => group.startsWith(word))
-  return [...groups].sort(([a], [b]) => rank(a) - rank(b) || (a < b ? -1 : 1)).map(([group, bases]) => `${group} : ${bases.join(', ')}`)
+  return [...groups].sort(([a], [b]) => rank(a) - rank(b) || (a < b ? -1 : 1)).map(([group, bases]) => `${group}: ${bases.join(', ')}`)
 }
 
 const newest = (local, github) => local && local.date > github.date ? local : github
@@ -191,9 +191,9 @@ const readLocal = dir => {
 
 const get = async url => {
   const response = await fetch(url, { signal: AbortSignal.timeout(30000) }).catch(error => {
-    throw new Error(`GitHub injoignable : ${error.message}`)
+    throw new Error(`GitHub unreachable: ${error.message}`)
   })
-  if (!response.ok) throw new Error(`GitHub injoignable : erreur ${response.status}`)
+  if (!response.ok) throw new Error(`GitHub unreachable: status ${response.status}`)
   return response
 }
 
@@ -208,7 +208,7 @@ const readGithub = async () => {
 }
 
 const readTexts = async (dir, remote) => {
-  if (!fs.existsSync(dir)) throw new Error('Dossier du jeu absent : lance Path of Exile 2 une fois')
+  if (!fs.existsSync(dir)) throw new Error('Game folder not found: start Path of Exile 2 once')
   const github = await remote()
   const local = readLocal(dir)
   return Object.fromEntries(Object.entries(github).map(([level, copy]) => [level, newest(local[level], copy).text]))
@@ -219,22 +219,20 @@ const compare = async ({ dir = GAME, settings, remote = readGithub }) => {
   return differences(texts[6], build(texts, settings.goldMinimum, settings))
 }
 
-const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote = readGithub }) => {
+const prepare = async ({ dir = GAME, settings, remote = readGithub }) => {
   const texts = await readTexts(dir, remote)
   const text = build(texts, settings.goldMinimum, settings)
-  const stale = [dir, copyDir].filter(Boolean)
-    .map(folder => path.join(folder, `${settings.nom}.filter`))
-    .filter(file => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text)
-  if (!stale.length) return { etat: 'A JOUR', lignes: [] }
-  const current = path.join(dir, `${settings.nom}.filter`)
-  const lignes = fs.existsSync(current) ? differences(fs.readFileSync(current, 'utf8'), text) : ['nouveau filtre']
-  if (checkOnly) return { etat: 'A CHANGER', lignes }
-  for (const file of stale) {
-    fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(`${file}.tmp`, text)
-    fs.renameSync(`${file}.tmp`, file)
+  const file = path.join(dir, `${settings.name}.filter`)
+  const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
+  return {
+    text,
+    status: current === text ? 'UP TO DATE' : 'TO CHANGE',
+    lines: current === text ? [] : current === null ? ['new filter'] : differences(current, text),
+    write: () => {
+      fs.writeFileSync(`${file}.tmp`, text)
+      fs.renameSync(`${file}.tmp`, file)
+    }
   }
-  return { etat: 'APPLIQUE', lignes }
 }
 
-module.exports = { build, compare, differences, newest, readLocal, update }
+module.exports = { build, compare, differences, newest, prepare, readLocal }

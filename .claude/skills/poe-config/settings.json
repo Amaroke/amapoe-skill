@@ -1,0 +1,28 @@
+{
+  "filter": {
+    "name": "Amapoe",
+    "goldMinimum": 500,
+    "tiers": { "b": 150, "c": 50, "d": 0, "t3": 50, "t4": 50, "t5": 50 },
+    "volumes": { "Vaal Orb": 100, "Exalted Orb": 50, "Chaos Orb": 300, "Orb of Chance": 300 },
+    "shown": {
+      "types": ["verisium", "gems", "miscmapitemsextra"],
+      "bases": ["Amphora Relic", "Coffer Relic", "Incense Relic", "Seal Relic", "Tapestry Relic", "Urn Relic", "Vase Relic"],
+      "volume": 50
+    },
+    "hidden": ["Scroll of Wisdom", "Transmutation Shard", "Alchemy Shard", "Regal Shard", "Artificer's Shard"]
+  },
+  "kalandra": {
+    "language": "en",
+    "readClientLog": true,
+    "priceOverlay": true,
+    "ritualPrices": true,
+    "alternativePricing": false
+  },
+  "priceKey": "F6",
+  "modsKey": "F7",
+  "widgets": {
+    "stash-prices": { "enabled": true, "tabName": "kalandra", "searchBudget": 400, "trashThreshold": { "amount": 1, "currency": "chaos" } },
+    "price-check": { "expeditionPrices": true, "suggestedPrice": true }
+  },
+  "danger": { "ignored": ["shocked ground"] }
+}
