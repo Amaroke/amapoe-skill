@@ -3,7 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const path = require('node:path')
 const { simulate } = require('../poe-build/simuler.js')
-const { maxHit, check, choose, kept, currentMods, updateReadme, describe } = require('./danger.js')
+const { maxHit, normalHits, check, choose, kept, currentMods, updateReadme, describe } = require('./danger.js')
 const { places, mods } = require('./mods.json')
 
 const TYPES = ['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos']
@@ -23,7 +23,8 @@ const defenses = (changes = {}) => ({
     ...changes[type]
   }]))
 })
-const armoured = { armure: 90000 }
+const reference = normalHits(defenses())
+const strong = Object.fromEntries(TYPES.map(type => [type, { vie: 9000 }]))
 
 test('calcule le coup maximum depuis la vie, les résistances et l\'armure', () => {
   assert.strictEqual(maxHit(defenses(), 'Chaos', [], { critique: 0 }), 9600)
@@ -50,25 +51,34 @@ test('le surplus de résistance absorbe Elemental Weakness', () => {
   assert.strictEqual(maxHit(rich, 'Fire', named('malédiction Elemental Weakness')), maxHit(rich, 'Fire', []))
 })
 
-test('jette dégâts et critique quand le physique est le point faible', () => {
-  const { chosen, weakest } = choose(defenses(), mods, { modsMax: 2, ignores: ['sol choqué'], current: [] })
+test('tient d\'abord le coup du boss', () => {
+  const { chosen, worst } = choose(defenses(), mods, { modsMax: 2, ignores: ['sol choqué'], current: [], reference: { ...reference, Fire: reference.Fire * 5 } })
   assert.deepStrictEqual(chosen.map(({ nom }) => nom), ['dégâts des monstres', 'critique des monstres'])
-  assert.strictEqual(weakest, 'Physical')
+  assert.ok(worst >= 2100)
 })
 
-test("change de mods quand l'élémentaire est le point faible", () => {
-  const weak = { armure: 0, resistance: 75, vie: 1000 }
-  const { chosen } = choose(defenses({ Physical: armoured, Chaos: { vie: 9000 }, Fire: weak, Cold: weak, Lightning: weak }), mods, { modsMax: 2, ignores: ['sol choqué'], current: [] })
-  assert.ok(chosen.some(({ nom }) => nom === 'malédiction Elemental Weakness'))
+test('un physique plus bas que le reste mais normal pour ses pairs n\'est pas un retard', () => {
+  const solid = defenses(strong)
+  const { late } = choose(solid, mods, { modsMax: 2, ignores: ['sol choqué'], current: [], reference: { ...normalHits(solid), Fire: normalHits(solid).Fire * 2 } })
+  assert.ok(normalHits(solid).Physical < normalHits(solid).Fire)
+  assert.strictEqual(late, 'Fire')
+})
+
+test('jette les mods du type en retard une fois le coup du boss tenu', () => {
+  const solid = defenses(strong)
+  const names = type => choose(solid, mods, { modsMax: 2, ignores: ['sol choqué'], current: [], reference: { ...normalHits(solid), [type]: normalHits(solid)[type] * 3 } }).chosen.map(({ nom }) => nom)
+  assert.ok(names('Fire').includes('malédiction Elemental Weakness') || names('Fire').includes('pénétration des résistances élémentaires'))
+  assert.ok(names('Chaos').includes('baisse des résistances maximales'))
+  assert.ok(names('Physical').every(name => ['dégâts des monstres', 'critique des monstres'].includes(name)))
 })
 
 test('ne jette qu\'un mod si le perso tient déjà le coup du boss', () => {
   const tank = defenses(Object.fromEntries(TYPES.map(type => [type, { vie: 50000 }])))
-  assert.strictEqual(choose(tank, mods, { modsMax: 2, ignores: [], current: [] }).chosen.length, 1)
+  assert.strictEqual(choose(tank, mods, { modsMax: 2, ignores: [], current: [], reference }).chosen.length, 1)
 })
 
 test('garde les mods actuels à gain presque égal', () => {
-  const options = { modsMax: 2, ignores: ['sol choqué'] }
+  const options = { modsMax: 2, ignores: ['sol choqué'], reference }
   const [damage, crit] = named('dégâts des monstres', 'critique des monstres')
   const twin = { ...damage, nom: 'jumeau', effet: { degats: 18 } }
   const all = [...mods, twin]
@@ -77,18 +87,18 @@ test('garde les mods actuels à gain presque égal', () => {
 })
 
 test('ne jette jamais un mod ignoré', () => {
-  const { chosen } = choose(defenses(), mods, { modsMax: 3, ignores: ['dégâts des monstres'], current: named('dégâts des monstres') })
+  const { chosen } = choose(defenses(), mods, { modsMax: 3, ignores: ['dégâts des monstres'], current: named('dégâts des monstres'), reference })
   assert.ok(!chosen.some(({ nom }) => nom === 'dégâts des monstres'))
-  assert.throws(() => choose(defenses(), mods, { modsMax: 2, ignores: ['faute'], current: [] }), /Mod inconnu : faute/)
+  assert.throws(() => choose(defenses(), mods, { modsMax: 2, ignores: ['faute'], current: [], reference }), /Mod inconnu : faute/)
 })
 
 test('dit une seule fois le type de dégâts touché', () => {
   const [damage, crit] = named('dégâts des monstres', 'critique des monstres')
   const chaos = named('dégâts de chaos supplémentaires')[0]
-  const lines = describe(defenses({ Physical: { armure: 0 } }), [damage], { chosen: [damage, crit], weakest: 'Physical', worst: 1000 })
+  const lines = describe(defenses({ Physical: { armure: 0 } }), [damage], { chosen: [damage, crit], late: 'Physical', worst: 1000 }, { persos: 9, coups: reference })
   assert.match(lines[0], /^gardé : dégâts des monstres, coup maximum /)
   assert.match(lines[1], /^ajouté : critique des monstres/)
-  for (const line of describe(defenses(), [], { chosen: [damage, crit, chaos], weakest: 'Chaos', worst: 1000 }).slice(0, 3)) assert.strictEqual(line.match(/chaos \d/g).length, 1, line)
+  for (const line of describe(defenses(), [], { chosen: [damage, crit, chaos], late: 'Chaos', worst: 1000 }, { persos: 9, coups: reference }).slice(0, 3)) assert.strictEqual(line.match(/chaos \d/g).length, 1, line)
 })
 
 test('donne la part de waystones à 6 mods gardée', () => {

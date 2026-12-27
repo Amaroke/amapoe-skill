@@ -1,5 +1,7 @@
 const { readCharacter } = require('../poe-build/navigateur.js')
 const { simulate } = require('../poe-build/simuler.js')
+const { readBuilds } = require('../poe-build/proches.js')
+const { stale, build } = require('./reference.js')
 const { places, mods: MODS } = require('./mods.json')
 
 const TYPES = { Physical: 'physique', Fire: 'feu', Cold: 'froid', Lightning: 'foudre', Chaos: 'chaos' }
@@ -41,6 +43,10 @@ const maxHit = ({ types }, type, mods, { critique = BASE_CRIT } = {}) => {
   return Math.round(low)
 }
 
+const normalHits = defenses => Object.fromEntries(Object.keys(TYPES).map(type => [type, maxHit(defenses, type, [])]))
+
+const latest = (hits, reference) => Object.keys(TYPES).sort((a, b) => hits[a] / reference[a] - hits[b] / reference[b])[0]
+
 const check = defenses => {
   for (const type of Object.keys(TYPES)) {
     const expected = defenses.types[type].coupMax
@@ -57,25 +63,27 @@ const worstHits = (defenses, mods) => {
   return Object.fromEntries(Object.keys(TYPES).map(type => [type, Math.min(...pairs.map(pair => maxHit(defenses, type, pair)))]))
 }
 
-const choose = (defenses, mods, { modsMax, ignores, current }) => {
+const choose = (defenses, mods, { modsMax, ignores, current, reference }) => {
   for (const name of ignores) if (!mods.some(({ nom }) => nom === name)) throw new Error(`Mod inconnu : ${name}`)
   const candidates = mods.filter(({ nom }) => !ignores.includes(nom))
   const rate = chosen => {
     const hits = worstHits(defenses, candidates.filter(mod => !chosen.includes(mod)))
-    const [weakest, worst] = Object.entries(hits).sort((a, b) => a[1] - b[1])[0]
-    return { chosen, hits, weakest, worst, sum: Object.values(hits).reduce((a, b) => a + b, 0) }
+    const worst = Math.min(...Object.values(hits))
+    const ratios = Object.keys(TYPES).map(type => hits[type] / reference[type])
+    return { chosen, worst, floor: Math.min(1, worst / defenses.coupBoss), relative: Math.min(...ratios), sum: ratios.reduce((a, b) => a + b, 0) }
   }
+  const late = latest(normalHits(defenses), reference)
   let best
   for (let size = 1; size <= Math.min(modsMax, candidates.length); size++) {
-    best = combinations(candidates, size).map(rate).sort((a, b) => b.worst - a.worst || b.sum - a.sum)[0]
-    if (best.worst >= defenses.coupBoss) break
+    best = combinations(candidates, size).map(rate).sort((a, b) => b.floor - a.floor || b.relative - a.relative || b.sum - a.sum)[0]
+    if (best.floor === 1) break
   }
   const known = candidates.filter(mod => current.includes(mod))
   if (known.length === current.length && known.length === best.chosen.length) {
     const same = rate(known)
-    if (same.worst >= best.worst * SAME_GAIN) return same
+    if (same.floor >= best.floor * SAME_GAIN && same.relative >= best.relative * SAME_GAIN) return { ...same, late }
   }
-  return best
+  return { ...best, late }
 }
 
 const count = (n, k) => k === 0 ? 1 : count(n - 1, k - 1) * n / k
@@ -105,29 +113,55 @@ const updateReadme = (readme, mods, next) => {
   return readme.includes('\r\n') ? changed.replace(/\n/g, '\r\n') : changed
 }
 
-const describe = (defenses, current, choice) => {
-  const label = type => TYPES[type]
+const describe = (defenses, current, choice, { persos, coups }) => {
+  const own = normalHits(defenses)
   const line = (state, mod) => {
-    const type = Object.keys(TYPES).sort((a, b) => maxHit(defenses, a, [mod]) / maxHit(defenses, a, []) - maxHit(defenses, b, [mod]) / maxHit(defenses, b, []))[0]
-    const effects = [...new Set([choice.weakest, type])].map(hit => `${label(hit)} ${maxHit(defenses, hit, [])} vers ${maxHit(defenses, hit, [mod])}`)
+    const after = Object.fromEntries(Object.keys(TYPES).map(type => [type, maxHit(defenses, type, [mod])]))
+    const type = latest(after, own)
+    const effects = [...new Set([choice.late, type])].map(hit => `${TYPES[hit]} ${own[hit]} vers ${after[hit]}`)
     return `${state} : ${mod.nom}, coup maximum ${effects.join(', ')}`
   }
   return [
     ...choice.chosen.map(mod => line(current.includes(mod) ? 'gardé' : 'ajouté', mod)),
     ...current.filter(mod => !choice.chosen.includes(mod)).map(mod => line('retiré', mod)),
-    `point faible : ${label(choice.weakest)}, pire coup tenu ${choice.worst} pour un boss de map à ${Math.round(defenses.coupBoss)}`,
+    `face à ${persos} builds proches : ${Object.entries(TYPES).map(([type, name]) => `${name} ${own[type]} pour ${Math.round(coups[type])} (${Math.round(100 * own[type] / coups[type])} %)`).join(', ')}`,
+    `type le plus en retard : ${TYPES[choice.late]}`,
+    `pire coup tenu ${choice.worst} pour un boss de map à ${Math.round(defenses.coupBoss)}`,
     `waystones à 6 mods gardées : environ ${kept(places, choice.chosen)} %`
   ]
 }
 
-const analyse = async (readme, { perso, modsMax, ignores }) => {
-  const current = currentMods(readme, MODS)
-  const { xml } = await readCharacter(perso)
+const readDefenses = async link => {
+  const { xml, build: { level }, stats } = await readCharacter(link)
   const { defenses } = await simulate({ xml, defenses: true })
   check(defenses)
-  const choice = choose(defenses, MODS, { modsMax, ignores, current })
-  const same = choice.chosen.length === current.length && choice.chosen.every(mod => current.includes(mod))
-  return { readme: same ? readme : updateReadme(readme, MODS, choice.chosen), changed: !same, lines: describe(defenses, current, choice) }
+  return { defenses, level, dps: stats.TotalDPS }
 }
 
-module.exports = { MODS, maxHit, check, choose, kept, currentMods, updateReadme, describe, analyse }
+const findReference = async (saved, { perso, builds }, { level, dps }) => {
+  if (!stale(saved, { level, builds }, Date.now())) return { reference: saved }
+  const name = decodeURIComponent(new URL(perso).pathname.split('/').pop())
+  try {
+    return { reference: await build(await readBuilds(builds, level), { name, level, dps, builds }, async ({ url }) => normalHits((await readDefenses(url)).defenses), Date.now()) }
+  } catch (error) {
+    if (!saved) throw error
+    return { reference: saved, warning: `référence du ${saved.date} gardée : ${error.message}` }
+  }
+}
+
+const analyse = async (readme, settings, saved) => {
+  const { modsMax, ignores, perso } = settings
+  const current = currentMods(readme, MODS)
+  const own = await readDefenses(perso)
+  const { reference, warning } = await findReference(saved, settings, own)
+  const choice = choose(own.defenses, MODS, { modsMax, ignores, current, reference: reference.coups })
+  const same = choice.chosen.length === current.length && choice.chosen.every(mod => current.includes(mod))
+  return {
+    readme: same ? readme : updateReadme(readme, MODS, choice.chosen),
+    changed: !same,
+    reference,
+    lines: [...describe(own.defenses, current, choice, reference), ...(warning ? [warning] : [])]
+  }
+}
+
+module.exports = { MODS, maxHit, normalHits, check, choose, kept, currentMods, updateReadme, describe, analyse }

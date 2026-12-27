@@ -23,15 +23,17 @@ const closest = (rows, { level, dps, ehp }) => rows
   .sort((a, b) => Math.abs(a.level - level) - Math.abs(b.level - level) || b.dps / dps + b.ehp / ehp - a.dps / dps - a.ehp / ehp)
   .slice(0, 3)
 
-module.exports = { searchUrl, toNumber, closest }
+const readBuilds = async (link, level) => (await readPage(searchUrl(link, level), { ready: READY, extract: EXTRACT }))
+  .map(({ url, cells: [name, level, life, shield, ehp, dps] }) => ({ url, name, level: +level, life, shield, ehp: toNumber(ehp), dps: toNumber(dps) }))
+
+module.exports = { searchUrl, toNumber, closest, readBuilds }
 
 if (require.main === module) {
   const [link, ...numbers] = process.argv.slice(2)
   const main = async () => {
     const [level, dps, ehp] = numbers.map(Number)
     if (!link || !(level && dps && ehp)) throw new Error('Usage : node proches.js <recherche poe.ninja> <niveau> <DPS> <EHP>')
-    const rows = (await readPage(searchUrl(link, level), { ready: READY, extract: EXTRACT }))
-      .map(({ url, cells: [name, level, life, shield, ehp, dps] }) => ({ url, name, level: +level, life, shield, ehp: toNumber(ehp), dps: toNumber(dps) }))
+    const rows = await readBuilds(link, level)
     const found = closest(rows, { level, dps, ehp })
     console.log(found.map(row => `${row.name}, niveau ${row.level}, DPS ${row.dps}, EHP ${row.ehp}, vie ${row.life} : ${row.url}`).join('\n') || `Aucun perso meilleur en DPS et en EHP parmi ${rows.length}`)
   }

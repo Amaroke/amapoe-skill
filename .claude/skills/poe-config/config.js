@@ -6,6 +6,7 @@ const { MODS, analyse, currentMods } = require('./danger.js')
 
 const ROOT = path.join(__dirname, '..', '..', '..')
 const README = path.join(ROOT, 'README.md')
+const REFERENCE = path.join(__dirname, 'reference.json')
 const CLOSE_TRIES = 10
 const SEARCH_LIMIT = 250
 
@@ -88,11 +89,13 @@ const close = async (app = { running, kill, sleep }) => {
 
 const danger = async (settings, checkOnly) => {
   const before = fs.readFileSync(README, 'utf8')
-  const { readme, changed, lines } = await analyse(before, settings)
+  const saved = fs.existsSync(REFERENCE) ? JSON.parse(fs.readFileSync(REFERENCE, 'utf8')) : null
+  const { readme, changed, reference, lines } = await analyse(before, settings, saved)
   const tooLong = readSearches(readme).find(({ text }) => text.length > SEARCH_LIMIT)
   if (tooLong) throw new Error(`Recherche ${tooLong.name} trop longue`)
   console.log(`DANGER : ${changed ? checkOnly ? 'A CHANGER' : 'APPLIQUE' : 'A JOUR'}\n${lines.join('\n')}`)
   if (changed && !checkOnly) fs.writeFileSync(README, readme)
+  if (reference !== saved && !checkOnly) fs.writeFileSync(REFERENCE, `${JSON.stringify(reference, null, 2)}\n`)
   return readme
 }
 

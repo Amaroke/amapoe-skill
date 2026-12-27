@@ -22,6 +22,7 @@
   },
   "danger": {
     "perso": "https://poe.ninja/poe2/profile/Account-1234/conquerorsofwraeclast/character/MyCharacter",
+    "builds": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&skills=Charged+Slash",
     "modsMax": 2,
     "ignores": ["sol choqué"]
   },

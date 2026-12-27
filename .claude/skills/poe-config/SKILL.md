@@ -16,9 +16,11 @@ Ce repo est la source de la config :
 
 À chaque lancement, le script lit le perso sur poe.ninja, prend ses défenses dans Path of Building sans charme actif, puis calcule le plus gros coup critique tenu par type de dégâts, pour chaque waystone à 6 mods possible.
 
-- Il jette le moins de mods possible pour que le pire coup tenu dépasse celui d'un boss de map, sans dépasser `modsMax`. S'il n'y arrive pas, il jette ceux qui relèvent le plus le point faible.
+- Le coup d'un boss de map est le minimum à tenir. Il jette le moins de mods possible pour y arriver, sans dépasser `modsMax`. S'il n'y arrive pas, il prend ceux qui s'en approchent le plus.
+- À minimum égal, il jette ceux qui protègent le type de dégâts où le perso est le plus en retard sur les builds proches. Un physique plus bas que l'élémentaire est normal et ne compte pas comme un retard.
+- `reference.json` : coup maximum médian des dix builds les plus proches en niveau et en DPS, écrit par le script. Il est refait après sept jours, plus de deux niveaux d'écart ou un changement de recherche, ce qui ouvre un navigateur réduit une dizaine de secondes. En cas d'échec, l'ancien est gardé et le script le dit.
 - Les mods actuels restent si le gain est de moins de 5 %.
-- `danger` dans `reglages.json` : lien du perso, `modsMax`, et `ignores`, les mods à ne jamais jeter, par leur nom dans `mods.json`.
+- `danger` dans `reglages.json` : lien du perso, `builds`, la recherche poe.ninja des builds proches, `modsMax`, et `ignores`, les mods à ne jamais jeter, par leur nom dans `mods.json`.
 - Un mod de `mods.json` qui n'est plus choisi perd sa marque rouge dans Kalandra, même posée par le joueur.
 - Non mesurés : poison, saignement, vitesse des monstres, Enfeeble, Monster Effectiveness. Le bris d'armure est supposé retirer 25 % de l'armure.
 
@@ -48,16 +50,16 @@ node .claude/skills/poe-config/config.js
 
    Il met d'abord à jour les mods dangereux du README. Si la config de Kalandra change, le script ferme Kalandra, de force s'il ne répond pas en 5 secondes, écrit la config puis relance Kalandra. Il régénère ensuite le filtre.
 4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR` trois fois, et vérifier que Kalandra tourne.
-5. **Publier les recherches et la copie du filtre**, sans demander, si `git status --short README.md filtres` montre un changement. Lancer les tests, puis depuis la racine :
+5. **Publier les recherches et la copie du filtre**, sans demander, si `git status --short README.md filtres .claude/skills/poe-config/reference.json` montre un changement. Lancer les tests, puis depuis la racine :
 
 ```bash
-git add README.md filtres
-git commit -m "Met à jour les mods dangereux et le filtre Amaroke - Custom" -- README.md filtres
+git add README.md filtres .claude/skills/poe-config/reference.json
+git commit -m "Met à jour les mods dangereux et le filtre Amaroke - Custom" -- README.md filtres .claude/skills/poe-config/reference.json
 git push
 ```
 
 6. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
-7. **Donner les mods dangereux** : ceux ajoutés ou retirés, avec le coup maximum avant et après, et le point faible du perso.
+7. **Donner les mods dangereux** : ceux ajoutés ou retirés, avec le coup maximum avant et après, et le type de dégâts en retard sur les builds proches.
 8. **Lister les différences avec NeverSink** à chaque lancement, même quand tout est à jour :
 
 ```bash
