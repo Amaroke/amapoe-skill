@@ -1,12 +1,12 @@
 # amapoe-skill
 
-A [Claude Code](https://claude.com/claude-code) skill for Path of Exile 2. Give it your character: it sets up your stash searches, price overlay and loot filter, then tells you what to improve next.
+A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give it your character: it sets up your stash searches, price overlay and loot filter, then tells you what to improve next.
 
 | Command | What it does |
 | --- | --- |
-| `/poe` | Everything below, in one answer |
-| `/poe filters` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
-| `/poe build` | Advises passives, gems, missed permanent bonuses, then the next item to buy with its trade search |
+| `/amapoe:poe` | Everything below, in one answer |
+| `/amapoe:poe filters` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
+| `/amapoe:poe build` | Advises passives, gems, missed permanent bonuses, then the next item to buy with its trade search |
 
 ## How it works
 
@@ -31,7 +31,7 @@ The filter starts from the strictest level of [NeverSink's filter](https://githu
 
 ### Nothing changes without your approval
 
-`/poe filters` first shows every change with its old and new value. It applies them only after you agree, and refuses if anything changed in between. Kalandra's config is backed up before each write.
+`/amapoe:poe filters` first shows every change with its old and new value. It applies them only after you agree, and refuses if anything changed in between. Kalandra's config is backed up before each write.
 
 ## Requirements
 
@@ -45,27 +45,37 @@ The filter starts from the strictest level of [NeverSink's filter](https://githu
 ## Setup
 
 ```bash
-git clone https://github.com/Amaroke/amapoe-skill.git
-cd amapoe-skill
-cp settings.local.example.json settings.local.json
+claude plugin marketplace add Amaroke/amapoe-skill
+claude plugin install amapoe@amapoe
 ```
 
-Fill in `settings.local.json` with your character link, account and league. Then open the folder in Claude Code and type:
+Start a new Claude Code session in any folder, then type:
 
 ```text
-/poe
+/amapoe:poe
 ```
+
+On the first run, give your poe.ninja character link, account and league: Claude writes them in `amapoe/settings.local.json`, in your user folder. Updates never touch that folder.
 
 The first run downloads about 110 MB of Path of Building files. Claude answers in your language.
 
+To update:
+
+```bash
+claude plugin marketplace update amapoe
+claude plugin update amapoe@amapoe
+```
+
 ## Settings
 
-| File | Content | In Git |
+Your files are in `amapoe`, in your user folder, or in the folder given by the `AMAPOE_HOME` environment variable.
+
+| File | Content | Place |
 | --- | --- | --- |
-| [settings.json](settings.json) | Defaults: waystone danger ratings and big bonuses, tablet mods, sounds, shown and hidden items, gold threshold, overlay options | yes |
-| `settings.local.json` | Your character, account and league, plus any default you want to override | no |
-| `characters/<name>/` | Your profile and past analyses | no |
-| `lib/data/` | Affixes, bases, runes and passives downloaded from Path of Building | no |
+| [settings.json](settings.json) | Defaults: waystone danger ratings and big bonuses, tablet mods, sounds, shown and hidden items, gold threshold, overlay options | plugin |
+| `settings.local.json` | Your character, account and league, plus any default you want to override | `amapoe` |
+| `characters/<name>/` | Your profile and past analyses | `amapoe` |
+| `data/` | Affixes, bases, runes and passives downloaded from Path of Building | `amapoe` |
 
 Your settings always win over what you changed inside Kalandra, except for the searches you added and your orange and green marks, which are kept.
 

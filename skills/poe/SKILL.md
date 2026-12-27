@@ -6,7 +6,14 @@ argument-hint: "[filters | build] [budget per purchase in Divine Orbs] [characte
 
 # Path of Exile 2 assistant
 
-Answer in the user's language. Keep item and stat names in English. Run every command from the repo root.
+Answer in the user's language. Keep item and stat names in English.
+
+## Folders
+
+- **Plugin**: `${CLAUDE_PLUGIN_ROOT}`. Code, defaults and search template. Replaced at each update: never edit it. The commands of the linked files are written `node lib/<script>.js`: run them as `node "${CLAUDE_PLUGIN_ROOT}/lib/<script>.js"`, with the quotes.
+- **Personal**: `~/amapoe`, or `AMAPOE_HOME` when it is set. It holds `settings.local.json`, `characters/` and `data/`. Every path to these files starts there, whatever the current folder. No online backup: never delete anything in it without asking.
+
+## Route
 
 | Request | Do |
 | --- | --- |
@@ -14,6 +21,6 @@ Answer in the user's language. Keep item and stat names in English. Run every co
 | `build`, a budget, a character, or a question on what to improve | [BUILD.md](BUILD.md) |
 | Nothing precise | FILTERS.md, then BUILD.md, with a single answer at the end |
 
-If `settings.local.json` is missing, create it from `settings.local.example.json` with the character link, account and league that the user gives. The same character serves both parts.
+If `settings.local.json` is missing, create it in the personal folder from the plugin's `settings.local.example.json` with the character link, account and league that the user gives. The same character serves both parts.
 
 Apply nothing to Kalandra or the loot filter without a clear yes.

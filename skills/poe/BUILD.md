@@ -1,6 +1,6 @@
 # Analyse a character
 
-Each character has a folder `characters/<name>/`, ignored by Git and without any online backup:
+Each character has a folder `characters/<name>/` in the personal folder, without any online backup:
 
 - `profile.md`: what lasts. Links, priorities, build rules, simulated conditions, fixed choices, current goals, progress, target.
 - `analyses/<YYYY-MM-DD>.md`: one file per day of analysis, to follow the progress. A second analysis on the same day rewrites that day's file. Older files are never changed.
@@ -10,7 +10,7 @@ Everything specific to a build goes in its profile, never in this file.
 
 ## Choose the character
 
-The arguments are an optional budget per purchase in Divine Orbs, then the character. `/poe build 5 MyCharacter`: 5 Divine Orbs at most per purchase. Without a budget, rank by gain and say so.
+The arguments are an optional budget per purchase in Divine Orbs, then the character. `/amapoe:poe build 5 MyCharacter`: 5 Divine Orbs at most per purchase. Without a budget, rank by gain and say so.
 
 - **Name or link of a saved character**: read `profile.md` and the most recent analysis.
 - **No argument**: take the character of `settings.local.json`.
@@ -66,7 +66,7 @@ node lib/poe-ninja.js <folder> <character link>
 
 3. **Compare** the new JSON with the saved one, and the advice of the last analysis with what was done. Done when every changed item, gem, passive and stat is listed.
 
-4. **Check freshness.** On `TO UPDATE`, run it again without the option, then run the tests: Path of Building follows the same version.
+4. **Check freshness.** On `TO UPDATE`, run it again without the option: Path of Building follows the same version.
 
 ```bash
 node lib/data.js --check
@@ -90,7 +90,7 @@ node lib/passives.js <tree.nodes of the player> [tree.nodes of the reference]
 
 8. **Gems.** For each skill: right weapon set, supports, level, quality, free spirit. Remove each support of the main skill one by one, then simulate replacements for the weakest. Done when every skill is judged, or reported as useless.
 
-9. **Missed bonuses and quests.** Campaign rewards are tree nodes: compare `tree.nodes` with the nodes of `lib/data/passives.json`. A bonus with a choice has a name without text, for example `Karui Lesson`, `Clan Relics` or `Goddess of Justice`: the choice is in `VariantOverride` in the XML. The `Boon` nodes come from ten-rune Expedition Remnants. Complete with the profile's progress. Done when the next three are chosen, permanent character bonuses first, then in the order of the progress list.
+9. **Missed bonuses and quests.** Campaign rewards are tree nodes: compare `tree.nodes` with the nodes of `data/passives.json`. A bonus with a choice has a name without text, for example `Karui Lesson`, `Clan Relics` or `Goddess of Justice`: the choice is in `VariantOverride` in the XML. The `Boon` nodes come from ten-rune Expedition Remnants. Complete with the profile's progress. Done when the next three are chosen, permanent character bonuses first, then in the order of the progress list.
 
 10. **Gear.** For each slot, simulate a realistic replacement: four or five good affixes, below their top tier. Done when every slot, jewels and secondary sets included, has its gain. Tiers, trade labels and runes of a base, then bases of a type by attributes:
 
@@ -116,7 +116,7 @@ node lib/affixes.js --bases "Body Armour" str dex
 node lib/prices.js "Soul Core of Topotante" "Skysliver"
 ```
 
-13. **Save**: copy the XML and the JSON, write the day's analysis, and move what lasts to the profile. Change the target only with a simulation. Nothing to commit: the folder is ignored by Git.
+13. **Save**: copy the XML and the JSON, write the day's analysis, and move what lasts to the profile. Change the target only with a simulation. Nothing to commit.
 
 An analysis contains, in this order: stats, changes, passives, gems, bonuses and quests, purchases with their cascade, current gear, items, not verified.
 

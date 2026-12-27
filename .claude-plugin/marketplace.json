@@ -1,0 +1,12 @@
+{
+  "name": "amapoe",
+  "owner": { "name": "Amaroke" },
+  "description": "Path of Exile 2 assistant for Claude Code",
+  "plugins": [
+    {
+      "name": "amapoe",
+      "source": "./",
+      "description": "Stash searches, Kalandra overlay, loot filter and next upgrades for your character"
+    }
+  ]
+}

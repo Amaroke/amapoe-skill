@@ -18,7 +18,7 @@ Adapted to the character:
 - An elemental maximum hit is usually 3 times the physical one, and a chaos one 2 times. At these ratios, within 25%, defences are balanced and the ratings do not change.
 - When physical defence is weaker than that, the `elemental` mods, chaos included, lose 2 points and the `physical` ones gain 1. When elemental or chaos defence is weaker, the `elemental` mods gain 1.
 - When life regeneration is zero or negative, the `recovery` mods gain 1 point.
-- After a patch, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones, then rate the new or changed mods. A test fails when a mod has no rating.
+- After a patch, in the plugin's Git repo, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones, then rate the new or changed mods. A test fails when a mod has no rating.
 - A tablet is juicy when it is unique, or rare with a mod of `tablets.mods.Any` and a mod of a mechanic.
 
 ## Settings
@@ -44,8 +44,8 @@ Written in the game folder: NeverSink level 6, with every Stackable Currency, Om
 
 ## Steps
 
-1. **Change a setting**, if asked: a personal one in `settings.local.json`, a default in `settings.json` or `searches.md`, never Kalandra's config directly. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra. For a tracked file, run the tests.
-2. **Preview**, from the repo root. It writes nothing:
+1. **Change a setting**, if asked: in the personal `settings.local.json`, which overrides any key of `settings.json`, never in the plugin folder nor in Kalandra's config. Changing a default or `searches.md` for everyone is done in the plugin's Git repo, with its tests. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra.
+2. **Preview**. It writes nothing:
 
 ```bash
 node lib/config.js
