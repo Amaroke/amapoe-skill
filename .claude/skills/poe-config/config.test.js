@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert')
 const fs = require('node:fs')
 const path = require('node:path')
-const { readSearches, withDangers, apply, changes, close } = require('./config.js')
+const { readSearches, withDangers, apply, changes, explain, close } = require('./config.js')
 const { MODS, currentMods, updateReadme } = require('./danger.js')
 
 const readme = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'README.md'), 'utf8')
@@ -95,6 +95,26 @@ test('une deuxième application ne change rien', () => {
   const once = apply(base(), settings, readSearches(readme))
   assert.deepStrictEqual(changes(once, apply(once, settings, readSearches(readme))), [])
   assert.ok(changes(base(), once).includes('leagueId'))
+})
+
+test('explique les changements de Kalandra avec les valeurs avant et après', () => {
+  const before = apply(base(), settings, readSearches(readme))
+  const after = structuredClone(before)
+  widget(after, 'stash-search').entries[3].text = 'nouvelle'
+  widget(after, 'stash-search').entries.pop()
+  widget(after, 'stash-prices').tabName = 'onglet'
+  widget(after, 'item-check').maps.selectedStats = [{ ref: 'Nouveau mod', decision: 'd--' }]
+  after.leagueId = 'Standard'
+  const old = widget(before, 'stash-search').entries
+  assert.deepStrictEqual(explain(before, after), [
+    `recherche Trash : ${old[3].text} vers nouvelle`,
+    'recherche Perso : retirée',
+    'marque Nouveau mod : ajoutée, d--',
+    ...widget(before, 'item-check').maps.selectedStats.map(({ ref }) => `marque ${ref} : retirée`),
+    'leagueId : "Conquerors of Wraeclast" vers "Standard"',
+    'stash-prices.tabName : "kalandra" vers "onglet"'
+  ])
+  assert.deepStrictEqual(explain(before, before), [])
 })
 
 test('refuse une config sans le widget attendu', () => {

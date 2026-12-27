@@ -70,6 +70,26 @@ const changes = (before, after) => {
   return [...new Set([...a.keys(), ...b.keys()])].filter(key => a.get(key) !== b.get(key))
 }
 
+const explain = (before, after) => {
+  const find = (config, type) => config.widgets.find(({ wmType, wmTitle }) => wmType === type && (type !== 'stash-search' || wmTitle === 'Map rolling'))
+  const list = (kind, items, key, value) => {
+    const [old, now] = [before, after].map(config => new Map(items(config).map(item => [item[key], item[value]])))
+    return [...new Set([...now.keys(), ...old.keys()])].filter(name => old.get(name) !== now.get(name))
+      .map(name => `${kind} ${name} : ${!old.has(name) ? `ajoutée, ${now.get(name)}` : !now.has(name) ? 'retirée' : `${old.get(name)} vers ${now.get(name)}`}`)
+  }
+  const others = config => new Map(flatten({
+    ...config,
+    widgets: Object.fromEntries(config.widgets.map((widget, i) => [`${i}:${widget.wmType}`, widget === find(config, 'stash-search') ? { ...widget, entries: null } : widget === find(config, 'item-check') ? { ...widget, maps: { ...widget.maps, selectedStats: null } } : widget]))
+  }))
+  const [old, now] = [others(before), others(after)]
+  return [
+    ...list('recherche', config => find(config, 'stash-search').entries, 'name', 'text'),
+    ...list('marque', config => find(config, 'item-check').maps.selectedStats, 'ref', 'decision'),
+    ...[...new Set([...old.keys(), ...now.keys()])].filter(key => old.get(key) !== now.get(key))
+      .map(key => `${key.replace(/^widgets\.\d+:/, '')} : ${JSON.stringify(old.get(key)) ?? 'absent'} vers ${JSON.stringify(now.get(key)) ?? 'absent'}`)
+  ]
+}
+
 const running = () => execFileSync('tasklist', ['/FI', 'IMAGENAME eq Kalandra.exe', '/NH'], { encoding: 'utf8' }).includes('Kalandra.exe')
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 const kill = force => {
@@ -107,12 +127,12 @@ const kalandra = async (reglages, readme, checkOnly, custom) => {
   const compute = () => {
     const before = JSON.parse(fs.readFileSync(file, 'utf8'))
     const after = apply(before, settings, searches)
-    return { after, diff: changes(before, after) }
+    return { after, diff: changes(before, after), lines: explain(before, after) }
   }
 
-  const { diff } = compute()
+  const { diff, lines } = compute()
   if (!diff.length) return console.log('KALANDRA : A JOUR')
-  console.log(`KALANDRA : A CHANGER\n${diff.join('\n')}`)
+  console.log(`KALANDRA : A CHANGER\n${(lines.length ? lines : diff).join('\n')}`)
   if (checkOnly) return
 
   if (!custom && running()) {
@@ -157,9 +177,12 @@ const main = async args => {
   await attempt('KALANDRA', () => kalandra(settings, readme, checkOnly, custom))
   if (custom) return
   const { nom } = settings.filtre
-  await attempt(nom, async () => console.log(`${nom} : ${await update({ copyDir: path.join(ROOT, 'filtres'), settings: settings.filtre, checkOnly })}`))
+  await attempt(nom, async () => {
+    const { etat, lignes } = await update({ copyDir: path.join(ROOT, 'filtres'), settings: settings.filtre, checkOnly })
+    console.log([`${nom} : ${etat}`, ...lignes].join('\n'))
+  })
 }
 
-module.exports = { readSearches, withDangers, apply, changes, close }
+module.exports = { readSearches, withDangers, apply, changes, explain, close }
 
 if (require.main === module) main(process.argv.slice(2))

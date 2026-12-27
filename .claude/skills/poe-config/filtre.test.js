@@ -95,6 +95,38 @@ test('masque les bases demandées et garde les autres du même bloc', () => {
   assert.throws(() => build(levels(), 500, { masques: ['Chance Shard'] }), /Chance Shard/)
 })
 
+test('affiche tout ce qui est caché dans les familles demandées', () => {
+  const source = levels()
+  const hidden = state => ['', block(state, '$type->verisium $tier->any', ['BaseType == "Verisium"', ...(state === 'Show' ? ['PlayAlertSound 2 300'] : [])]), block(state, '$type->gems->uncut $tier->otherskilleg', ['AreaLevel >= 65', 'BaseType "Uncut Skill Gem"', 'SetFontSize 35']), block('Hide', '$type->gems->uncut $tier->exhide', ['BaseType "Uncut Skill Gem"', 'SetFontSize 18']), ''].join('\n\n')
+  source[6] += hidden('Hide')
+  source[5] += hidden('Show')
+  const text = build(source, 500, { affiches: { types: ['verisium', 'gems'], volume: 50 } })
+  assert.match(text, /\nShow # .*verisium \$tier->any !style\n\tBaseType == "Verisium"\n\tPlayAlertSound 2 50\n/)
+  assert.match(text, /\nShow # .*otherskilleg !style\n\tAreaLevel >= 65\n\tBaseType "Uncut Skill Gem"\n\tSetFontSize 35\n/)
+  assert.doesNotMatch(text, /^Hide.*type->(verisium|gems)/m)
+  assert.match(build(source, 500), /^Hide.*type->verisium/m)
+  assert.throws(() => build(source, 500, { affiches: { types: ['gem'] } }), /type gem/)
+  const lines = differences(source[6], text)
+  assert.ok(lines.includes('AFFICHE muet, gems->uncut otherskilleg : Uncut Skill Gem'))
+  assert.ok(lines.includes('AFFICHE volume 50, verisium any : Verisium'))
+})
+
+test('affiche une base cachée sans montrer les autres du bloc', () => {
+  const source = levels()
+  const uniques = (state, style) => `\n${block(state, '$type->uniques $tier->t3', ['Rarity Unique', 'BaseType == "Altar Robe" "Seal Relic"', ...style])}\n`
+  source[6] += uniques('Hide', [])
+  source[5] += uniques('Show', ['PlayAlertSound 3 300'])
+  const text = build(source, 500, { affiches: { bases: ['Seal Relic'], volume: 50 } })
+  assert.match(text, /\nShow # .*uniques \$tier->t3 !style\n\tRarity Unique\n\tBaseType == "Seal Relic"\n\tPlayAlertSound 3 50\n\nHide # .*uniques \$tier->t3 !style\n\tRarity Unique\n\tBaseType == "Altar Robe"\n/)
+  assert.throws(() => build(source, 500, { affiches: { bases: ['Faute'] } }), /base Faute/)
+})
+
+test('un objet qui change de palier n est ni masqué ni affiché', () => {
+  const rule = (tier, volume) => `Show # $type->currency $tier->${tier}\n\tBaseType == "Vaal Orb"\n\tPlayAlertSound 2 ${volume}\n`
+  assert.deepStrictEqual(differences(rule('b', 300), rule('c', 50)), ['DEPLACE volume 300 vers 50, currency b vers currency c : Vaal Orb'])
+  assert.deepStrictEqual(differences(rule('b', 50), rule('c', 50)), ['DEPLACE, currency b vers currency c : Vaal Orb'])
+})
+
 test('retire l en-tête en ligne et accepte les fins de ligne Windows', () => {
   const source = levels()
   source[6] = `#Online Item Filter\n#name:NeverSink-6\n${source[6]}`.replace(/\n/g, '\r\n')
@@ -167,12 +199,23 @@ const remote = async () => Object.fromEntries(Object.entries(levels()).map(([lev
 test('vérifie sans écrire, écrit, puis se dit à jour', async t => {
   const dir = tempGame(t)
   const file = path.join(dir, 'Amaroke - Custom.filter')
-  assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A CHANGER')
+  assert.strictEqual((await update({ dir, settings, checkOnly: true, remote })).etat, 'A CHANGER')
   assert.ok(!fs.existsSync(file))
-  assert.strictEqual(await update({ dir, settings, remote }), 'APPLIQUE')
+  assert.strictEqual((await update({ dir, settings, remote })).etat, 'APPLIQUE')
   assert.ok(fs.existsSync(file))
-  assert.strictEqual(await update({ dir, settings, checkOnly: true, remote }), 'A JOUR')
+  assert.strictEqual((await update({ dir, settings, checkOnly: true, remote })).etat, 'A JOUR')
   assert.deepStrictEqual(fs.readdirSync(dir).sort(), ['Amaroke - Custom.filter', 'OnlineFilters'])
+})
+
+test('dit ce qui a changé depuis le dernier filtre', async t => {
+  const dir = tempGame(t)
+  const run = options => update({ dir, settings: { ...settings, ...options }, remote })
+  assert.deepStrictEqual((await run()).lignes, ['nouveau filtre'])
+  assert.deepStrictEqual((await run()).lignes, [])
+  assert.deepStrictEqual((await update({ dir, settings: { ...settings, masques: ['Scroll of Wisdom'] }, checkOnly: true, remote })).lignes, ['MASQUE, currency supplieslow : Scroll of Wisdom'])
+  assert.deepStrictEqual((await run({ masques: ['Scroll of Wisdom'] })).lignes, ['MASQUE, currency supplieslow : Scroll of Wisdom'])
+  assert.deepStrictEqual((await run()).lignes, ['AFFICHE muet, currency supplieslow : Scroll of Wisdom'])
+  assert.deepStrictEqual((await run({ goldMinimum: 800 })).lignes, ['SEUIL StackSize >= 500 vers StackSize >= 800, gold stack1 : Gold'])
 })
 
 test('compare à la copie NeverSink la plus récente sans rien écrire', async t => {
@@ -194,10 +237,10 @@ test('garde une copie identique dans le repo et la recrée si elle manque', asyn
   const dir = tempGame(t)
   const copyDir = path.join(dir, 'repo', 'filtres')
   const copy = path.join(copyDir, 'Amaroke - Custom.filter')
-  assert.strictEqual(await update({ dir, copyDir, settings, remote }), 'APPLIQUE')
+  assert.strictEqual((await update({ dir, copyDir, settings, remote })).etat, 'APPLIQUE')
   assert.strictEqual(fs.readFileSync(copy, 'utf8'), fs.readFileSync(path.join(dir, 'Amaroke - Custom.filter'), 'utf8'))
   fs.rmSync(copy)
-  assert.strictEqual(await update({ dir, copyDir, settings, checkOnly: true, remote }), 'A CHANGER')
-  assert.strictEqual(await update({ dir, copyDir, settings, remote }), 'APPLIQUE')
+  assert.strictEqual((await update({ dir, copyDir, settings, checkOnly: true, remote })).etat, 'A CHANGER')
+  assert.strictEqual((await update({ dir, copyDir, settings, remote })).etat, 'APPLIQUE')
   assert.ok(fs.existsSync(copy))
 })

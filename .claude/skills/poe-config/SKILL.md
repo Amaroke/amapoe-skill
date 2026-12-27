@@ -8,7 +8,7 @@ argument-hint: "[rien pour appliquer, vérifier, ou le réglage à changer]"
 
 Ce repo est la source de la config :
 
-- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, réglages du danger, nom du filtre d'objets, gold minimum, volume du son de 0 à 300 par palier NeverSink (`paliers`, `t3` à `t5` pour les splinters) et par objet (`volumes`, prioritaire), objets masqués (`masques`).
+- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, réglages du danger, nom du filtre d'objets, gold minimum, volume du son de 0 à 300 par palier NeverSink (`paliers`, `t3` à `t5` pour les splinters) et par objet (`volumes`, prioritaire), objets masqués (`masques`), objets toujours affichés (`affiches`).
 - `README.md` à la racine : les recherches waystones, copiées dans le widget Map rolling. Le nom de la section devient le nom de la recherche. Les mods dangereux y sont choisis par le script.
 - `mods.json` : les mods de waystone qui changent un coup reçu, avec leur valeur haute de tier 15 et 16, leur morceau de recherche et leur libellé Kalandra. Valeurs de https://poe2db.tw/us/Waystones, à revoir à chaque patch.
 
@@ -28,6 +28,8 @@ Ce repo est la source de la config :
 
 Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `filtres/` à la racine du repo : le niveau 6 de NeverSink, avec toutes les Stackable Currency, les Omen et les Greater Runes affichées sauf `masques`, et le gold à partir du minimum réglé.
 
+- `affiches` : `types`, les familles NeverSink dont rien n'est caché, ici Verisium, gemmes et clés de trial, et `bases`, les uniques à montrer par leur base, ici les reliques du Trial of the Sekhemas. Le son de ceux que le niveau 6 cachait est mis à `volume`.
+
 - Base : la plus récente entre le GitHub de NeverSink et la copie en ligne téléchargée par le jeu.
 - Style d'une currency ou d'une Greater Rune que le niveau 6 cache : celui du niveau le plus strict qui l'affiche, 5 puis 4 et ainsi de suite.
 - Le fichier généré et sa copie ne sont jamais modifiés à la main.
@@ -41,7 +43,7 @@ Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `fi
 node .claude/skills/poe-config/config.js --verifier
 ```
 
-   Une ligne pour `DANGER`, une pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les trois : le dire et passer à l'étape 7. Sinon, `DANGER` donne les mods gardés, ajoutés et retirés avec leur effet sur le perso, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
+   Une ligne pour `DANGER`, une pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les trois : le dire et passer à l'étape 7. Sinon, `DANGER` donne les mods gardés, ajoutés et retirés avec leur effet sur le perso, `KALANDRA` donne chaque recherche, marque et réglage différent avec sa valeur avant et après, et `Amaroke - Custom` donne les objets masqués, affichés, changés de volume, de seuil ou de palier depuis le dernier filtre.
 3. **Appliquer** soi-même, sans demander au joueur :
 
 ```bash
@@ -59,14 +61,19 @@ git push
 ```
 
 6. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
-7. **Donner les mods dangereux** : ceux ajoutés ou retirés, avec le coup maximum avant et après, et le type de dégâts en retard sur les builds proches.
-8. **Lister les différences avec NeverSink** à chaque lancement, même quand tout est à jour :
+7. **Lister les différences avec NeverSink** à chaque lancement, même quand tout est à jour :
 
 ```bash
 node .claude/skills/poe-config/config.js --differences
 ```
 
    Chaque ligne donne le changement, le palier, puis les objets. Dans la réponse, regrouper par effet pour le joueur, avec le nom des objets, dans cet ordre : masqué chez lui, affiché chez lui et masqué chez NeverSink avec le volume, volume changé, puis ce qui reste identique. Fini quand chaque ligne de la sortie est dans la réponse. Un groupe de plus de vingt objets peut se résumer par famille, avec ses exceptions.
+
+8. **Finir la réponse par « Ce qui a changé »**, depuis le lancement précédent et d'après la sortie de l'étape 3, ou de l'étape 2 si rien n'était à appliquer. Quatre lignes ou groupes, dans cet ordre, avec « rien » pour ceux qui n'ont pas bougé :
+   - **Mods dangereux** : ajoutés et retirés, avec le coup maximum avant et après, et le type de dégâts en retard sur les builds proches.
+   - **Recherches** : le nom de chaque recherche modifiée et ce qu'elle change pour le joueur.
+   - **Kalandra** : marques et réglages, avant et après. Signaler un réglage que le joueur avait changé lui-même et que le repo a écrasé.
+   - **Filtre d'objets** : ce qui est maintenant masqué, affiché, ou change de volume, de seuil ou de palier. `SEUIL` et `DEPLACE` viennent souvent d'une mise à jour de NeverSink.
 
 ## Garanties
 

@@ -38,6 +38,8 @@ const GREATER_RUNE = /^"Greater .*\bRune\b/
 
 const basesOf = block => block.lines.find(line => line.startsWith('\tBaseType == '))?.match(/"[^"]+"/g) ?? []
 
+const namesOf = block => block.lines.find(line => /^\tBaseType (== )?"/.test(line))?.match(/"[^"]+"/g) ?? []
+
 const withBases = (block, bases) => ({ ...block, lines: block.lines.map(line => line.startsWith('\tBaseType == ') ? `\tBaseType == ${bases.join(' ')}` : line) })
 
 const isShown = part => part.lines && !part.off && part.state === 'Show'
@@ -67,7 +69,7 @@ const setVolume = (parts, base, volume) => changeBase(parts, base, hasSound, blo
 
 const hideBase = (parts, base) => changeBase(parts, base, isCurrency, block => ({ ...block, state: 'Hide', lines: block.lines.filter(line => !/^\t(Play|Minimap)/.test(line)) }), 'aucune règle currency pour')
 
-const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [] } = {}) => {
+const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [], affiches: { types = [], bases: wanted = [], volume: shownVolume } = {} } = {}) => {
   const source = texts[6].replace(/\r/g, '')
   const parts = parse(source.slice(Math.max(source.search(/^#=/m), 0)))
   const lower = [5, 4, 3, 2, 1, 0].filter(level => texts[level]).map(level => parse(texts[level]).filter(part => part.lines))
@@ -79,6 +81,11 @@ const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [] } 
     throw new Error(`Aucun style NeverSink pour ${type} ${tier}`)
   }
   const show = block => ({ ...block, off: false, state: 'Show', lines: [...block.lines.filter(line => !STYLE.test(line)), ...styleOf(block)] })
+
+  const showQuiet = block => shownVolume === undefined ? show(block) : withVolume(show(block), shownVolume)
+  const hasType = (part, type) => part.lines && (part.type === type || part.type.startsWith(`${type}->`))
+  for (const type of types) if (!parts.some(part => hasType(part, type))) throw new Error(`Format NeverSink inattendu : type ${type} introuvable`)
+  for (const base of wanted) if (!parts.some(part => part.lines && basesOf(part).includes(`"${base}"`))) throw new Error(`Format NeverSink inattendu : base ${base} introuvable`)
 
   let currencies = 0
   let golds = 0
@@ -92,6 +99,11 @@ const build = (texts, goldMinimum, { paliers = {}, volumes = {}, masques = [] } 
       return [{ ...shown, lines }]
     }
     if (part.off || part.state !== 'Hide') return [part]
+    if (types.some(type => hasType(part, type))) return part.tier === 'exhide' ? [] : [showQuiet(part)]
+    if (part.type === 'uniques') {
+      const [shown, others] = [true, false].map(state => basesOf(part).filter(base => wanted.includes(base.slice(1, -1)) === state))
+      if (shown.length) return [showQuiet(withBases(part, shown)), ...(others.length ? ['', withBases(part, others)] : [])]
+    }
     if (part.type === 'sockets->general') {
       const bases = basesOf(part)
       const greater = bases.filter(base => GREATER_RUNE.test(base))
@@ -126,24 +138,37 @@ const describe = text => new Map(parse(text)
   .filter(part => part.lines && !part.off && part.tier !== 'exhide')
   .flatMap(part => {
     const stack = part.lines.find(line => line.startsWith('\tStackSize '))?.trim()
-    const rule = [`${part.type} ${part.tier}`, stack].filter(Boolean).join(', ')
-    return basesOf(part).map(base => [`${rule} : ${base}`, { rule, base: base.slice(1, -1), shown: part.state === 'Show', volume: soundOf(part) }])
+    const tag = `${part.type} ${part.tier}`
+    const rule = [tag, stack].filter(Boolean).join(', ')
+    return namesOf(part).map(base => [`${rule} : ${base}`, { tag, stack, rule, base: base.slice(1, -1), shown: part.state === 'Show', volume: soundOf(part) }])
   }))
 
 const differences = (source, text) => {
   const [before, after] = [source, text].map(describe)
   const groups = new Map()
+  const add = (group, base) => groups.set(group, [...(groups.get(group) ?? []), base])
+  const only = (rules, others) => [...rules].filter(([key, { shown }]) => shown && !others.has(key))
+  const added = only(after, before)
+  const moved = new Set()
+  for (const [key, old] of only(before, after)) {
+    const next = added.find(([other, { base }]) => base === old.base && !moved.has(other))
+    if (!next) continue
+    const [other, now] = next
+    moved.add(key).add(other)
+    const volume = old.volume === now.volume ? '' : ` volume ${old.volume} vers ${now.volume}`
+    if (old.tag === now.tag) add(`SEUIL ${old.stack ?? 'aucun'} vers ${now.stack ?? 'aucun'}${volume}, ${old.tag}`, old.base)
+    else add(`DEPLACE${volume}, ${old.rule} vers ${now.rule}`, old.base)
+  }
   for (const key of new Set([...after.keys(), ...before.keys()])) {
+    if (moved.has(key)) continue
     const { rule, base } = after.get(key) ?? before.get(key)
     const [old, now] = [before, after].map(rules => rules.get(key) ?? { shown: false, volume: 0 })
     const label = old.shown && !now.shown ? 'MASQUE'
       : !old.shown && now.shown ? `AFFICHE ${now.volume ? `volume ${now.volume}` : 'muet'}`
         : now.shown && old.volume !== now.volume ? `VOLUME ${old.volume} vers ${now.volume}` : null
-    if (!label) continue
-    const group = `${label}, ${rule}`
-    groups.set(group, [...(groups.get(group) ?? []), base])
+    if (label) add(`${label}, ${rule}`, base)
   }
-  const order = ['MASQUE', 'AFFICHE', 'VOLUME']
+  const order = ['MASQUE', 'AFFICHE', 'VOLUME', 'SEUIL', 'DEPLACE']
   const rank = group => order.findIndex(word => group.startsWith(word))
   return [...groups].sort(([a], [b]) => rank(a) - rank(b) || (a < b ? -1 : 1)).map(([group, bases]) => `${group} : ${bases.join(', ')}`)
 }
@@ -200,14 +225,16 @@ const update = async ({ dir = GAME, copyDir, settings, checkOnly = false, remote
   const stale = [dir, copyDir].filter(Boolean)
     .map(folder => path.join(folder, `${settings.nom}.filter`))
     .filter(file => !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== text)
-  if (!stale.length) return 'A JOUR'
-  if (checkOnly) return 'A CHANGER'
+  if (!stale.length) return { etat: 'A JOUR', lignes: [] }
+  const current = path.join(dir, `${settings.nom}.filter`)
+  const lignes = fs.existsSync(current) ? differences(fs.readFileSync(current, 'utf8'), text) : ['nouveau filtre']
+  if (checkOnly) return { etat: 'A CHANGER', lignes }
   for (const file of stale) {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(`${file}.tmp`, text)
     fs.renameSync(`${file}.tmp`, file)
   }
-  return 'APPLIQUE'
+  return { etat: 'APPLIQUE', lignes }
 }
 
 module.exports = { build, compare, differences, newest, readLocal, update }
