@@ -2,12 +2,12 @@
 
 ## Where the values come from
 
-Prices, defences and the loot filter are read again at each run, nothing to install:
+Defences and the loot filter are read again at each run, nothing to install:
 
 | Value | Source |
 | --- | --- |
 | Dangerous waystone mods and big bonuses | `waystones.ratings` and `waystones.juicy` in `settings.json`, a judgement on the tier 15 values of poe2db |
-| Tablet and unique tablet prices | poe.ninja |
+| Good tablet mods | `tablets.mods` in `settings.json`, a choice: no source publishes prices per mod |
 | Character defences | Path of Building export of poe.ninja |
 | Loot filter | NeverSink |
 | Wording of the mods | poe2db, copied in `lib/mods.json`, to update after a patch |
@@ -19,7 +19,7 @@ Adapted to the character:
 - When physical defence is weaker than that, the `elemental` mods, chaos included, lose 2 points and the `physical` ones gain 1. When elemental or chaos defence is weaker, the `elemental` mods gain 1.
 - When life regeneration is zero or negative, the `recovery` mods gain 1 point.
 - After a patch, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones, then rate the new or changed mods. A test fails when a mod has no rating.
-- A tablet is good when its type or name reaches `tablets.minimumChaos`, or when it has a mod of `tablets.mods`. That mod list is a choice: no source publishes prices per mod.
+- A tablet is juicy when it is unique, or rare with a mod of `tablets.mods.Any` and a mod of a mechanic.
 
 ## Settings
 
@@ -27,7 +27,7 @@ Adapted to the character:
 
 - `character`: poe.ninja link, in `settings.local.json` only.
 - `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label. `discardFrom`, `ratings` by label and `juicy`, the minimum of each bonus in multiples of 10.
-- `tablets`: `minimumChaos`, and `mods` by tablet type.
+- `tablets`: `mods` by tablet type, `Any` for the general ones. No tablet mod may match both a general and a mechanic piece.
 - `filter`: filter name, gold minimum, sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden items (`hidden`), items always shown (`shown`).
 - `kalandra`, `widgets`, `priceKey`, `modsKey`: Kalandra options, stash tab, trash threshold and keys.
 
@@ -51,7 +51,7 @@ Written in the game folder: NeverSink level 6, with every Stackable Currency, Om
 node lib/config.js
 ```
 
-   `WAYSTONE MODS` and `TABLET PRICES` explain the choices. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`. All up to date: say so and go to step 5.
+   `WAYSTONE MODS` explains the choices. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`. All up to date: say so and go to step 5.
 3. **Ask for approval.** Show every change in plain words, with old and new values and the reason of each discarded mod, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. On a no, stop there.
 4. **Apply** with the id after `PLAN` in the approved preview:
 

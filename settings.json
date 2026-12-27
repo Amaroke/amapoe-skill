@@ -38,11 +38,10 @@
     "juicy": { "itemRarity": 50, "monsterRarity": 50, "packSize": 30, "monsterEffectiveness": 40, "waystoneDropChance": 110 }
   },
   "tablets": {
-    "minimumChaos": 5,
     "mods": {
-      "Any": { "items, waystones and wombgifts found": "s found in map", "rare monsters": "of rare m", "effectiveness": "d eff", "random modifiers": "m modif", "experience": "experience" },
+      "Any": { "items, waystones and wombgifts found": "of [iw].+ found", "rare monsters": "of rare m", "effectiveness": "d eff", "random modifiers": "m modif", "experience": "experience" },
       "Ritual": { "omens": "omens", "tribute": "tribute", "rerolls": "rerolling" },
-      "Abyss": { "pit rewards": "twice as l", "closed pits": "closed pit", "desecrated currency": "desecr" },
+      "Abyss": { "pit rewards": "twice as l", "closed pits": "reward for", "desecrated currency": "desecr" },
       "Breach": { "hiveblood": "hiveb" },
       "Delirium": { "unique bosses": "unique bosses", "splinters": "simul", "deliriousness": "deliriousness" },
       "Overseer": { "boss waystones": "tones dr" },

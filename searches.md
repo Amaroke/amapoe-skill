@@ -2,11 +2,11 @@
 
 English game client, 250 characters at most each. The section name becomes the search name in Kalandra.
 
-The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` with the big bonuses, `{tablets}` with the tablets worth money.
+The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` with the big bonuses, `{general}` and `{mechanic}` with the good tablet mods.
 
 Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 6.
 
-Tablets: every tablet matches exactly one of the searches 7 to 9.
+Tablets: To Alch and Juicy never overlap. The other rares match no search: use them on ordinary maps.
 
 ## 1. To Alch
 
@@ -78,24 +78,14 @@ Action: Orb of Alchemy, which replaces the mods of magic tablets.
 "tablet" "y: [nm]" "!corr"
 ```
 
-## 8. Good Tablets
+## 8. Juicy Tablets
 
-Rare, unique or corrupted tablets to keep: types and uniques above `tablets.minimumChaos` on poe.ninja, and tablets with a mod listed in `tablets.mods`.
+Every unique tablet, and the rares with at least two good mods: one of `tablets.mods.Any` and one of a mechanic.
 
-Action: play, or price check before selling.
-
-```text
-"tablet" "y: [ru]|corr" "{tablets}"
-```
-
-## 9. Other Tablets
-
-Every other rare, unique or corrupted tablet.
-
-Action: reroll, or use on ordinary maps.
+Action: play on your best waystones, or price check before selling.
 
 ```text
-"tablet" "y: [ru]|corr" "!{tablets}"
+"tablet" "y: [ru]" "y: u|{general}" "y: u|{mechanic}"
 ```
 
 ## Waystone pieces
