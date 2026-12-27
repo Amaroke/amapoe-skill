@@ -8,19 +8,19 @@ Chaque waystone de tier 15 ou 16 sort dans une seule des recherches 1 à 5. Juic
 
 ## 1. To Alch
 
-Affiche les waystones normales ou magiques, non corrompues, sans danger.
+Affiche toutes les waystones normales ou magiques non corrompues, même avec un mod dangereux.
 
-Action : Orb of Alchemy sur les normales, Regal Orb sur les magiques.
+Action : Orb of Alchemy, qui remplace les mods des magiques.
 
 ```text
-"er 1[56]\)" "y: [nm]" "!corr|imum p|netrat"
+"er 1[56]\)" "y: [nm]" "!corr"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[56]\)"` | tier 15 ou 16 |
 | `"y: [nm]"` | rareté Normal ou Magic |
-| `"!corr\|imum p\|netrat"` | exclut les corrompues et les mods dangereux |
+| `"!corr"` | exclut les corrompues |
 
 ## 2. To Exalt
 
@@ -58,17 +58,18 @@ Action : Vaal Orb pour tenter le tier 16. La waystone peut aussi descendre en ti
 
 ## 4. Trash
 
-Affiche les waystones qui ont au moins un mod dangereux.
+Affiche les rares et les corrompues qui ont au moins un mod dangereux.
 
 Action : À vendre ou à jeter.
 
 ```text
-"er 1[4-6]\)" "imum p|netrat"
+"er 1[4-6]\)" "y: r|corr" "imum p|netrat"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[4-6]\)"` | tier 14, 15 ou 16 |
+| `"y: r\|corr"` | rare, ou corrompue |
 | `"imum p\|netrat"` | au moins un des deux mods dangereux |
 
 ## 5. Playable

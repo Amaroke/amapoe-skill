@@ -118,6 +118,16 @@ test('une normale ou une magique non corrompue est à alch', () => {
   assert.deepStrictEqual(matching(waystone({ rarity: 'Magic', revives: 4 })), ['To Alch'])
 })
 
+test('une normale ou une magique non corrompue est à alch même avec un mod dangereux', () => {
+  for (const mod of DANGERS) {
+    for (const rarity of ['Normal', 'Magic']) {
+      assert.deepStrictEqual(matching(waystone({ rarity, mod, revives: 4 })), ['To Alch'])
+      assert.deepStrictEqual(matching(waystone({ rarity, mod, revives: 4, end: 'Corrupted' })), ['Trash'])
+    }
+    assert.deepStrictEqual(matching(waystone({ mod, revives: 2 })), ['Trash'])
+  }
+})
+
 test('une rare est à exalt tant qu\'une place de mod reste', () => {
   for (const revives of [1, 2, 3]) assert.deepStrictEqual(matching(waystone({ revives, pack: 40 })), ['To Exalt'])
 })
