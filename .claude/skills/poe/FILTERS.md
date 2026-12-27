@@ -15,7 +15,8 @@ Prices, defences and the loot filter are read again at each run, nothing to inst
 Adapted to the character:
 
 - A mod rated `waystones.discardFrom` or more is discarded. Scale: 0 harmless, 1 slower, 2 annoying, 3 risky, 4 dangerous, 5 deadly.
-- When the physical maximum hit is the lowest, the `elemental` mods, chaos included, lose 2 points and the `physical` ones gain 1.
+- An elemental maximum hit is usually 3 times the physical one, and a chaos one 2 times. At these ratios, within 25%, defences are balanced and the ratings do not change.
+- When physical defence is weaker than that, the `elemental` mods, chaos included, lose 2 points and the `physical` ones gain 1. When elemental or chaos defence is weaker, the `elemental` mods gain 1.
 - When life regeneration is zero or negative, the `recovery` mods gain 1 point.
 - After a patch, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones, then rate the new or changed mods. A test fails when a mod has no rating.
 - A tablet is good when its type or name reaches `tablets.minimumChaos`, or when it has a mod of `tablets.mods`. That mod list is a choice: no source publishes prices per mod.
