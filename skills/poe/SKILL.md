@@ -21,6 +21,6 @@ Answer in the user's language. Keep item and stat names in English.
 | `build`, a budget, a character, or a question on what to improve | [BUILD.md](BUILD.md) |
 | Nothing precise | FILTERS.md, then BUILD.md, with a single answer at the end |
 
-If `settings.local.json` is missing, create it in the personal folder from the plugin's `settings.local.example.json` with the character link, account and league that the user gives. The same character serves both parts.
+If `settings.local.json` is missing, first ask whether the user has an older clone of this repo: if so, copy its `settings.local.json` and `characters/` to the personal folder. Otherwise, create it in the personal folder from the plugin's `settings.local.example.json` with the character link, account and league that the user gives. The same character serves both parts.
 
 Apply nothing to Kalandra or the loot filter without a clear yes.

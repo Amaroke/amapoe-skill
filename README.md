@@ -57,6 +57,8 @@ Start a new Claude Code session in any folder, then type:
 
 On the first run, give your poe.ninja character link, account and league: Claude writes them in `amapoe/settings.local.json`, in your user folder. Updates never touch that folder.
 
+If you used an older clone of this repo, copy its `settings.local.json` and `characters/` to that `amapoe` folder first.
+
 The first run downloads about 110 MB of Path of Building files. Claude answers in your language.
 
 To update:
