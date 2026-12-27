@@ -4,9 +4,10 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 | Command | What it does |
 | --- | --- |
-| `/amapoe:poe` | Everything below, in one answer |
+| `/amapoe:poe` | Filters and build, in one answer |
 | `/amapoe:poe filters` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
 | `/amapoe:poe build` | Advises passives, gems, missed permanent bonuses, then the next item to buy with its trade search |
+| `/amapoe:poe goals` | Lists the hidden quests, Atlas Masters and Atlas trees you have left to finish |
 
 ## How it works
 

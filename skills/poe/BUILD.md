@@ -90,7 +90,7 @@ node lib/passives.js <tree.nodes of the player> [tree.nodes of the reference]
 
 8. **Gems.** For each skill: right weapon set, supports, level, quality, free spirit. Remove each support of the main skill one by one, then simulate replacements for the weakest. Done when every skill is judged, or reported as useless.
 
-9. **Missed bonuses and quests.** Campaign rewards are tree nodes: compare `tree.nodes` with the nodes of `data/passives.json`. A bonus with a choice has a name without text, for example `Karui Lesson`, `Clan Relics` or `Goddess of Justice`: the choice is in `VariantOverride` in the XML. The `Boon` nodes come from ten-rune Expedition Remnants. Complete with the profile's progress. Done when the next three are chosen, permanent character bonuses first, then in the order of the progress list.
+9. **Missed bonuses and quests.** Campaign rewards are tree nodes: compare `tree.nodes` with the nodes of `data/passives.json`. A bonus with a choice has a name without text, for example `Karui Lesson`, `Clan Relics` or `Goddess of Justice`: the choice is in `VariantOverride` in the XML. The `Boon` nodes come from ten-rune Expedition Remnants. Complete with the profile's progress and the steps of [GOALS.md](GOALS.md). Done when the next three are chosen, permanent character bonuses first, then in the order of the progress list.
 
 10. **Gear.** For each slot, simulate a realistic replacement: four or five good affixes, below their top tier. Done when every slot, jewels and secondary sets included, has its gain. Tiers, trade labels and runes of a base, then bases of a type by attributes:
 

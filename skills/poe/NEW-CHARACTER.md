@@ -23,8 +23,7 @@ https://poe.ninja/poe2/builds/<league>?class=<ascendancy>&skills=<main skill>
    - Arbiter of Ash, Arbiter of Divinity
    - Trial of the Sekhemas and Trial of Chaos, final bosses
    - Expedition quest, five bosses
-   - Master quests: Doryani, Hilda and Jado
-   - Atlas trees: Abyss, Breach, Ritual, Delirium
+   - Every goal of [GOALS.md](GOALS.md), one line each
 7. If the character is the one to play now, put its link in `character` in `settings.local.json`: the filters adapt to it.
 
 Resume at step 1 of BUILD.md, without reading the character again or comparing it.
