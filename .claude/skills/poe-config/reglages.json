@@ -22,13 +22,14 @@
   },
   "modsDangereux": [
     { "ref": "#% maximum Player Resistances" },
-    { "ref": "Players have #% less Recovery Rate of Life and Energy Shield", "negate": true },
-    { "ref": "Players and their Minions deal no damage for 3 out of every 10 seconds" }
+    { "ref": "Monster Damage Penetrates #% Elemental Resistances" }
   ],
   "marquesObsoletes": [
     "Monsters reflect #% of Physical Damage",
     "Monsters reflect #% of Elemental Damage",
-    "Area contains two Unique Bosses"
+    "Area contains two Unique Bosses",
+    "Players have #% less Recovery Rate of Life and Energy Shield",
+    "Players and their Minions deal no damage for 3 out of every 10 seconds"
   ],
   "recherchesExemples": [
     "\"Increased Pack Size\"",
@@ -37,6 +38,7 @@
     "\"Less Recovery Rate\"",
     "\"er 1[56]\\)\" \"y: r\" \"le: [01]|corr\" \"!imum p|less r|of every|m rarity: \\+([4-9].|1..)%|k size: \\+([3-9].|1..)%|r rarity: \\+([4-9].|1..)%\"",
     "\"er 1[56]\\)\" \"y: r\" \"le: [01]|corr\" \"m rarity: \\+([4-9].|1..)%|k size: \\+([3-9].|1..)%|r rarity: \\+([4-9].|1..)%\" \"!imum p|less r|of every\"",
-    "\"er 1[56]\\)\" \"y: [nm]\" \"corr\" \"!imum p|less r|of every\""
+    "\"er 1[56]\\)\" \"y: [nm]\" \"corr\" \"!imum p|less r|of every\"",
+    "\"er 1[56]\\)\" \"le: 0|corr\" \"k size: \\+(1[5-9]|[2-9].)%|eness: \\+([3-9].|1..)%\" \"!imum p|less r|of every|critical d|er damage|ent speed\""
   ]
 }
