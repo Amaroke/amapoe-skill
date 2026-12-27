@@ -34,9 +34,9 @@ const base = () => ({
 })
 const widget = (config, type) => config.widgets.find(w => w.wmType === type)
 
-test('lit les six recherches du README, sous la limite du jeu', () => {
+test('lit les sept recherches du README, sous la limite du jeu', () => {
   const searches = readSearches(readme)
-  assert.deepStrictEqual(searches.map(s => s.name), ['To Alch', 'To Exalt', 'Trash', 'Playable', 'Chill XP', 'Juicy'])
+  assert.deepStrictEqual(searches.map(s => s.name), ['To Alch', 'To Exalt', 'To Corrupt', 'Trash', 'Playable', 'Chill XP', 'Juicy'])
   for (const { text } of searches) assert.ok(text.length <= 250)
 })
 
@@ -67,8 +67,8 @@ test('garde les marques du joueur et celles des autres profils', () => {
 
 test('met à jour une recherche par son nom, garde son raccourci et les recherches du joueur', () => {
   const { entries } = widget(apply(base(), settings, readSearches(readme)), 'stash-search')
-  assert.deepStrictEqual(entries.map(e => e.name), ['To Alch', 'To Exalt', 'Trash', 'Playable', 'Chill XP', 'Juicy', 'Perso'])
-  assert.deepStrictEqual(entries.map(e => e.id), [1, 2, 3, 4, 5, 6, 7])
+  assert.deepStrictEqual(entries.map(e => e.name), ['To Alch', 'To Exalt', 'To Corrupt', 'Trash', 'Playable', 'Chill XP', 'Juicy', 'Perso'])
+  assert.deepStrictEqual(entries.map(e => e.id), [1, 2, 3, 4, 5, 6, 7, 8])
   assert.strictEqual(entries[0].hotkey, 'F8')
   assert.notStrictEqual(entries[0].text, 'ancienne recherche')
 })
@@ -110,21 +110,31 @@ test('une normale ou une magique non corrompue est à alch', () => {
 
 test('une rare est à exalt tant qu\'une place de mod reste', () => {
   for (const revives of [1, 2, 3]) assert.deepStrictEqual(matching(waystone({ revives, pack: 40 })), ['To Exalt'])
-  assert.deepStrictEqual(matching(waystone({ revives: 0 })), ['Playable'])
+})
+
+test('une tier 15 à 6 mods non corrompue est à corrompre', () => {
+  assert.deepStrictEqual(matching(waystone({})), ['To Corrupt'])
+  assert.deepStrictEqual(matching(waystone({ item: 90, monster: 90 })), ['To Corrupt'])
 })
 
 test('un mod dangereux suffit pour jeter', () => {
-  for (const mod of DANGERS) assert.deepStrictEqual(matching(waystone({ mod, pack: 40 })), ['Trash'])
+  for (const mod of DANGERS)
+    for (const tier of [15, 16])
+      for (const end of ['', 'Corrupted']) assert.deepStrictEqual(matching(waystone({ mod, tier, end, pack: 40 })), ['Trash'])
 })
 
-test('une corrompue sans danger est jouable, quelle que soit sa rareté', () => {
+test('une corrompue sans danger est jouable, et juicy en tier 16', () => {
   for (const rarity of ['Normal', 'Magic', 'Rare'])
-    for (const revives of [0, 2, 5]) assert.deepStrictEqual(matching(waystone({ rarity, revives, end: 'Corrupted' })), ['Playable'])
+    for (const revives of [0, 2, 5]) {
+      for (const tier of [14, 15]) assert.deepStrictEqual(matching(waystone({ rarity, revives, tier, end: 'Corrupted' })), ['Playable'])
+      assert.deepStrictEqual(matching(waystone({ rarity, revives, tier: 16, end: 'Corrupted' })), ['Juicy'])
+    }
 })
 
 test('Chill XP demande de la Pack Size ou de la Monster Effectiveness', () => {
-  assert.deepStrictEqual(matching(waystone({ pack: 14, effect: 29 })), ['Playable'])
-  for (const bonus of [{ pack: 15 }, { pack: 20 }, { effect: 30 }, { effect: 45 }]) assert.deepStrictEqual(matching(waystone(bonus)), ['Playable', 'Chill XP'])
+  assert.ok(!matching(waystone({ pack: 14, effect: 29 })).includes('Chill XP'))
+  for (const bonus of [{ pack: 15 }, { pack: 20 }, { effect: 30 }, { effect: 45 }])
+    for (const [end, tier] of [['', 15], ['Corrupted', 15], ['Corrupted', 16]]) assert.ok(matching(waystone({ ...bonus, end, tier })).includes('Chill XP'))
 })
 
 test('Chill XP refuse les mods qui tapent fort et garde les autres', () => {
@@ -140,18 +150,11 @@ test('Chill XP refuse les mods qui tapent fort et garde les autres', () => {
     'Monsters Break Armour equal to 30% of Physical Damage dealt',
     '20% more Monster Life'
   ]
-  for (const mod of hard) assert.deepStrictEqual(matching(waystone({ mod, pack: 20 })), ['Playable'], mod)
-  for (const mod of soft) assert.deepStrictEqual(matching(waystone({ mod, pack: 20 })), ['Playable', 'Chill XP'], mod)
-})
-
-test('Juicy demande un très gros bonus', () => {
-  assert.deepStrictEqual(matching(waystone({ item: 49, monster: 49 })), ['Playable'])
-  for (const bonus of [{ item: 50 }, { monster: 50 }, { item: 100 }]) assert.deepStrictEqual(matching(waystone(bonus)), ['Playable', 'Juicy'])
-  assert.deepStrictEqual(matching(waystone({ pack: 30 })), ['Playable', 'Chill XP', 'Juicy'])
+  for (const mod of hard) assert.ok(!matching(waystone({ mod, pack: 20 })).includes('Chill XP'), mod)
+  for (const mod of soft) assert.ok(matching(waystone({ mod, pack: 20 })).includes('Chill XP'), mod)
 })
 
 test('chaque waystone de tier 15 ou 16 sort dans une seule recherche de tri', () => {
-  const sorting = ['To Alch', 'To Exalt', 'Trash', 'Playable']
   for (const rarity of ['Normal', 'Magic', 'Rare'])
     for (const revives of rarity === 'Rare' ? [0, 1, 2, 3, 4, 5] : [4, 5])
       for (const pack of [0, 30])
@@ -160,8 +163,8 @@ test('chaque waystone de tier 15 ou 16 sort dans une seule recherche de tri', ()
             for (const tier of [15, 16]) {
               const text = waystone({ rarity, tier, revives, pack, mod, end })
               const names = matching(text)
-              assert.strictEqual(names.filter(name => sorting.includes(name)).length, 1, text)
-              assert.ok(names.length === 1 || names.includes('Playable'), text)
+              assert.strictEqual(names.filter(name => name !== 'Chill XP').length, 1, text)
+              if (names.includes('Chill XP')) assert.ok(names.some(name => ['To Corrupt', 'Playable', 'Juicy'].includes(name)), text)
             }
   assert.deepStrictEqual(matching(waystone({ tier: 14 })), [])
 })
