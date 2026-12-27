@@ -1,8 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert')
-const fs = require('node:fs')
-const path = require('node:path')
-const zlib = require('node:zlib')
+const { extract } = require('./extract.js')
 
 const xml = `<PathOfBuilding2><Build level="88" className="Duelist" ascendClassName="Master at Arms"><PlayerStat stat="Life" value="2326"/><PlayerStat stat="EnergyShield" value="40"/></Build>
 <Tree activeSpec="1"><Spec nodes="658,2491,28492" treeVersion="1_0"><WeaponSet1 nodes="658"/><WeaponSet2 nodes=""/></Spec></Tree>
@@ -23,13 +21,7 @@ Implicits: 1
 </Item><Slot name="Weapon 1" itemId="6"/><Slot name="Weapon 2" itemId="0"/></Items>
 <Skills><SkillSet id="1"><Skill enabled="true" label=""/><Skill enabled="true" label=""/><Skill enabled="false"><Gem nameSpec="Vide" level="1" enabled="true"/></Skill><Skill enabled="true" set1="true" set2="false" set3="true"><Gem nameSpec="Charged Slash" level="20" quality="10" enabled="true"/><Gem nameSpec="Rage" level="1" quality="0" enabled="true"/></Skill><Skill enabled="false"><Gem nameSpec="Vide" level="1" quality="0" enabled="true"/></Skill></SkillSet></Skills></PathOfBuilding2>`
 
-const run = async () => {
-  const code = zlib.deflateSync(Buffer.from(xml)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_')
-  const document = { querySelectorAll: () => [{ value: 'x' }, { value: code }] }
-  const source = fs.readFileSync(path.join(__dirname, 'extract.js'), 'utf8').trim().replace(/\nresult$/, '\nreturn result')
-  const AsyncFunction = (async () => {}).constructor
-  return new AsyncFunction('document', source)(document)
-}
+const run = async () => extract(xml)
 
 test('résout les jets exacts', async () => {
   const { lines } = (await run()).items[0]

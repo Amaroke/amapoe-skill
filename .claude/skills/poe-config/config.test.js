@@ -2,10 +2,11 @@ const test = require('node:test')
 const assert = require('node:assert')
 const fs = require('node:fs')
 const path = require('node:path')
-const { readSearches, apply, changes, close } = require('./config.js')
+const { readSearches, withDangers, apply, changes, close } = require('./config.js')
+const { MODS, currentMods, updateReadme } = require('./danger.js')
 
-const settings = require('./reglages.json')
 const readme = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'README.md'), 'utf8')
+const settings = withDangers(require('./reglages.json'), readme)
 const base = () => ({
   configVersion: 64,
   accountName: '',
@@ -61,12 +62,25 @@ test('applique les réglages sans modifier la config reçue', () => {
   assert.deepStrictEqual(widget(after, 'experience-tracker').wmFlags, [])
 })
 
-test('garde les marques du joueur et celles des autres profils', () => {
-  const marks = widget(apply(base(), settings, readSearches(readme)), 'item-check').maps.selectedStats
-  assert.ok(marks.some(m => m.ref === 'Monsters are Evasive' && m.decision === 'w--'))
-  assert.ok(marks.some(m => m.ref === '#% maximum Player Resistances' && m.decision === 'd-g'))
-  assert.ok(marks.some(m => m.ref === 'Monster Damage Penetrates #% Elemental Resistances' && m.decision === 'd--'))
-  assert.strictEqual(marks.length, 3)
+test('marque les mods jetés, retire les marques des autres et garde celles du joueur', () => {
+  const marksFor = names => {
+    const text = updateReadme(readme, MODS, MODS.filter(({ nom }) => names.includes(nom)))
+    return widget(apply(base(), withDangers(require('./reglages.json'), text), readSearches(text)), 'item-check').maps.selectedStats
+  }
+  assert.deepStrictEqual(marksFor(['baisse des résistances maximales', 'pénétration des résistances élémentaires']), [
+    { ref: '#% maximum Player Resistances', decision: 'd-g' },
+    { ref: 'Monsters are Evasive', decision: 'w--' },
+    { ref: 'Monster Damage Penetrates #% Elemental Resistances', decision: 'd--' }
+  ])
+  const config = base()
+  widget(config, 'item-check').maps.selectedStats.push({ ref: 'Monster Damage Penetrates #% Elemental Resistances', decision: 'd--' }, { ref: '#% increased Monster Damage', decision: 'd-g' })
+  const text = updateReadme(readme, MODS, MODS.filter(({ nom }) => nom === 'critique des monstres'))
+  assert.deepStrictEqual(widget(apply(config, withDangers(require('./reglages.json'), text), readSearches(text)), 'item-check').maps.selectedStats, [
+    { ref: '#% maximum Player Resistances', decision: 'w-g' },
+    { ref: 'Monsters are Evasive', decision: 'w--' },
+    { ref: '#% increased Monster Damage', decision: '--g' },
+    { ref: 'Monsters have #% increased Critical Hit Chance', decision: 'd--' }
+  ])
 })
 
 test('met à jour une recherche par son nom, garde son raccourci et les recherches du joueur', () => {
@@ -101,17 +115,18 @@ ${end}`
 const matching = text => readSearches(readme).filter(search => [...search.text.matchAll(/"([^"]+)"/g)].every(([, part]) => part.startsWith('!')
   ? !new RegExp(part.slice(1), 'i').test(text)
   : new RegExp(part, 'i').test(text))).map(search => search.name)
-const DANGERS = [
-  '-6% maximum Player Resistances',
-  'Monster Damage Penetrates 12% Elemental Resistances'
-]
+const chosen = currentMods(readme, MODS)
+const DANGERS = chosen.map(({ exemple }) => exemple)
 const HARMLESS = [
   'Players have 30% less Recovery Rate of Life and Energy Shield',
   'Players and their Minions deal no damage for 3 out of every 10 seconds',
   '+30% Monster Elemental Resistances',
-  '20% increased Monster Damage',
-  'Players are periodically Cursed with Elemental Weakness'
+  ...MODS.filter(mod => !chosen.includes(mod)).map(({ exemple }) => exemple)
 ]
+
+test('les recherches restent sous la limite du jeu avec tous les mods', () => {
+  for (const { text } of readSearches(updateReadme(readme, MODS, MODS))) assert.ok(text.length <= 250, text)
+})
 
 test('une normale ou une magique non corrompue est à alch', () => {
   assert.deepStrictEqual(matching(waystone({ rarity: 'Normal', revives: 5 })), ['To Alch'])

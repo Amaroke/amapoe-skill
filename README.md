@@ -29,7 +29,7 @@ Affiche les rares non corrompues, sans danger, tant qu'il reste une place de mod
 Action : Exalted Orb jusqu'à 0 revive, soit 6 mods. La waystone sort alors de la recherche.
 
 ```text
-"er 1[56]\)" "y: r" "le: [1-9]" "!corr|imum p|netrat"
+"er 1[56]\)" "y: r" "le: [1-9]" "!corr|sed mon|hit ch"
 ```
 
 | Morceau | Effet |
@@ -37,7 +37,7 @@ Action : Exalted Orb jusqu'à 0 revive, soit 6 mods. La waystone sort alors de l
 | `"er 1[56]\)"` | tier 15 ou 16 |
 | `"y: r"` | rareté Rare |
 | `"le: [1-9]"` | au moins 1 revive, donc 5 mods au plus |
-| `"!corr\|imum p\|netrat"` | exclut les corrompues et les mods dangereux |
+| `"!corr\|sed mon\|hit ch"` | exclut les corrompues et les mods dangereux |
 
 ## 3. To Corrupt
 
@@ -46,7 +46,7 @@ Affiche les rares à 6 mods, non corrompues, sans danger.
 Action : Vaal Orb pour tenter le tier 16. La waystone peut aussi descendre en tier 14.
 
 ```text
-"er 1[56]\)" "y: r" "le: 0" "!corr|imum p|netrat"
+"er 1[56]\)" "y: r" "le: 0" "!corr|sed mon|hit ch"
 ```
 
 | Morceau | Effet |
@@ -54,7 +54,7 @@ Action : Vaal Orb pour tenter le tier 16. La waystone peut aussi descendre en ti
 | `"er 1[56]\)"` | tier 15 ou 16 |
 | `"y: r"` | rareté Rare |
 | `"le: 0"` | 0 revive, donc 6 mods |
-| `"!corr\|imum p\|netrat"` | exclut les corrompues et les mods dangereux |
+| `"!corr\|sed mon\|hit ch"` | exclut les corrompues et les mods dangereux |
 
 ## 4. Trash
 
@@ -63,14 +63,14 @@ Affiche les rares et les corrompues qui ont au moins un mod dangereux.
 Action : À vendre ou à jeter.
 
 ```text
-"er 1[4-6]\)" "y: r|corr" "imum p|netrat"
+"er 1[4-6]\)" "y: r|corr" "sed mon|hit ch"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[4-6]\)"` | tier 14, 15 ou 16 |
 | `"y: r\|corr"` | rare, ou corrompue |
-| `"imum p\|netrat"` | au moins un des deux mods dangereux |
+| `"sed mon\|hit ch"` | au moins un mod dangereux |
 
 ## 5. Playable
 
@@ -79,14 +79,14 @@ Affiche toutes les corrompues sans danger, quelle que soit leur rareté.
 Action : À jouer.
 
 ```text
-"er 1[4-6]\)" "corr" "!imum p|netrat"
+"er 1[4-6]\)" "corr" "!sed mon|hit ch"
 ```
 
 | Morceau | Effet |
 | --- | --- |
 | `"er 1[4-6]\)"` | tier 14, 15 ou 16 |
 | `"corr"` | corrompue, donc plus modifiable |
-| `"!imum p\|netrat"` | exclut les mods dangereux |
+| `"!sed mon\|hit ch"` | exclut les mods dangereux |
 
 ## 6. Juicy
 
@@ -95,7 +95,7 @@ Affiche les Playable avec au moins un très gros bonus de butin.
 Action : À jouer avec les meilleures tablets.
 
 ```text
-"er 1[4-6]\)" "corr" "m rarity: \+([5-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([5-9].|1..)%" "!imum p|netrat"
+"er 1[4-6]\)" "corr" "m rarity: \+([5-9].|1..)%|k size: \+([3-9].|1..)%|r rarity: \+([5-9].|1..)%" "!sed mon|hit ch"
 ```
 
 | Morceau | Effet |
@@ -103,7 +103,7 @@ Action : À jouer avec les meilleures tablets.
 | `"er 1[4-6]\)"` | tier 14, 15 ou 16 |
 | `"corr"` | corrompue, donc plus modifiable |
 | `"m rarity: \+([5-9].\|1..)%\|k size: \+([3-9].\|1..)%\|r rarity: \+([5-9].\|1..)%"` | au moins un des trois gros bonus |
-| `"!imum p\|netrat"` | exclut les mods dangereux |
+| `"!sed mon\|hit ch"` | exclut les mods dangereux |
 
 ## Morceaux communs
 
@@ -111,8 +111,10 @@ Action : À jouer avec les meilleures tablets.
 
 | Morceau | Mod visé |
 | --- | --- |
-| `imum p` | baisse des résistances maximales |
-| `netrat` | pénétration des résistances élémentaires |
+| `sed mon` | dégâts des monstres |
+| `hit ch` | critique des monstres |
+
+Choisis par `poe-config` selon les défenses actuelles du perso, ne pas les modifier à la main.
 
 ### Gros bonus
 

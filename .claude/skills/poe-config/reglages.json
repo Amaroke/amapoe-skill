@@ -20,10 +20,11 @@
     "stash-prices": { "enabled": true, "tabName": "kalandra", "searchBudget": 400, "trashThreshold": { "amount": 1, "currency": "chaos" } },
     "price-check": { "expeditionPrices": true, "suggestedPrice": true }
   },
-  "modsDangereux": [
-    { "ref": "#% maximum Player Resistances" },
-    { "ref": "Monster Damage Penetrates #% Elemental Resistances" }
-  ],
+  "danger": {
+    "perso": "https://poe.ninja/poe2/profile/Account-1234/conquerorsofwraeclast/character/MyCharacter",
+    "modsMax": 2,
+    "ignores": ["sol choqué"]
+  },
   "marquesObsoletes": [
     "Monsters reflect #% of Physical Damage",
     "Monsters reflect #% of Elemental Damage",

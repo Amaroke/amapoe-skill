@@ -69,7 +69,7 @@ Chaque variante repart du build de départ. Mettre toutes les variantes d'une é
 node navigateur.js <dossier> <lien du perso>
 ```
 
-   Le script ouvre Chrome ou Edge dans une fenêtre réduite dans la barre des tâches, avec un profil séparé, attend 90 secondes et la ferme. Si la page affiche une vérification, relancer en demandant au joueur d'ouvrir la fenêtre et de la valider. Ne jamais contourner la vérification. Fini quand le DPS et l'EHP simulés sans changement sont à moins de 2 % de ceux de poe.ninja. Sinon, le dire dans la réponse.
+   Le script lit l'export Path of Building de poe.ninja, sans navigateur. Il accepte les liens de profil et de builds, plusieurs à la fois. Fini quand le DPS et l'EHP simulés sans changement sont à moins de 2 % de ceux de poe.ninja. Sinon, le dire dans la réponse.
 
 3. **Comparer** le nouveau JSON à celui du profil, et les conseils de `etat.md` à ce qui a été fait. Fini quand chaque objet, gemme, passif et stat changé est relevé.
 

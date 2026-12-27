@@ -1,6 +1,6 @@
 ---
 name: poe-config
-description: Configure Kalandra, l'overlay de prix PoE2, avec les réglages et les filtres waystones de ce repo, et génère le filtre d'objets Amaroke - Custom. À utiliser pour appliquer, vérifier ou modifier la config de Kalandra ou le filtre d'objets, pour mettre à jour NeverSink, ou après un changement des recherches du README.
+description: Configure Kalandra, l'overlay de prix PoE2, avec les réglages et les filtres waystones de ce repo, adapte les mods de waystone à jeter aux défenses actuelles du perso, et génère le filtre d'objets Amaroke - Custom. À utiliser pour appliquer, vérifier ou modifier la config de Kalandra ou le filtre d'objets, pour mettre à jour NeverSink, quand le stuff du perso a changé, ou après un changement des recherches du README.
 argument-hint: "[rien pour appliquer, vérifier, ou le réglage à changer]"
 ---
 
@@ -8,8 +8,19 @@ argument-hint: "[rien pour appliquer, vérifier, ou le réglage à changer]"
 
 Ce repo est la source de la config :
 
-- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, mods dangereux, nom du filtre d'objets, gold minimum, volume du son de 0 à 300 par palier NeverSink (`paliers`, `t3` à `t5` pour les splinters) et par objet (`volumes`, prioritaire), objets masqués (`masques`).
-- `README.md` à la racine : les recherches waystones, copiées dans le widget Map rolling. Le nom de la section devient le nom de la recherche.
+- `reglages.json` : compte, ligue, touches, onglet de coffre, seuil de trash, réglages du danger, nom du filtre d'objets, gold minimum, volume du son de 0 à 300 par palier NeverSink (`paliers`, `t3` à `t5` pour les splinters) et par objet (`volumes`, prioritaire), objets masqués (`masques`).
+- `README.md` à la racine : les recherches waystones, copiées dans le widget Map rolling. Le nom de la section devient le nom de la recherche. Les mods dangereux y sont choisis par le script.
+- `mods.json` : les mods de waystone qui changent un coup reçu, avec leur valeur haute de tier 15 et 16, leur morceau de recherche et leur libellé Kalandra. Valeurs de https://poe2db.tw/us/Waystones, à revoir à chaque patch.
+
+## Mods dangereux
+
+À chaque lancement, le script lit le perso sur poe.ninja, prend ses défenses dans Path of Building sans charme actif, puis calcule le plus gros coup critique tenu par type de dégâts, pour chaque waystone à 6 mods possible.
+
+- Il jette le moins de mods possible pour que le pire coup tenu dépasse celui d'un boss de map, sans dépasser `modsMax`. S'il n'y arrive pas, il jette ceux qui relèvent le plus le point faible.
+- Les mods actuels restent si le gain est de moins de 5 %.
+- `danger` dans `reglages.json` : lien du perso, `modsMax`, et `ignores`, les mods à ne jamais jeter, par leur nom dans `mods.json`.
+- Un mod de `mods.json` qui n'est plus choisi perd sa marque rouge dans Kalandra, même posée par le joueur.
+- Non mesurés : poison, saignement, vitesse des monstres, Enfeeble, Monster Effectiveness. Le bris d'armure est supposé retirer 25 % de l'armure.
 
 ## Amaroke - Custom
 
@@ -28,25 +39,26 @@ Filtre d'objets écrit dans le dossier du jeu, avec une copie identique dans `fi
 node .claude/skills/poe-config/config.js --verifier
 ```
 
-   Une ligne pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les deux : le dire et passer à l'étape 7. Sinon, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
+   Une ligne pour `DANGER`, une pour `KALANDRA`, une pour `Amaroke - Custom`. `A JOUR` sur les trois : le dire et passer à l'étape 7. Sinon, `DANGER` donne les mods gardés, ajoutés et retirés avec leur effet sur le perso, la liste donne les réglages Kalandra différents, et `A CHANGER` signale un filtre absent ou périmé.
 3. **Appliquer** soi-même, sans demander au joueur :
 
 ```bash
 node .claude/skills/poe-config/config.js
 ```
 
-   Si sa config change, le script ferme Kalandra, de force s'il ne répond pas en 5 secondes, écrit la config puis relance Kalandra. Il régénère ensuite le filtre.
-4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR` deux fois, et vérifier que Kalandra tourne.
-5. **Publier la copie du filtre**, sans demander, si `git status --short filtres` montre un changement. Lancer les tests, puis depuis la racine :
+   Il met d'abord à jour les mods dangereux du README. Si la config de Kalandra change, le script ferme Kalandra, de force s'il ne répond pas en 5 secondes, écrit la config puis relance Kalandra. Il régénère ensuite le filtre.
+4. **Contrôler** : relancer la vérification, qui doit répondre `A JOUR` trois fois, et vérifier que Kalandra tourne.
+5. **Publier les recherches et la copie du filtre**, sans demander, si `git status --short README.md filtres` montre un changement. Lancer les tests, puis depuis la racine :
 
 ```bash
-git add filtres
-git commit -m "Met à jour le filtre Amaroke - Custom" -- filtres
+git add README.md filtres
+git commit -m "Met à jour les mods dangereux et le filtre Amaroke - Custom" -- README.md filtres
 git push
 ```
 
 6. **Si le filtre a changé**, dire au joueur de le recharger dans les options du jeu, ou de choisir `Amaroke - Custom` la première fois.
-7. **Lister les différences avec NeverSink** à chaque lancement, même quand tout est à jour :
+7. **Donner les mods dangereux** : ceux ajoutés ou retirés, avec le coup maximum avant et après, et le point faible du perso.
+8. **Lister les différences avec NeverSink** à chaque lancement, même quand tout est à jour :
 
 ```bash
 node .claude/skills/poe-config/config.js --differences
@@ -56,6 +68,7 @@ node .claude/skills/poe-config/config.js --differences
 
 ## Garanties
 
+- Si poe.ninja ou Path of Building échoue, ou si le calcul s'écarte de Path of Building, les mods dangereux restent inchangés et le script affiche l'erreur.
 - Une sauvegarde est créée à côté de la config avant chaque écriture.
 - Les recherches et les marques ajoutées par le joueur sont gardées, comme les raccourcis des recherches.
 - Si GitHub ne répond pas ou si NeverSink change de format, le script affiche une erreur et garde l'ancien filtre.

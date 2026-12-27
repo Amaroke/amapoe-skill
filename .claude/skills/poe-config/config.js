@@ -2,14 +2,23 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync, spawn } = require('node:child_process')
 const { compare, update } = require('./filtre.js')
+const { MODS, analyse, currentMods } = require('./danger.js')
 
 const ROOT = path.join(__dirname, '..', '..', '..')
+const README = path.join(ROOT, 'README.md')
 const CLOSE_TRIES = 10
+const SEARCH_LIMIT = 250
 
 const readSearches = readme => {
   const found = [...readme.replace(/\r/g, '').matchAll(/^## \d+\. (.+)\n(?:(?!^## )[\s\S])*?^```text\n(.+)\n```/gm)]
   if (!found.length) throw new Error('Aucune recherche dans le README')
   return found.map(([, name, text]) => ({ name, text }))
+}
+
+const withDangers = (settings, readme) => {
+  const chosen = currentMods(readme, MODS)
+  const refs = list => list.map(({ ref }) => ({ ref }))
+  return { ...settings, modsDangereux: refs(chosen), modsRelaches: refs(MODS.filter(mod => !chosen.includes(mod))) }
 }
 
 const sameMod = (a, b) => a.ref === b.ref && Boolean(a.negate) === Boolean(b.negate)
@@ -30,7 +39,11 @@ const apply = (current, settings, searches) => {
 
   const check = widget('item-check')
   check.hotkey = settings.toucheMods
-  const marks = check.maps.selectedStats.filter(mark => !settings.marquesObsoletes.includes(mark.ref))
+  const release = mark => settings.modsRelaches.some(mod => sameMod(mark, mod)) && mark.decision.startsWith('d') ? { ...mark, decision: `-${mark.decision.slice(1)}` } : mark
+  const marks = check.maps.selectedStats
+    .filter(mark => !settings.marquesObsoletes.includes(mark.ref))
+    .map(release)
+    .filter(mark => /[^-]/.test(mark.decision))
   for (const mod of settings.modsDangereux) {
     const mark = marks.find(m => sameMod(m, mod))
     if (mark) mark.decision = `d${mark.decision.slice(1)}`
@@ -73,10 +86,21 @@ const close = async (app = { running, kill, sleep }) => {
   if (app.running()) throw new Error('Kalandra tourne encore, rien n a change')
 }
 
-const kalandra = async (settings, checkOnly, custom) => {
+const danger = async (settings, checkOnly) => {
+  const before = fs.readFileSync(README, 'utf8')
+  const { readme, changed, lines } = await analyse(before, settings)
+  const tooLong = readSearches(readme).find(({ text }) => text.length > SEARCH_LIMIT)
+  if (tooLong) throw new Error(`Recherche ${tooLong.name} trop longue`)
+  console.log(`DANGER : ${changed ? checkOnly ? 'A CHANGER' : 'APPLIQUE' : 'A JOUR'}\n${lines.join('\n')}`)
+  if (changed && !checkOnly) fs.writeFileSync(README, readme)
+  return readme
+}
+
+const kalandra = async (reglages, readme, checkOnly, custom) => {
   const file = custom || path.join(process.env.APPDATA, 'kalandra', 'apt-data', 'config.json')
   if (!fs.existsSync(file)) throw new Error('Config absente : installe Kalandra et lance-le une fois avec le jeu')
-  const searches = readSearches(fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'))
+  const settings = withDangers(reglages, readme)
+  const searches = readSearches(readme)
   const compute = () => {
     const before = JSON.parse(fs.readFileSync(file, 'utf8'))
     const after = apply(before, settings, searches)
@@ -123,12 +147,16 @@ const main = async args => {
     await attempt(settings.filtre.nom, async () => console.log((await compare({ settings: settings.filtre })).join('\n') || 'AUCUNE DIFFERENCE'))
     return
   }
-  await attempt('KALANDRA', () => kalandra(settings, checkOnly, custom))
+  let readme = fs.readFileSync(README, 'utf8')
+  if (!custom) await attempt('DANGER, mods inchangés', async () => {
+    readme = await danger(settings.danger, checkOnly)
+  })
+  await attempt('KALANDRA', () => kalandra(settings, readme, checkOnly, custom))
   if (custom) return
   const { nom } = settings.filtre
   await attempt(nom, async () => console.log(`${nom} : ${await update({ copyDir: path.join(ROOT, 'filtres'), settings: settings.filtre, checkOnly })}`))
 }
 
-module.exports = { readSearches, apply, changes, close }
+module.exports = { readSearches, withDangers, apply, changes, close }
 
 if (require.main === module) main(process.argv.slice(2))

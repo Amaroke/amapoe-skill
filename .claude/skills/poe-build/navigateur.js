@@ -1,10 +1,10 @@
 const fs = require('node:fs')
 const os = require('node:os')
 const path = require('node:path')
+const zlib = require('node:zlib')
 const { spawn } = require('node:child_process')
+const { extract } = require('./extract.js')
 
-const EXTRACT = fs.readFileSync(path.join(__dirname, 'extract.js'), 'utf8')
-const READY = "[...document.querySelectorAll('input')].some(input => /^e[JN][\\w+/=-]{200,}$/.test(input.value))"
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 const fileName = url => decodeURIComponent(new URL(url).pathname.split('/').pop()).replace(/[<>:"/\\|?*]/g, '_')
@@ -88,14 +88,36 @@ const readPage = async (url, { ready, extract, headless = false, timeout = 90000
   }
 }
 
-const readCharacter = (url, options) => readPage(url, { ...options, ready: READY, extract: EXTRACT })
+const codeUrl = link => {
+  const { hostname, pathname } = new URL(link)
+  const profile = pathname.match(/\/poe2\/profile\/([^/]+)\/([^/]+)\/character\/([^/]+)/)
+  const builds = pathname.match(/\/poe2\/builds\/([^/]+)\/character\/([^/]+)\/([^/]+)/)
+  if (hostname !== 'poe.ninja' || !(profile || builds)) throw new Error(`Lien attendu : un perso PoE2 sur poe.ninja, reçu : ${link}`)
+  const [account, league, name] = profile ? profile.slice(1) : [builds[2], builds[1], builds[3]]
+  return `https://poe.ninja/poe2/pob/raw/profile/code/${account}/${league}/${name}`
+}
 
-module.exports = { readPage, readCharacter }
+const downloadCode = url => fetch(url, { signal: AbortSignal.timeout(30000) })
+
+const readCharacter = async (link, { download = downloadCode } = {}) => {
+  const response = await download(codeUrl(link))
+  if (!response.ok) throw new Error(`Perso introuvable sur poe.ninja, réponse ${response.status}`)
+  const code = await response.text()
+  let xml
+  try {
+    xml = zlib.inflateSync(Buffer.from(code.trim(), 'base64url')).toString('utf8')
+  } catch {
+    throw new Error('Export poe.ninja illisible')
+  }
+  return extract(xml)
+}
+
+module.exports = { codeUrl, readPage, readCharacter }
 
 if (require.main === module) {
   const [folder, ...urls] = process.argv.slice(2)
   const read = async () => {
-    if (!urls.length || urls.some(url => !/^https:\/\/poe\.ninja\/poe2\//.test(url))) throw new Error('Usage : node navigateur.js <dossier> <lien poe.ninja> [autres liens]')
+    if (!urls.length) throw new Error('Usage : node navigateur.js <dossier> <lien poe.ninja> [autres liens]')
     const results = await Promise.all(urls.map(url => readCharacter(url)))
     fs.mkdirSync(folder, { recursive: true })
     results.forEach(({ xml, ...character }, i) => {

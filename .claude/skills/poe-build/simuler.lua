@@ -289,11 +289,48 @@ local function rankPassives(options)
 	return { prendre = take, retirer = drop, points = countPoints() }
 end
 
+local DAMAGE_TYPES = { "Physical", "Fire", "Cold", "Lightning", "Chaos" }
+
+local function readDefenses()
+	load()
+	for name, slot in pairs(build.itemsTab.slots) do
+		if name:match("^Charm") then slot:SetSelItemId(0) end
+	end
+	changeConfig({ enemyIsBoss = "Boss", enemyLevel = 82 })
+	recalculate()
+	local player = build.calcsTab.mainEnv.player
+	local output, modDB = build.calcsTab.mainOutput, player.modDB
+	local types, bossHit = {}, 0
+	for _, name in ipairs(DAMAGE_TYPES) do
+		local resist = output[name .. "Resist"] or 0
+		local over = output[name .. "ResistOverCap"] or 0
+		local cap = 0
+		if name ~= "Physical" then
+			cap = over > 0 and resist or modDB:Override(nil, name .. "ResistMax") or math.min(data.misc.MaxResistCap, modDB:Sum("BASE", nil, name .. "ResistMax", name ~= "Chaos" and "ElementalResistMax" or nil))
+		end
+		bossHit = bossHit + (tonumber(build.configTab.varControls["enemy" .. name .. "Damage"].placeholder) or 0)
+		types[name] = {
+			coupMax = output[name .. "MaximumHitTaken"],
+			vie = output[name .. "TotalHitPool"],
+			armure = output[name .. "EffectiveAppliedArmour"] or 0,
+			reduction = output["Base" .. name .. "DamageReductionWhenHit"] or output["Base" .. name .. "DamageReduction"] or 0,
+			reductionMax = output[name .. "DamageReductionMax"],
+			resistance = resist + over,
+			resistanceMax = cap,
+			facteur = output[name .. "AfterReductionTakenHitMulti"],
+			fixe = output[name .. "takenFlat"] or 0,
+			partage = player.damageShiftTable[name]
+		}
+	end
+	return { coupBoss = bossHit, types = types }
+end
+
 local ok, result = xpcall(function()
 	load()
 	local answer = { avant = readStats(build.calcsTab.mainOutput), points = countPoints(), variantes = json.decode("[]") }
 	for index, variant in ipairs(request.variantes or {}) do answer.variantes[index] = simulate(variant) end
 	if request.passifs then answer.passifs = rankPassives(request.passifs) end
+	if request.defenses then answer.defenses = readDefenses() end
 	return answer
 end, function(err) return type(err) == "table" and err.message or debug.traceback(err) end)
 finish(ok and result or { erreur = result })
