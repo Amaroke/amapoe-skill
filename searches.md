@@ -6,7 +6,7 @@ The script fills the braces: `{trash}` with the waystone mods to discard, `{juic
 
 Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 6.
 
-Tablets: every tablet matches exactly one of the searches 7 to 10.
+Tablets: every tablet matches exactly one of the searches 7 to 9.
 
 ## 1. To Alch
 
@@ -78,27 +78,17 @@ Action: Orb of Alchemy, which replaces the mods of magic tablets.
 "tablet" "y: [nm]" "!corr"
 ```
 
-## 8. Tablets To Exalt or Corrupt
+## 8. Good Tablets
 
-Uncorrupted rares that would be good tablets. The item text does not show open mod slots, so one search serves both actions.
-
-Action: Exalted Orb as long as the game accepts it, then play or sell. Corrupting takes an Ancient Infuser, not a Vaal Orb, and can destroy the tablet: keep it for the last use.
-
-```text
-"tablet" "y: r" "!corr" "{tablets}"
-```
-
-## 9. Good Tablets
-
-Corrupted or unique tablets to keep: types and uniques above `tablets.minimumChaos` on poe.ninja, and tablets with a mod listed in `tablets.mods`.
+Rare, unique or corrupted tablets to keep: types and uniques above `tablets.minimumChaos` on poe.ninja, and tablets with a mod listed in `tablets.mods`.
 
 Action: play, or price check before selling.
 
 ```text
-"tablet" "y: u|corr" "{tablets}"
+"tablet" "y: [ru]|corr" "{tablets}"
 ```
 
-## 10. Other Tablets
+## 9. Other Tablets
 
 Every other rare, unique or corrupted tablet.
 
