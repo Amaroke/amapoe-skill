@@ -1,7 +1,3 @@
 {
-  "kalandra": { "accountName": "Account#1234", "leagueId": "My League" },
-  "danger": {
-    "character": "https://poe.ninja/poe2/profile/Account-1234/myleague/character/MyCharacter",
-    "builds": "https://poe.ninja/poe2/builds/myleague?class=Master+at+Arms&skills=Charged+Slash"
-  }
+  "kalandra": { "accountName": "Account#1234", "leagueId": "My League" }
 }

@@ -1,4 +1,8 @@
 {
+  "trash": [
+    { "mod": "Monsters have #% increased Critical Hit Chance", "piece": "hit ch" },
+    { "mod": "Players have #% less Recovery Rate of Life and Energy Shield", "piece": "less rec" }
+  ],
   "filter": {
     "name": "Amapoe",
     "goldMinimum": 500,
@@ -23,6 +27,5 @@
   "widgets": {
     "stash-prices": { "enabled": true, "tabName": "kalandra", "searchBudget": 400, "trashThreshold": { "amount": 1, "currency": "chaos" } },
     "price-check": { "expeditionPrices": true, "suggestedPrice": true }
-  },
-  "danger": { "ignored": ["shocked ground"] }
+  }
 }

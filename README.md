@@ -1,11 +1,11 @@
 # amapoe-skill
 
-Two [Claude Code](https://claude.com/claude-code) skills for Path of Exile 2. They read your character from its public poe.ninja page, simulate it with Path of Building, and turn the result into advice and settings you can use in game.
+Two [Claude Code](https://claude.com/claude-code) skills for Path of Exile 2. One reads your character and advises your next upgrades. The other sets up your stash searches, price overlay and loot filter.
 
 | Skill | What it does |
 | --- | --- |
 | `/poe-build` | Tells you what to improve next: passives, gems, missed permanent bonuses, then the next item to buy with its trade search |
-| `/poe-config` | Finds the waystone mods that can kill your character in one hit, then updates your stash searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
+| `/poe-config` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
 
 ## How it works
 
@@ -15,18 +15,20 @@ Two [Claude Code](https://claude.com/claude-code) skills for Path of Exile 2. Th
 2. Path of Building runs in the background, without its window, and computes damage and defences.
 3. Every item, gem or passive that Claude suggests is simulated on your character first. A gain that cannot be measured is reported as such.
 
-### Dangerous waystone mods
+### Stash searches
 
-1. For each damage type, the script computes the biggest critical hit your character survives.
-2. It compares it with the hit of a map boss, for every combination of mods a 6-mod waystone can have.
-3. It discards as many mods as needed so that no waystone you keep lets that hit kill you. If that is impossible, it says so.
-4. When several choices are equally safe, it protects the damage type where you are furthest behind similar builds on poe.ninja.
+Eight searches, ready to click in Kalandra:
 
-The result fills six stash searches: To Alch, To Exalt, To Corrupt, Trash, Playable and Juicy. The template is in [searches.md](.claude/skills/poe-config/searches.md). With `sed mon` (increased Monster Damage) and `hit ch` (monster critical hits) as dangerous mods, Trash becomes:
+- **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Playable and Juicy. Each waystone falls in one step of the crafting, and Trash holds those with a mod you refuse.
+- **Tablets**: Good Tablets, with the mods that players pay for, and Other Tablets.
+
+The searches are in [searches.md](.claude/skills/poe-config/searches.md) and the refused mods in [settings.json](.claude/skills/poe-config/settings.json). By default, Trash discards critical hits and reduced recovery:
 
 ```text
-"er 1[4-6]\)" "y: r|corr" "sed mon|hit ch"
+"er 1[4-6]\)" "y: r|corr" "hit ch|less rec"
 ```
+
+The right list depends on your build. To measure a waystone against your character, use [PoE2 Upgrade Checker](https://github.com/ets-public/poe2-upgrade-checker).
 
 ### Loot filter
 
@@ -42,7 +44,7 @@ The filter starts from the strictest level of [NeverSink's filter](https://githu
 - [Claude Code](https://claude.com/claude-code)
 - [Node.js](https://nodejs.org) 26 or later, and Git
 - Chrome or Edge, used to read public poe.ninja tables
-- A character visible on [poe.ninja](https://poe.ninja/poe2/builds)
+- For `/poe-build`, a character visible on [poe.ninja](https://poe.ninja/poe2/builds)
 - For the overlay part, [Kalandra](https://github.com/davidcristian/Kalandra) installed and started once
 
 ## Setup
@@ -53,7 +55,7 @@ cd amapoe-skill
 cp settings.local.example.json settings.local.json
 ```
 
-Fill in `settings.local.json` with your account, your league, your character link and a poe.ninja search for similar builds. Then open the folder in Claude Code and type:
+Fill in `settings.local.json` with your account and your league. Then open the folder in Claude Code and type:
 
 ```text
 /poe-build
@@ -63,25 +65,24 @@ Fill in `settings.local.json` with your account, your league, your character lin
 /poe-config
 ```
 
-The first run downloads about 110 MB of Path of Building files. Claude answers in your language.
+The first `/poe-build` downloads about 110 MB of Path of Building files. Claude answers in your language.
 
 ## Settings
 
 | File | Content | In Git |
 | --- | --- | --- |
-| [settings.json](.claude/skills/poe-config/settings.json) | Defaults: sounds, shown and hidden items, gold threshold, overlay options | yes |
-| `settings.local.json` | Your account, league and character, plus any default you want to override | no |
-| `characters/<name>/` | Your profile, past analyses, filled searches and dangerous mods | no |
+| [settings.json](.claude/skills/poe-config/settings.json) | Defaults: refused waystone mods, sounds, shown and hidden items, gold threshold, overlay options | yes |
+| `settings.local.json` | Your account and league, plus any default you want to override | no |
+| `characters/<name>/` | Your profile and past analyses | no |
 | `lib/data/` | Affixes, bases, runes and passives downloaded from Path of Building | no |
 
-Your settings always win over what you changed inside Kalandra, except for the searches and marks you added yourself, which are kept.
+Your settings always win over what you changed inside Kalandra, except for the searches you added and your orange and green marks, which are kept.
 
 ## Limits
 
-- The danger computation covers single hits only. Damage over time, packs and monster speed are not measured.
-- Shocked Ground is ignored on purpose, because you can walk around it. Remove it from `danger.ignored` in the settings to count it.
+- The refused mods and the good tablets are a choice, not a computation. Tablet prices move during a league.
 - Prices of rare items are never estimated.
-- The searches are tested on sample waystone texts, not by the game itself.
+- The searches are tested on sample waystone and tablet texts, not by the game itself.
 
 ## Tests
 
@@ -96,6 +97,7 @@ The simulator tests need Path of Building, downloaded on the first run.
 - [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) for the loot filter, MIT license
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) for the simulator and the game data, MIT license
 - [poe.ninja](https://poe.ninja) for characters, builds and prices
+- [poe2db](https://poe2db.tw) for the waystone and tablet mods
 - [Kalandra](https://github.com/davidcristian/Kalandra) for the overlay
 
 This project is under the [MIT license](LICENSE). It is not affiliated with or endorsed by Grinding Gear Games.

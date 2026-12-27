@@ -5,8 +5,8 @@ Claude Code skills for Path of Exile 2. The game client is in English: keep item
 ## Content
 
 - Skill `poe-build`: next purchases, runes, passives and gems, simulated with Path of Building.
-- Skill `poe-config`: waystone mods to discard, stash searches, Kalandra config and loot filter.
-- `lib/`: code shared by both skills. poe.ninja reader, simulator, close builds, game data.
+- Skill `poe-config`: waystone and tablet searches, Kalandra config and loot filter.
+- `lib/`: code used by `poe-build`. poe.ninja reader, simulator, close builds, game data.
 - `characters/<name>/` and `settings.local.json`: personal, ignored by Git.
 
 ## Public repo
