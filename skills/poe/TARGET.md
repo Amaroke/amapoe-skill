@@ -1,13 +1,13 @@
 # Design the endgame target
 
-The target is the min-max piece of every slot, whatever its price. The player shapes it by elimination: show everything a slot can have, let them exclude, and repeat until three priority stats and a list of acceptable ones remain. It lives in the Target section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md), and [BUILD.md](BUILD.md) then buys towards it.
+The target is the min-max piece of every slot, whatever its price. The player shapes it by elimination: show everything a slot can have, let them judge each stat until three priority stats and a list of acceptable ones remain. It lives in the Target section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md), and [BUILD.md](BUILD.md) then buys towards it.
 
 ## Saved form
 
 One block per slot, in the order of the work:
 
 - base, and accepted bases
-- **three priority stats**, in order, each with its minimum
+- **three priority stats**, in order, each with its maximum roll
 - acceptable stats for the three other affixes, in order of preference
 - excluded stats, so that they are never offered again
 - runes or anoint, catalyst, corruption
@@ -35,13 +35,13 @@ Handle one slot per answer: the next one `to validate`, or the one that the play
 
 3. **Measure each one alone.** One variant per affix, on the reference with that slot reduced to its base and its anoint. Split the variants over four requests run at once.
 
-4. **Eliminate in loops.** At each loop, show what is left with its measured gain and how many players wear it, then ask with multi-select AskUserQuestion what to exclude. An option can group affixes that serve the same purpose. Exclude only what the player checks or writes: advise, never remove silently. First loop: the affixes. Next loops: what is left, measured again together, then the bases and uniques, then the runes, anoint, catalyst and corruption. Done when the player has ranked three priority stats and accepts the rest of the list.
+4. **Review the stats one by one.** Exclude in one grouped question the stats without any use for the build. Then ask one AskUserQuestion question per stat, four per call, most worn and strongest first: Priority, Acceptable or Excluded. Each question gives the maximum roll, the measured gain, the number of players who wear it, and what the player already said about it. Never exclude a stat silently. Then the base, the runes or anoint, the catalyst and the corruption, each option explained by what it does in game. Done when every stat has an answer, with three priorities.
 
 5. **Check the whole build.** Simulate the three priorities with the best acceptable stats, then with the worst ones. Done when both keep every threshold of the profile, or when the answer names the slot that has to compensate.
 
 6. **Propose** the block of the slot, then ask with AskUserQuestion: validate, change, or keep it for later.
 
-7. **Save** the exclusions after each loop, and the block once validated, before the next slot. A validated piece can shift the others: simulate the validated lines again when the last slot is done, and only ask again about one that is no longer the best.
+7. **Save** the answers after each group of questions, and the block once validated, before the next slot. A validated piece can shift the others: simulate the validated lines again when the last slot is done, and only ask again about one that is no longer the best.
 
 ## Rules
 
@@ -53,12 +53,12 @@ Handle one slot per answer: the next one `to validate`, or the one that the play
 
 ## Answer
 
-During the loops: the affixes left, by group, prefixes and suffixes apart, each with its gain or "not measured". At the end:
+During the review: the questions, without repeating them in the text. At the end:
 
 ```text
 **<slot>, <number> of <total>**
 Base: <base>, or <accepted bases>
-Priorities: <stat> <minimum>+, <stat> <minimum>+, <stat> <minimum>+
+Priorities: <stat> <maximum>, <stat> <maximum>, <stat> <maximum>
 Acceptable: <stat>, <stat>, <stat>, <stat>
 Runes, anoint, catalyst: <choice>
 Corruption: <best outcome> (<gain>)
