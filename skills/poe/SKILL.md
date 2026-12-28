@@ -1,7 +1,7 @@
 ---
 name: poe
-description: Path of Exile 2 assistant for one character. Sets up the waystone and tablet stash searches, the Kalandra overlay and the loot filter from up-to-date external data, then advises the next upgrades with Path of Building. Use it to set up, check or change the filters, to know what to improve next, or to follow the endgame quests and Atlas trees left to finish.
-argument-hint: "[filters | build | goals] [budget per purchase in Divine Orbs] [character name or poe.ninja link]"
+description: Path of Exile 2 assistant for one character. Sets up the waystone and tablet stash searches, the Kalandra overlay and the loot filter from up-to-date external data, then advises the next upgrades with Path of Building. Use it to set up, check or change the filters, to know what to improve next, to design the min-max endgame piece of each gear slot, or to follow the endgame quests and Atlas trees left to finish.
+argument-hint: "[filters | build | target | goals] [budget per purchase in Divine Orbs] [character name or poe.ninja link]"
 ---
 
 # Path of Exile 2 assistant
@@ -19,6 +19,7 @@ Answer in the user's language. Keep item and stat names in English.
 | --- | --- |
 | `filters`, or a change to searches, Kalandra or the loot filter | [FILTERS.md](FILTERS.md) |
 | `build`, a budget, a character, or a question on what to improve | [BUILD.md](BUILD.md) |
+| `target`, or the endgame, best or min-max piece of a slot | [TARGET.md](TARGET.md) |
 | `goals`, or a question on a quest, an Atlas Master or an Atlas tree | [GOALS.md](GOALS.md) |
 | Nothing precise | FILTERS.md, then BUILD.md, with a single answer at the end |
 

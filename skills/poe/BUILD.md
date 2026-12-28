@@ -116,7 +116,7 @@ node lib/affixes.js --bases "Body Armour" str dex
 node lib/prices.js "Soul Core of Topotante" "Skysliver"
 ```
 
-13. **Save**: copy the XML and the JSON, write the day's analysis, and move what lasts to the profile. Change the target only with a simulation. Nothing to commit.
+13. **Save**: copy the XML and the JSON, write the day's analysis, and move what lasts to the profile. The target only changes through [TARGET.md](TARGET.md). Nothing to commit.
 
 An analysis contains, in this order: stats, changes, passives, gems, bonuses and quests, purchases with their cascade, current gear, items, not verified.
 
@@ -133,6 +133,7 @@ armour, evasion or energy shield = (base + flat) * (1 + sum of %) * 1.20
 - Prices of rares are not read: never announce any. The budget goes in the price filter of the trade site.
 - A fixed choice of the profile is not questioned, nor simulated otherwise.
 - Corruption is only advised on a duplicate, never on the equipped gem or item.
+- A `validated` line of the target is the end goal of its slot: a purchase uses its base and its affixes, at lower values, unless another one gives more within the budget.
 - A current goal of the profile is recalled in one line, without being presented as new.
 
 ## Answer
