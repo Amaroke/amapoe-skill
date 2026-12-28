@@ -7,8 +7,8 @@ The target is the min-max piece of every slot, whatever its price. The player sh
 One block per slot, in the order of the work:
 
 - base, and accepted bases
-- **three priority stats**, in order, each with its maximum roll
-- acceptable stats for the three other affixes, in order of preference
+- **three priority stats**, each with its maximum roll
+- acceptable stats for the three other affixes. Priorities and acceptable stats have no order, unless the player gives one
 - excluded stats, so that they are never offered again
 - runes or anoint, catalyst, corruption
 - state
