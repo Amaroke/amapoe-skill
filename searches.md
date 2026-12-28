@@ -2,11 +2,13 @@
 
 English game client, 250 characters at most each. The section name becomes the search name in Kalandra.
 
-The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` with the big bonuses, `{general}` and `{mechanic}` with the good tablet mods.
+The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` and `{juicyPlus}` with the big bonuses, `{bestTablet}` and `{goodTablet}` with the tablet mods. A value written `{name?}` is left out when the search would be too long.
 
-Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 6.
+The Sell searches are not here: `lib/sell.js` writes them from the prices of poe.ninja.
 
-Tablets: To Alch and Juicy never overlap. The other rares match no search: use them on ordinary maps.
+Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 7. When too many mods are discarded, Juicy has no room left to exclude Juicy + and shows both.
+
+Tablets: the best mod of a rare gives its level, whatever its mechanic. Uniques are left to the Sell searches.
 
 ## 1. To Alch
 
@@ -40,35 +42,45 @@ Action: Vaal Orb to try for tier 16. The waystone can also drop to tier 14.
 
 ## 4. Trash
 
-Rares and corrupted waystones with at least one trash mod.
+Rares and corrupted waystones with at least one trash mod, or of tier 14.
 
 Action: sell or discard.
 
 ```text
-"er 1[4-6]\)" "y: r|corr" "{trash}"
+"er 1[4-6]\)" "y: r|corr" "er 14\)|{trash}"
 ```
 
 ## 5. Good
 
-Every corrupted waystone without a trash mod or a big bonus, whatever its rarity.
+Every corrupted tier 15 or 16 waystone without a trash mod or a big bonus, whatever its rarity.
 
 Action: play.
 
 ```text
-"er 1[4-6]\)" "corr" "!{trash}|{juicy}"
+"er 1[56]\)" "corr" "!{trash}|{juicy}"
 ```
 
 ## 6. Juicy
 
-Corrupted waystones without a trash mod, with at least one bonus that reaches its minimum in `waystones.juicy`.
+Corrupted waystones without a trash mod, with at least one bonus that reaches its minimum in `waystones.juicy`: about the best quarter.
+
+Action: play with good tablets.
+
+```text
+"er 1[56]\)" "corr" "{juicy}" "!{trash}|{juicyPlus?}"
+```
+
+## 7. Juicy +
+
+The same with the minimums of `waystones.juicyPlus`: about the best 5%.
 
 Action: play with your best tablets.
 
 ```text
-"er 1[4-6]\)" "corr" "{juicy}" "!{trash}"
+"er 1[56]\)" "corr" "{juicyPlus}" "!{trash}"
 ```
 
-## 7. Tablets To Alch
+## 8. Tablets To Alch
 
 Every uncorrupted normal or magic tablet. A tablet can only become rare with the Atlas passives Environment of the Exceptional or Divine Power.
 
@@ -78,14 +90,34 @@ Action: Orb of Alchemy, which replaces the mods of magic tablets.
 "tablet" "y: [nm]" "!corr"
 ```
 
-## 8. Juicy Tablets
+## 9. Good Tablets
 
-Every unique tablet, and the rares with at least two good mods: one of `tablets.mods.Any` and one of a mechanic.
+Rares without a mod of `tablets.best` or `tablets.good`.
 
-Action: play on your best waystones, or price check before selling.
+Action: play on Good waystones.
 
 ```text
-"tablet" "y: [ru]" "y: u|{general}" "y: u|{mechanic}"
+"tablet" "y: r" "!{bestTablet}|{goodTablet}"
+```
+
+## 10. Juicy Tablets
+
+Rares with a mod of `tablets.good` and none of `tablets.best`.
+
+Action: play on Juicy waystones.
+
+```text
+"tablet" "y: r" "{goodTablet}" "!{bestTablet}"
+```
+
+## 11. Juicy + Tablets
+
+Rares with a mod of `tablets.best`.
+
+Action: play on Juicy + waystones, or price check before selling.
+
+```text
+"tablet" "y: r" "{bestTablet}"
 ```
 
 ## Waystone pieces
@@ -99,6 +131,6 @@ Action: play on your best waystones, or price check before selling.
 | `le: 0` | 0 revives, so 6 mods |
 | `le: [1-9]` | at least 1 revive, so 5 mods at most |
 | `corr` | corrupted |
-| `(m rarity\|r rarity): \+([5-9].\|1..)%` | Item Rarity or Monster Rarity of 50% or more, and so on for each bonus |
+| `rarity: \+([5-9].\|1..)%` | Item Rarity or Monster Rarity of 50% or more, and so on for each bonus |
 
 A space between two groups means AND, `|` means OR, `!` excludes.

@@ -21,7 +21,7 @@ dofile("HeadlessWrapper.lua")
 local STATS = { "TotalDPS", "CombinedDPS", "FullDPS", "Speed", "AverageDamage", "CritChance", "CritMultiplier", "Str", "ReqStr", "Dex", "ReqDex", "Int", "ReqInt", "TotalEHP", "PhysicalMaximumHitTaken", "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken", "Life", "Mana", "Spirit", "SpiritUnreserved", "Armour", "Evasion", "EnergyShield", "Ward", "DeflectChance", "EffectiveBlockChance", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "FireResistOverCap", "ColdResistOverCap", "LightningResistOverCap", "ChaosResistOverCap", "EffectiveMovementSpeedMod" }
 
 local function readStats(output)
-	local stats = {}
+	local stats = { LootRarity = build.calcsTab.mainEnv.player.modDB:Sum("INC", nil, "LootRarity") }
 	for _, name in ipairs(STATS) do
 		local value = output[name]
 		if type(value) == "number" and value == value and math.abs(value) ~= math.huge then stats[name] = value end

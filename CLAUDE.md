@@ -5,9 +5,10 @@ Claude Code plugin for Path of Exile 2. The game client is in English: keep item
 ## Content
 
 - `.claude-plugin/`: the plugin and its marketplace. No version: each pushed commit is a new version.
-- `skills/poe/`: router to `poe-filtre` (searches, Kalandra, loot filter), `poe-build` (next upgrades towards the target) and `poe-progression` (quests, challenges, Atlas trees). `SETUP.md` holds what they share.
+- `skills/`: `poe-filter` (searches, Kalandra, loot filter), `poe-build` (next upgrades towards the target) and `poe-progression` (quests, challenges, Atlas trees, one file per league).
+- `shared/`: what the skills share, folders, commands and new characters.
 - `skills/poe-bis/`: designs the target, only started by the player.
-- `lib/`: all the code. `config.js` previews and applies the filters, `simulate.js` runs Path of Building, `target.js` scores a character against its target.
+- `lib/`: all the code. `config.js` previews and applies the filters, `simulate.js` runs Path of Building, `target.js` compares a character with its target, `sell.js` writes the Sell searches from the prices.
 - `settings.json`, `searches.md`: public defaults and search template.
 - `~/amapoe`: personal files, outside the repo: `settings.local.json`, `characters/<name>/` and `data/`. `lib/home.js` gives the path.
 

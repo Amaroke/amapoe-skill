@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # Design the best in slot target
 
-First read `${CLAUDE_PLUGIN_ROOT}/skills/poe/SETUP.md`: folders, commands, choice of the character. The plugin folder is `${CLAUDE_PLUGIN_ROOT}`. The format of the simulation requests is in `${CLAUDE_PLUGIN_ROOT}/skills/poe-build/SKILL.md`, section Simulate.
+First read `${CLAUDE_PLUGIN_ROOT}/shared/SETUP.md`: folders, commands, choice of the character. The plugin folder is `${CLAUDE_PLUGIN_ROOT}`. The format of the simulation requests is in `${CLAUDE_PLUGIN_ROOT}/skills/poe-build/SKILL.md`, section Simulate.
 
 The target is the min-max piece of every slot, whatever its price. The player shapes it by elimination: show everything a slot can have, let them judge each stat until three priority stats and a list of acceptable ones remain. poe-build then buys towards it.
 
@@ -17,7 +17,8 @@ The target is the min-max piece of every slot, whatever its price. The player sh
 
 ```json
 {
-  "simulation": { "main": "Charged Slash", "set": 1, "config": { "conditionLeeching": true } },
+  "first": "LootRarity",
+  "simulation": { "main": "Charged Slash", "set": 1, "config": { "conditionLeeching": true, "enemyIsBoss": "Boss" }, "minimums": { "FireResist": 75, "LootRarity": 30 } },
   "slots": {
     "Belt": {
       "validated": "2026-01-31",
@@ -41,9 +42,10 @@ The target is the min-max piece of every slot, whatever its price. The player sh
 - `count` is how many of the `stats` the finished piece takes. Priorities and counts together fill the affixes of the piece.
 - `unique` instead of `bases` names a unique, its rolls in `priorities`. `next` names the unique that replaces the piece later.
 - `changes` equips the finished piece in the simulator, with its runes, anoint and passives for a jewel. The slot of a jewel is `Jewel <node>`.
+- `first` is the stat that ranks before DPS and EHP, when the player has one. `enemyIsBoss` is the enemy that ranks the gains, and `minimums` are the thresholds of the profile, by the stat names of the simulator.
 - `rules` are shared by several slots, `Ring` and `Charm` without number. `finish` holds the other changes of the finished build: supports, attributes.
 
-The Target section of `profile.md` holds what only the player and you read, per slot: the excluded stats, so that they are never offered again, the catalyst, the corruption and the reasons.
+The Target section of `profile.md` holds what `target.json` does not say, per slot: the excluded stats, so that they are never offered again, the catalyst, the corruption, the reasons and the choices to test. Never copy the stats there.
 
 Only write validated slots: a slot without an entry is still to do. A validated entry counts as a fixed choice. The answers of a slot in progress stay in the session's temporary folder.
 
@@ -70,7 +72,7 @@ Handle one slot per answer: the next one without an entry, or the one that the p
 
 6. **Propose** the entry of the slot, then ask with AskUserQuestion: validate, change, or keep it for later.
 
-7. **Save** the entry and its notes once validated, before the next slot, then run the comparison. Done when the slot shows its score and the finished build has no warning, or when the answer names the slot that has to compensate:
+7. **Save** the entry and its notes once validated, before the next slot, then run the comparison. Done when the slot shows its gain and the finished build has no warning, or when the answer names the slot that has to compensate:
 
 ```bash
 node lib/target.js <character.xml> <target.json>

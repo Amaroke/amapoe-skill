@@ -13,9 +13,9 @@ Answer in the user's language. Keep item and stat names in English.
 
 | File | Content | Written by |
 | --- | --- | --- |
-| `profile.md` | What lasts: priorities and thresholds, fixed choices, goals, progress, build rules, notes on the target | every part |
-| `target.json` | The best piece of each slot, the best gems, the simulated conditions | poe-bis, and [NEW-CHARACTER.md](NEW-CHARACTER.md) for the conditions |
-| `history.json` | One score per day against the target | `lib/target.js --save` |
+| `profile.md` | What lasts: priorities and thresholds, fixed choices, goals, progress, build rules, notes on the target | every skill |
+| `target.json` | The best piece of each slot, the best gems, the simulated conditions, the minimums | poe-bis, and [NEW-CHARACTER.md](NEW-CHARACTER.md) for the conditions |
+| `history.json` | One entry per day: DPS, EHP, rarity, and the advice given with its state, `open`, `done` or `refused` | `lib/target.js --save` for the stats, poe-build for the advice |
 | `<name>.xml`, `<name>.json` | The build at the last run of poe-build | poe-build |
 | `analyses/` | Reports of older versions | nobody: leave them |
 
@@ -33,7 +33,7 @@ node lib/poe-ninja.js <folder> <character link>
 
 ## Older characters
 
-A `profile.md` with validated blocks in its Target section and no `target.json` beside it: write that file from the blocks and the simulated conditions, in the format of [poe-bis](../poe-bis/SKILL.md), before anything else. Leave the profile as it is.
+A `profile.md` with validated blocks in its Target section and no `target.json` beside it: write that file from the blocks and the simulated conditions, in the format of [poe-bis](../skills/poe-bis/SKILL.md), before anything else. Leave the profile as it is.
 
 ## First run
 
