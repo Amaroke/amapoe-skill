@@ -1,10 +1,19 @@
 # Design the endgame target
 
-The target is the min-max piece of every slot, whatever its price. The player validates it slot by slot. It lives in the Target section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md), and [BUILD.md](BUILD.md) then buys towards it.
+The target is the min-max piece of every slot, whatever its price. The player shapes it by elimination: show everything a slot can have, let them exclude, and repeat until three priority stats and a list of acceptable ones remain. It lives in the Target section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md), and [BUILD.md](BUILD.md) then buys towards it.
 
 ## Saved form
 
-One line per slot, in the order of the work: slot, base, prefixes, suffixes, runes or anoint, corruption, state.
+One block per slot, in the order of the work:
+
+- base, and accepted bases
+- **three priority stats**, in order, each with its minimum
+- acceptable stats for the three other affixes, in order of preference
+- excluded stats, so that they are never offered again
+- runes or anoint, catalyst, corruption
+- state
+
+States:
 
 - `validated <date>`: chosen by the player. It counts as a fixed choice.
 - `to validate`: provisional. It only completes the simulated build. Every line without a state is `to validate`.
@@ -17,21 +26,21 @@ Handle one slot per answer: the next one `to validate`, or the one that the play
 
 1. **Build the reference.** The saved character with every line of the target equipped, validated or not, and the conditions of the profile. Judge every candidate on this reference, never on the current gear: resistances, attributes, rage and penetration saturate differently at the end. Raise in `config` the conditions that a target affix raises, such as `multiplierRage` with maximum Rage, otherwise the affix shows no gain.
 
-2. **List the candidates.** Done when each source is simulated or discarded with a reason:
+2. **List everything.** Done when every affix, base, unique, rune, anoint, catalyst and corruption that the slot accepts is in the list, even those that seem useless:
 
-- every base of the type whose requirements fit, from `affixes.js --bases`
-- the top tier of every normal affix, from `affixes.js`
+- `affixes.js "<base>"` and `affixes.js --bases`
 - the affixes missing from `affixes.js`: desecrated in `ModVeiled.lua`, corrupted in `ModCorrupted.lua`, essences in `Essence.lua` with their text in `ModItem.lua` or `ModItemExclusive.lua`. These files are in `%LOCALAPPDATA%/poe-build/pob-<version>/src/Data`. The weight keys tell which base accepts them
 - the uniques of the slot, in `Uniques/` of the same folder
-- runes, anoint, catalysts and a third socket
 
-3. **Simulate** with `simulate.js`. First each affix in place of the weakest one, then the bases with the best set of affixes, then the runes. Keep each request to eight variants, and run three requests at once. Done when replacing any affix of the proposed piece by any other candidate lowers the priorities of the profile.
+3. **Measure each one alone.** One variant per affix, on the reference with that slot reduced to its base and its anoint. Split the variants over four requests run at once.
 
-4. **Check the whole build.** Done when the reference with the proposed piece keeps every threshold of the profile, or when the answer names the slot that has to compensate.
+4. **Eliminate in loops.** At each loop, show what is left with its measured gain, then ask with multi-select AskUserQuestion what to exclude. An option can group affixes that serve the same purpose. Exclude only what the player checks or writes: advise, never remove silently. First loop: the affixes. Next loops: what is left, measured again together, then the bases and uniques, then the runes, anoint, catalyst and corruption. Done when the player has ranked three priority stats and accepts the rest of the list.
 
-5. **Propose**, then ask with AskUserQuestion: validate, the best alternative, or keep it for later. The free answer is for a change: simulate it, then propose again.
+5. **Check the whole build.** Simulate the three priorities with the best acceptable stats, then with the worst ones. Done when both keep every threshold of the profile, or when the answer names the slot that has to compensate.
 
-6. **Save** the answer in the profile at once, before the next slot. A validated piece can shift the others: simulate the validated lines again when the last slot is done, and only ask again about one that is no longer the best.
+6. **Propose** the block of the slot, then ask with AskUserQuestion: validate, change, or keep it for later.
+
+7. **Save** the exclusions after each loop, and the block once validated, before the next slot. A validated piece can shift the others: simulate the validated lines again when the last slot is done, and only ask again about one that is no longer the best.
 
 ## Rules
 
@@ -43,15 +52,16 @@ Handle one slot per answer: the next one `to validate`, or the one that the play
 
 ## Answer
 
+During the loops: the affixes left, by group, prefixes and suffixes apart, each with its gain or "not measured". At the end:
+
 ```text
 **<slot>, <number> of <total>**
-Base: <base>, <sockets>, <quality>
-Prefixes: <affix> (<gain>), <affix> (<gain>), <affix> (<gain>)
-Suffixes: <affix> (<gain>), <affix> (<gain>), <affix> (<gain>)
-Runes: <runes>
+Base: <base>, or <accepted bases>
+Priorities: <stat> <minimum>+, <stat> <minimum>+, <stat> <minimum>+
+Acceptable: <stat>, <stat>, <stat>, <stat>
+Runes, anoint, catalyst: <choice>
 Corruption: <best outcome> (<gain>)
-Target build: <two or three stats, before → after>
-Discarded: <the closest alternatives, with their loss>
+Target build: <stats with the best acceptable ones>, <stats with the worst ones>
 ```
 
 Then what is not measured, if it changes the choice, and the question. With `target list`, give only the state of every slot, one line each.
