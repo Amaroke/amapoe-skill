@@ -31,10 +31,11 @@ Handle one slot per answer: the next one `to validate`, or the one that the play
 - `affixes.js "<base>"` and `affixes.js --bases`
 - the affixes missing from `affixes.js`: desecrated in `ModVeiled.lua`, corrupted in `ModCorrupted.lua`, essences in `Essence.lua` with their text in `ModItem.lua` or `ModItemExclusive.lua`. These files are in `%LOCALAPPDATA%/poe-build/pob-<version>/src/Data`. The weight keys tell which base accepts them
 - the uniques of the slot, in `Uniques/` of the same folder
+- **what real players wear**: `readBuilds` of `lib/builds.js` with the profile's search of close builds, at two levels to cover the league, then `readCharacter` of `lib/poe-ninja.js` on each link, five at a time. Keep the characters whose main skill, `mainSocketGroup` of the XML, is the profile's. Count affixes, bases, uniques, anoints and catalysts of the slot, over all of them and over the best third in DPS times EHP. A stat that is often worn enters the list even when Path of Building shows no gain. Read the players once per session and keep the file for the next slots
 
 3. **Measure each one alone.** One variant per affix, on the reference with that slot reduced to its base and its anoint. Split the variants over four requests run at once.
 
-4. **Eliminate in loops.** At each loop, show what is left with its measured gain, then ask with multi-select AskUserQuestion what to exclude. An option can group affixes that serve the same purpose. Exclude only what the player checks or writes: advise, never remove silently. First loop: the affixes. Next loops: what is left, measured again together, then the bases and uniques, then the runes, anoint, catalyst and corruption. Done when the player has ranked three priority stats and accepts the rest of the list.
+4. **Eliminate in loops.** At each loop, show what is left with its measured gain and how many players wear it, then ask with multi-select AskUserQuestion what to exclude. An option can group affixes that serve the same purpose. Exclude only what the player checks or writes: advise, never remove silently. First loop: the affixes. Next loops: what is left, measured again together, then the bases and uniques, then the runes, anoint, catalyst and corruption. Done when the player has ranked three priority stats and accepts the rest of the list.
 
 5. **Check the whole build.** Simulate the three priorities with the best acceptable stats, then with the worst ones. Done when both keep every threshold of the profile, or when the answer names the slot that has to compensate.
 
