@@ -1,4 +1,12 @@
-# Endgame goals
+---
+name: poe-progression
+description: Path of Exile 2 progression. Use it for permanent bonuses and Boons, quests, league challenges, Atlas Masters and trees, endgame bosses or achievements left to finish.
+argument-hint: "[goal] [character name or poe.ninja link]"
+---
+
+# Progression
+
+First read `${CLAUDE_PLUGIN_ROOT}/skills/poe/SETUP.md`: folders, commands, choice of the character. The plugin folder is `${CLAUDE_PLUGIN_ROOT}`.
 
 Known quests, challenges, achievements and completion goals, read on 2026-12-28 during patch 1.0. `?` marks what a single source, an old guide or conflicting sources say: check it on the web before advising it. The list may be incomplete: add a goal found later in the plugin's Git repo, with its source.
 
@@ -84,15 +92,18 @@ The goal is every point of each tree. The game shows the exact totals.
 
 The Books of Knowledge of each mechanic also give points of its tree.
 
+## Steps
+
+A question on one goal gets an answer on that goal only. Otherwise:
+
+1. **Align** the Progress section of `profile.md` with the order above: same families, same order, missing goals added as `unknown`, goals of the player kept.
+2. **Deduce.** Read the character, then mark as `done` what it or another `done` goal proves: level, ascendancy points, campaign nodes, bosses. Campaign rewards and Boons are tree nodes: compare `tree.nodes` with `data/passives.json`. A bonus with a choice has a name without text, for example `Karui Lesson`, `Clan Relics` or `Goddess of Justice`: the choice is in `VariantOverride` in the XML.
+3. **Ask** a single multi-select AskUserQuestion with the items still `unknown` or `to do`: one family per question, in the order, `unknown` items first, four options at most per question, four questions at most, in one call. A family with more than four items left takes several questions. What does not fit waits for the next run, before the `to do` items already asked. An unchecked item becomes `to do`, and a skipped question changes nothing. Write the answers in the profile.
+4. **Check on the web** the next three goals, permanent bonuses first, then in the order: steps, place and reward. Prefer the patch notes and Maxroll. A site that sells currency or boosts only counts if another source confirms it.
+
 ## Answer
 
-For `goals`:
-
-1. Read the Progress section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md).
-2. Update it as in step 1 of BUILD.md.
-3. List every goal that is not `done`, by family of the order, one line each: next step, reward, and what is not certain. Then sum up in one line how many are done.
-
-For a question on one goal, answer only on that goal.
+The next three goals first, with place, steps, reward and source. Then every other goal that is not `done`, by family of the order, one line each: next step, reward, and what is not certain. Then sum up in one line how many are done.
 
 ## Sources
 

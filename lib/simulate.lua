@@ -127,6 +127,7 @@ end
 local function changeItem(change)
 	local slot = findSlot(change.slot)
 	if change.empty then return slot:SetSelItemId(0) end
+	if change.from then return slot:SetSelItemId(findSlot(change.from).selItemId) end
 	local item
 	if change.item then
 		item = new("Item"):Item(change.item)

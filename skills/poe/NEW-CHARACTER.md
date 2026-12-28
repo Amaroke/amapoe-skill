@@ -1,6 +1,6 @@
 # New character
 
-1. Read the character, step 2 of [BUILD.md](BUILD.md).
+1. Read the character, as in [SETUP.md](SETUP.md).
 2. Ask with AskUserQuestion what the link does not settle. A skipped question takes the default:
    1. Thresholds never to break. Default: 30% movement speed on boots, maximum elemental resistances, requirements.
    2. Balance of gains. Default: DPS and EHP equally, then rarity.
@@ -13,7 +13,13 @@
 https://poe.ninja/poe2/builds/<league>?class=<ascendancy>&skills=<main skill>
 ```
 
-6. Write `characters/<name>/profile.md` with the sections Priorities, Fixed choices, Current goals, Progress, Build rules, Simulated conditions and Target. Progress starts with every goal of the order of [GOALS.md](GOALS.md), one line each, by family, all `unknown`.
-7. If the character is the one to play now, put its link in `character` in `settings.local.json`: the filters adapt to it.
+6. Write `characters/<name>/profile.md` with the sections Priorities, Fixed choices, Current goals, Progress, Build rules, Simulated conditions and Target. Progress starts with every goal of the order of [poe-progression](../poe-progression/SKILL.md), one line each, by family, all `unknown`. Simulated conditions holds the source of each condition.
+7. Write `target.json` with the conditions, and no slot yet:
 
-Resume at step 1 of BUILD.md, without reading the character again or comparing it.
+```json
+{ "simulation": { "main": "<main skill>", "set": 1, "config": {} }, "slots": {}, "rules": [], "gems": {}, "finish": [] }
+```
+
+8. If the character is the one to play now, put its link in `character` in `settings.local.json`: the filters adapt to it.
+
+Then resume the part that was asked for, without reading the character again.

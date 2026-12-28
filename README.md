@@ -4,11 +4,11 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 | Command | What it does |
 | --- | --- |
-| `/amapoe:poe` | Filters and build, in one answer |
-| `/amapoe:poe filters` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
-| `/amapoe:poe build` | Advises passives, gems, missed permanent bonuses, then the next item to buy with its trade search |
-| `/amapoe:poe target` | Designs the min-max endgame piece of each gear slot, which you validate one by one |
-| `/amapoe:poe goals` | Lists the permanent bonuses, league challenges, quests, Atlas trees and achievements you have left to finish |
+| `/amapoe:poe` | The next three, in one answer |
+| `/amapoe:poe-filtre` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
+| `/amapoe:poe-build` | Scores your character against its best in slot target, then advises passives, gems, jewels and the one piece of gear to change, with its trade search |
+| `/amapoe:poe-progression` | Lists the permanent bonuses, quests, league challenges, Atlas trees and achievements you have left to finish |
+| `/amapoe:poe-bis` | Designs the best in slot piece of each slot, which you validate one by one |
 
 ## How it works
 
@@ -17,6 +17,7 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 1. The script downloads the Path of Building export that poe.ninja publishes for your character.
 2. Path of Building runs in the background, without its window, and computes damage and defences.
 3. Every item, gem or passive that Claude suggests is simulated on your character first. A gain that cannot be measured is reported as such.
+4. Each slot is scored against your target: 60% for its priority stats, 40% for the others, at their rolls against the maximum. The slots are ranked by what their finished piece would bring.
 
 ### Stash searches
 
@@ -33,7 +34,7 @@ The filter starts from the strictest level of [NeverSink's filter](https://githu
 
 ### Nothing changes without your approval
 
-`/amapoe:poe filters` first shows every change with its old and new value. It applies them only after you agree, and refuses if anything changed in between. Kalandra's config is backed up before each write.
+`/amapoe:poe-filtre` first shows every change with its old and new value. It applies them only after you agree, and refuses if anything changed in between. Kalandra's config is backed up before each write.
 
 ## Requirements
 
@@ -78,7 +79,7 @@ Your files are in `amapoe`, in your user folder, or in the folder given by the `
 | --- | --- | --- |
 | [settings.json](settings.json) | Defaults: waystone danger ratings and big bonuses, tablet mods, sounds, shown and hidden items, gold threshold, overlay options | plugin |
 | `settings.local.json` | Your character, account and league, plus any default you want to override | `amapoe` |
-| `characters/<name>/` | Your profile and past analyses | `amapoe` |
+| `characters/<name>/` | Your profile, your target and your score history | `amapoe` |
 | `data/` | Affixes, bases, runes and passives downloaded from Path of Building | `amapoe` |
 
 Your settings always win over what you changed inside Kalandra, except for the searches you added and your orange and green marks, which are kept.

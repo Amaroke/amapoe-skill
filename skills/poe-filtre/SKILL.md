@@ -1,4 +1,14 @@
-# Configure searches, Kalandra and the loot filter
+---
+name: poe-filtre
+description: Path of Exile 2 filters. Use it to set up, check or change the waystone and tablet stash searches, the Kalandra overlay or the loot filter.
+argument-hint: "[what to change]"
+---
+
+# Searches, Kalandra and the loot filter
+
+First read `${CLAUDE_PLUGIN_ROOT}/skills/poe/SETUP.md`: folders, commands, choice of the character. The plugin folder is `${CLAUDE_PLUGIN_ROOT}`.
+
+Kalandra and the loot filter only change after a clear yes from the player.
 
 ## Where the values come from
 
