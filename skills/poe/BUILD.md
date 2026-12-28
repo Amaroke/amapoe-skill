@@ -99,6 +99,8 @@ node lib/affixes.js "Champion Helm"
 node lib/affixes.js --bases "Body Armour" str dex
 ```
 
+   When the profile has a target, each purchase is a step towards it: compare every slot with its validated line, then look for the step that brings the character closest to it. A step is **one piece or several swapped together**. Try several together when a piece alone breaks a resistance, an attribute, spirit, mana or a leech that another piece can bring back, or when two pieces are worth more together than apart. Simulate the step as a single variant with all its pieces, and keep the smallest group that holds the thresholds of the profile. A rule of the target shared by several slots is judged on the whole character.
+
    Choose three purchases, in the order to make them: the best gain on the profile's priorities, against the likely difficulty of finding the item and the budget. Simulate them as a cascade, each with the previous ones done and only at the announced minimums. Done when the cascade raises no warning and keeps the profile's thresholds. A warning is fixed by raising a minimum, or reported in the answer. `simulate.js` does not count rarity: add it up by hand.
 
 11. **Current gear**, without changing items. Done when each point is judged on each item:
@@ -133,7 +135,7 @@ armour, evasion or energy shield = (base + flat) * (1 + sum of %) * 1.20
 - Prices of rares are not read: never announce any. The budget goes in the price filter of the trade site.
 - A fixed choice of the profile is not questioned, nor simulated otherwise.
 - Corruption is only advised on a duplicate, never on the equipped gem or item.
-- A `validated` line of the target is the end goal of its slot: a purchase uses its base and its affixes, at lower values, unless another one gives more within the budget.
+- A `validated` line of the target is the end goal of its slot: a purchase uses its base and its affixes, at lower values, unless another one gives more within the budget. The target only holds the final piece: the lower values, the resistances to move from one slot to another and the order of the swaps are decided here, at each run.
 - A current goal of the profile is recalled in one line, without being presented as new.
 
 ## Answer
@@ -155,6 +157,8 @@ Aim for: <stat> <minimum>+, <stat> <minimum>+, <stat> <minimum>+, <stat> <minimu
 Gain: <two or three stats, before → after>
 Maximum price: <budget> Divine Orbs. If nothing shows up, relax in this order: <stat>, <stat>
 ```
+
+When the purchase is several pieces, give one block per piece, then a single `Gain` line for the whole group, and say that they are equipped together. The budget applies to each piece.
 
 Four stats at most, from most to least important, with the minimum only. A secondary stat goes under "Ideally" when an affix is free: it is the first filter to relax. For armour or a weapon, total defence or total DPS counts as one stat. Add a "Warning" line only if the swap breaks a resistance or a requirement.
 

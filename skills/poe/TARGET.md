@@ -44,6 +44,7 @@ Handle one slot per answer: the next one without a block, or the one that the pl
 
 - Three prefixes and three suffixes, one affix per group. Flasks and charms only have one of each: ask for one prefix and one suffix, without priorities. At most one desecrated affix per item, and one crafted affix unless a rune allows another. A rune can add a suffix.
 - A rune with `limit = 1` in `ModRunes.lua` shows "Limited to: 1" in game. Count it once for the whole character, two weapons included, until the player says otherwise.
+- The target has a single version, the best one that can exist. Intermediate or fallback versions belong to [BUILD.md](BUILD.md), unless the player asks for one.
 - Values are the maximum rolls. Say so, and give for each affix the gain it brings, so that the player knows what to give up first.
 - A stat that Path of Building does not measure is reported as such, never ranked by guess.
 - Corruption is the last step on a finished piece and can ruin it: show its gain apart, never inside the reference.
