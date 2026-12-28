@@ -40,11 +40,11 @@ Adapted to the character:
 - `character`: poe.ninja link, in `settings.local.json` only.
 - `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label. `discardFrom`, `ratings` by label, `juicy` and `juicyPlus`, the minimum of each bonus in multiples of 10.
 - `tablets`: `best` and `good`, a name and the piece of text to search.
-- `sell`: `minimum`, the price in Chaos Orbs of one item, and `keep`, the names never to sell. A local `keep` replaces the default one: repeat Divine Orb in it.
+- `sell`: `minimum`, the price in Chaos Orbs of one item, `lists`, the poe.ninja categories to sell among those of `LISTS` in `lib/sell.js`, and `keep`, the names never to sell. A local `keep` replaces the default one: repeat Divine Orb in it.
 - `filter`: filter name, gold minimum, minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden currency and trial keys (`hidden`), items always shown (`shown`).
 - `kalandra`, `widgets`, `priceKey`, `modsKey`: Kalandra options, stash tab, trash threshold and keys.
 
-The Sell searches cover currency, omens, runes, gems, fragments and unique tablets worth `sell.minimum` or more, the most expensive first, in as many searches as the 250 characters need. Each one works on any stash tab. Rares and unique gear are left out. Offer to put in `keep` the priced items of the target: runes, supports, `next`.
+The Sell searches cover the items of `sell.lists` worth `sell.minimum` or more: by default the Currency, Gem, Augment, Essence, Ritual, Breach, Abyss, Expedition and Delirium stash tabs, the most expensive first, in as many searches as the 250 characters need. Each one works on any stash tab. Fragments, tablets, rares and unique gear are left out. Offer to put in `keep` the priced items of the target: runes, supports, `next`.
 
 `searches.md` is the template of the other stash searches. The section name becomes the search name in Kalandra.
 

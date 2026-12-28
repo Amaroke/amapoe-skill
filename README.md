@@ -25,7 +25,7 @@ Ready to click in Kalandra, with values adapted to your character:
 
 - **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Good, Juicy for about the best quarter and Juicy + for about the best 5%. Every tier 15 mod listed by poe2db has a danger rating from 0 to 5 in the settings. Your character's defences raise or lower it, and a mod rated 4 or more is discarded.
 - **Tablets**: Tablets To Alch, then Good, Juicy and Juicy + by the best mod of the tablet, whatever its mechanic.
-- **Sell**: every currency, omen, rune, gem, fragment and unique tablet worth 5 Chaos Orbs or more on poe.ninja, the most expensive first. The game limits a search to 250 characters, so they take several searches, each valid on any tab. A list of items never to sell is in the settings.
+- **Sell**: every item of the Currency, Gem, Augment, Essence, Ritual, Breach, Abyss, Expedition and Delirium stash tabs worth 20 Chaos Orbs or more on poe.ninja, the most expensive first. The game limits a search to 250 characters, so they take several searches, each valid on any tab. A list of items never to sell is in the settings.
 
 The template is in [searches.md](searches.md). You can always refuse or accept a mod yourself in the settings.
 

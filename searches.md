@@ -8,7 +8,7 @@ The Sell searches are not here: `lib/sell.js` writes them from the prices of poe
 
 Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 7. When too many mods are discarded, Juicy has no room left to exclude Juicy + and shows both.
 
-Tablets: the best mod of a rare gives its level, whatever its mechanic. Uniques are left to the Sell searches.
+Tablets: the best mod of a rare gives its level, whatever its mechanic. Uniques match no search: their price depends on their name.
 
 ## 1. To Alch
 
