@@ -11,20 +11,17 @@ One block per slot, in the order of the work:
 - acceptable stats for the three other affixes. Priorities and acceptable stats have no order, unless the player gives one
 - excluded stats, so that they are never offered again
 - runes or anoint, catalyst, corruption
-- state
+- `validated <date>`
 
-States:
-
-- `validated <date>`: chosen by the player. It counts as a fixed choice.
-- `to validate`: provisional. It only completes the simulated build. Every line without a state is `to validate`.
+Only write validated slots there: a slot without a block is still to do. A validated block counts as a fixed choice. The answers of a slot in progress stay in the session's temporary folder.
 
 Order: main weapons, amulet, gloves, rings, jewels, body armour, helmet, boots, belt, weapons of the other sets, charms, flasks. Damage comes first because it decides which stats the armour has to provide.
 
 ## Steps
 
-Handle one slot per answer: the next one `to validate`, or the one that the player names.
+Handle one slot per answer: the next one without a block, or the one that the player names.
 
-1. **Build the reference.** The saved character with every line of the target equipped, validated or not, and the conditions of the profile. Judge every candidate on this reference, never on the current gear: resistances, attributes, rage and penetration saturate differently at the end. Raise in `config` the conditions that a target affix raises, such as `multiplierRage` with maximum Rage, otherwise the affix shows no gain.
+1. **Build the reference.** The saved character with every validated piece equipped, a provisional item with maximum rolls in each slot still to do, and the conditions of the profile. The provisional items stay in the session's temporary folder and are never presented as a choice. Judge every candidate on this reference, never on the current gear: resistances, attributes, rage and penetration saturate differently at the end. Raise in `config` the conditions that a target affix raises, such as `multiplierRage` with maximum Rage, otherwise the affix shows no gain.
 
 2. **List everything.** Done when every affix, base, unique, rune, anoint, catalyst and corruption that the slot accepts is in the list, even those that seem useless:
 
@@ -41,7 +38,7 @@ Handle one slot per answer: the next one `to validate`, or the one that the play
 
 6. **Propose** the block of the slot, then ask with AskUserQuestion: validate, change, or keep it for later.
 
-7. **Save** the answers after each group of questions, and the block once validated, before the next slot. A validated piece can shift the others: simulate the validated lines again when the last slot is done, and only ask again about one that is no longer the best.
+7. **Save** the block once validated, before the next slot. A validated piece can shift the others: simulate the validated lines again when the last slot is done, and only ask again about one that is no longer the best.
 
 ## Rules
 
