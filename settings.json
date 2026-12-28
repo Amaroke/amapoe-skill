@@ -12,7 +12,7 @@
       "Monsters deal #% of Damage as Extra Fire": { "danger": 3, "against": "elemental" },
       "Monsters deal #% of Damage as Extra Cold": { "danger": 3, "against": "elemental" },
       "Monsters deal #% of Damage as Extra Lightning": { "danger": 3, "against": "elemental" },
-      "Monsters deal #% of Damage as Extra Chaos": { "danger": 3, "against": "elemental" },
+      "Monsters deal #% of Damage as Extra Chaos": { "danger": 3, "against": "chaos" },
       "Players are periodically Cursed with Elemental Weakness": { "danger": 3, "against": "elemental" },
       "Players have #% less Recovery Rate of Life and Energy Shield": { "danger": 3, "against": "recovery" },
       "Players are periodically Cursed with Temporal Chains": { "danger": 3 },
