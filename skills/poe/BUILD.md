@@ -54,7 +54,7 @@ Each variant starts again from the original build. Put all the variants of a ste
 
 ## Steps
 
-1. **Update the progress.** Ask a single multi-select AskUserQuestion with the items of the profile's Progress section still `unknown` or `to do`, most useful first: four options at most per question, four questions at most, in one call. Write the answers in the profile. An unchecked item becomes `to do`. Nothing to ask when everything is done.
+1. **Update the progress.** First bring the profile's Progress section in line with the order of [GOALS.md](GOALS.md): same families, same order, missing goals added as `unknown`, goals of the player kept. Mark as `done`, without asking, what the character or another `done` goal proves: level, ascendancy points, campaign nodes, bosses. Then ask a single multi-select AskUserQuestion with the items still `unknown` or `to do`: one family per question, in this order, `unknown` items first, four options at most per question, four questions at most, in one call. A family with more than four items left takes several questions. What does not fit waits for the next run, before the `to do` items already asked. Write the answers in the profile. An unchecked item becomes `to do`, but a skipped question changes nothing. Nothing to ask when everything is done.
 
 2. **Read the character**, yourself, in the session's temporary folder:
 

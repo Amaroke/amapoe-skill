@@ -1,6 +1,52 @@
 # Endgame goals
 
-Known quests and completion goals, read on 2026-12-27 during patch 1.0. `?` marks what a single source, an old guide or conflicting sources say: check it on the web before advising it. The list may be incomplete: add a goal found later in the plugin's Git repo, with its source.
+Known quests, challenges, achievements and completion goals, read on 2026-12-28 during patch 1.0. `?` marks what a single source, an old guide or conflicting sources say: check it on the web before advising it. The list may be incomplete: add a goal found later in the plugin's Git repo, with its source.
+
+## Order
+
+The only list of the Progress section, in the order of the questions, one question per family:
+
+1. **Permanent bonuses**: Campaign bonuses. Martyr of the First Edict, +1 passive, Site of the Chosen. Medved's Boon, 5% life and mana. Vorana's Boon, 5% to all elemental resistances. Uhtred's Boon, +10 spirit. Olroth's Boon, +1 weapon set point. The four boons come from ten-rune Expedition Remnants, or from the bosses of the Expedition quest `?`.
+2. **League challenges**, lost when the league ends: Ascendent, General, Collector, Master, Wayfarer, Forgemaster, Commander, Reaper.
+3. **Atlas quests**: Doryani's Science, Hilda's Hunting, Jado's Spycraft, Expedition quest with its five bosses.
+4. **Atlas trees**: Main, Abyss, Breach, Ritual, Delirium, Expedition, Temple.
+5. **Endgame bosses**: Arbiter of Ash, Arbiter of Divinity, final boss of the Trial of the Sekhemas, final boss of the Trial of Chaos.
+6. **Hidden quests**: Loreweave, Runeseeker's Call, Three mushrooms.
+7. **Achievements**: the 25 of the table below.
+
+## League challenges
+
+Conquerors of Wraeclast, eight challenges, counted per account. The game shows the progress with `H`. Replace this section and its line in the order at each new league. Rewards are cosmetic: a hideout totem that grows with each challenge, then the Lordsworn Boots, Gloves, Body Armour and Helmet at 2, 4, 6 and 8.
+
+| Challenge | Steps |
+| --- | --- |
+| The Ascendent | Earn the 8 Ascendancy Points |
+| The General | Five campaign Missions: Ogham Prison, Arid Reservoir, Azak Village, Raider Village, Heretical Temple |
+| The Collector | Boons of 14 campaign Landmarks: Beira of the Rotten Pack, The King in the Mists, Candlemass, Medallion of the Valley of the Titans, Sisters of Garukhan, Ignagduk, Venom Draught, Blackjaw, Great White One, Goddess of Justice, Navali's Rest, Ancestral Tattoos, Waterwheel, Source of the Blight |
+| The Master | Reach level 90 |
+| The Wayfarer | Three of six: 5 Maps within a Rite of the Nameless, a Simulacrum, a Hive Fortress, an Abyssal Depths boss, a Grand Expedition, Xipocado in Atziri's Temple |
+| The Forgemaster | Use 12 of the 17 Reforging Currencies, found in castle treasuries among others |
+| The Commander | Fully upgrade the Castle |
+| The Reaper | Defeat Sevira, Rithva, Eldra and Laukoto. Warlords are only Beckoned in tier 15 Maps and higher `?` |
+
+## Achievements
+
+| Achievement | Steps |
+| --- | --- |
+| The Mad Wolf, The Faridun King, The Royal Thaumaturge, Way of the Chieftain, The Saviour, The Beast | Complete Acts 1 to 6, in this order |
+| The Nameless Skull, The Azak Skull, The Templar's Skull | Use the Gembloom, Gemrot and Gemcrust Skulls |
+| The Ascendant, Transcendance, Unlimited Potential | Earn the 1st, 2nd and 3rd set of Ascendancy points |
+| Adventurer, Journeyman, Pioneer | Complete a tier 5, 10 and 15 Map |
+| Into the Abyss | Discover the Well of Souls |
+| Forced Entry | Discover the Deserted Kalguuran Post |
+| Archaeologist | Discover the Lost Temple, through the Vaal Ruins |
+| Twist of Fate | Defeat Zarokh, Trial of the Sekhemas |
+| Controlled Chaos | Defeat the Trialmaster, Trial of Chaos |
+| Master of the Atlas | Defeat the final Endgame Boss |
+| Liberator | Defeat 100 different bosses |
+| Treasure Hunter | Open 50 rare chests |
+| Illustrious Collector | Identify 10 unique items |
+| Millionaire | Have 1,000,000 gold |
 
 ## Hidden quests
 
@@ -42,14 +88,18 @@ The Books of Knowledge of each mechanic also give points of its tree.
 
 For `goals`:
 
-1. Read the Progress section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md). Add there, as `unknown`, every goal of this file that is missing.
+1. Read the Progress section of the character's `profile.md`, chosen as in [BUILD.md](BUILD.md).
 2. Update it as in step 1 of BUILD.md.
-3. List every goal that is not `done`, by section, one line each: next step, reward, and what is not certain. Then sum up in one line how many are done.
+3. List every goal that is not `done`, by family of the order, one line each: next step, reward, and what is not certain. Then sum up in one line how many are done.
 
 For a question on one goal, answer only on that goal.
 
 ## Sources
 
+- [Exiles Base, league challenges](https://exilesbase.com/blog/poe2-conquerors-of-wraeclast-challenges)
+- [Destructoid, league challenges](https://tech.yahoo.com/gaming/articles/conquerors-wraeclast-challenges-rewards-path-083410295.html)
+- [Gamertag Mythras, achievements](https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-achievements-trophies)
+- [RankedBoost, achievements](https://rankedboost.com/path-of-exile-2/achievements/)
 - [PoE2DB, quests](https://poe2db.tw/us/Quest)
 - [Maxroll, Atlas](https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping)
 - [AllThings, Atlas](https://allthings.how/path-of-exile-2-atlas-endgame-guide/)

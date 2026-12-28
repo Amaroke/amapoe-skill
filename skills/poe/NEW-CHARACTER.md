@@ -13,17 +13,7 @@
 https://poe.ninja/poe2/builds/<league>?class=<ascendancy>&skills=<main skill>
 ```
 
-6. Write `characters/<name>/profile.md` with the sections Priorities, Fixed choices, Current goals, Progress, Build rules, Simulated conditions and Target. Progress starts with this list, all `unknown`:
-   - Campaign bonuses
-   - Martyr of the First Edict, +1 passive, Site of the Chosen
-   - Olroth's Boon, +1 weapon set point, ten-rune Expedition Remnant
-   - Medved's Boon, 5% life and mana, ten-rune Expedition Remnant
-   - Vorana's Boon, 5% to all elemental resistances, ten-rune Expedition Remnant
-   - Uhtred's Boon, +10 spirit, ten-rune Expedition Remnant
-   - Arbiter of Ash, Arbiter of Divinity
-   - Trial of the Sekhemas and Trial of Chaos, final bosses
-   - Expedition quest, five bosses
-   - Every goal of [GOALS.md](GOALS.md), one line each
+6. Write `characters/<name>/profile.md` with the sections Priorities, Fixed choices, Current goals, Progress, Build rules, Simulated conditions and Target. Progress starts with every goal of the order of [GOALS.md](GOALS.md), one line each, by family, all `unknown`.
 7. If the character is the one to play now, put its link in `character` in `settings.local.json`: the filters adapt to it.
 
 Resume at step 1 of BUILD.md, without reading the character again or comparing it.

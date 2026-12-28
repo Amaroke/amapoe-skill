@@ -8,7 +8,7 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 | `/amapoe:poe filters` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
 | `/amapoe:poe build` | Advises passives, gems, missed permanent bonuses, then the next item to buy with its trade search |
 | `/amapoe:poe target` | Designs the min-max endgame piece of each gear slot, which you validate one by one |
-| `/amapoe:poe goals` | Lists the hidden quests, Atlas Masters and Atlas trees you have left to finish |
+| `/amapoe:poe goals` | Lists the permanent bonuses, league challenges, quests, Atlas trees and achievements you have left to finish |
 
 ## How it works
 
