@@ -9,7 +9,8 @@ Claude Code plugin for Path of Exile 2. The game client is in English: keep item
 - `shared/`: what the skills share, folders, commands and new characters.
 - `skills/poe-bis/`: designs the target, only started by the player.
 - `lib/`: all the code. `config.js` previews and applies the filters, `simulate.js` runs Path of Building, `target.js` compares a character with its target, `sell.js` writes the Sell searches from the prices.
-- `settings.json`, `searches.md`: public defaults and search template.
+- `settings.json`: public defaults.
+- `README.md`: also the search template, read by `lib/searches.js`: keep the format of its numbered sections.
 - `~/amapoe`: personal files, outside the repo: `settings.local.json`, `characters/<name>/` and `data/`. `lib/home.js` gives the path.
 
 ## Public repo

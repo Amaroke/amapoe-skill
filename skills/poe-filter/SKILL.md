@@ -46,7 +46,7 @@ Adapted to the character:
 
 The Sell searches cover the items of `sell.lists` worth `sell.minimum` or more: by default the Currency, Gem, Augment, Essence, Ritual, Breach, Abyss, Expedition and Delirium stash tabs, the most expensive first, in as many searches as the 250 characters need. Each one works on any stash tab. Fragments, tablets, rares and unique gear are left out. Offer to put in `keep` the priced items of the target: runes, supports, `next`.
 
-`searches.md` is the template of the other stash searches. The section name becomes the search name in Kalandra.
+The section "Search template" of the plugin's `README.md` holds the other stash searches. The section name becomes the search name in Kalandra.
 
 ## Loot filter
 
@@ -59,7 +59,7 @@ Written in the game folder: NeverSink level 6, with every Stackable Currency, Om
 
 ## Steps
 
-1. **Change a setting**, if asked: in the personal `settings.local.json`, which overrides any key of `settings.json`, never in the plugin folder nor in Kalandra's config. Changing a default or `searches.md` for everyone is done in the plugin's Git repo, with its tests. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra.
+1. **Change a setting**, if asked: in the personal `settings.local.json`, which overrides any key of `settings.json`, never in the plugin folder nor in Kalandra's config. Changing a default or the search template for everyone is done in the plugin's Git repo, with its tests. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra.
 2. **Preview**. It writes nothing:
 
 ```bash
