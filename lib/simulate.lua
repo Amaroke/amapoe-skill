@@ -26,6 +26,11 @@ local function readStats(output)
 		local value = output[name]
 		if type(value) == "number" and value == value and math.abs(value) ~= math.huge then stats[name] = value end
 	end
+	local skill = build.calcsTab.mainEnv.player.mainSkill
+	if skill then
+		stats.SkillLevel = skill.activeEffect.level
+		stats.SkillLevelOverCap = math.max(0, (output.GemLevel or 0) - stats.SkillLevel)
+	end
 	if output.Minion and type(output.Minion.TotalDPS) == "number" then stats.MinionDPS = output.Minion.TotalDPS end
 	return stats
 end

@@ -26,7 +26,7 @@ node lib/data.js --check
 node lib/target.js <character.xml> <target.json of the character folder> --save
 ```
 
-   It gives the stats now and with the finished build, the advice still open, each slot from the best finished piece to the worst with its missing stats, the pieces without a target, the shared rules and the supports to change. Without any slot in the target, say so, send the player to `/amapoe:poe-bis` and go on with the simulations alone.
+   It gives the stats now and with the finished build, the goals of the build, the advice still open, each slot from the best finished piece to the worst with its missing stats, the pieces without a target, the shared rules and the supports to change. Without any slot in the target, say so, send the player to `/amapoe:poe-bis` and go on with the simulations alone.
 
 3. **Follow up.** For each open advice, look at the character: set its `state` to `done` in `history.json` when it is followed. When the player refuses one, set `refused` and write it with the reason under Fixed choices of the profile. Never repeat a refused advice.
 
@@ -86,7 +86,7 @@ Copy `main`, `set`, `config` and `minimums` from `simulation` in `target.json`. 
 
 - `enemyIsBoss` is the enemy that ranks the advice: `None`, `Boss` or `Pinnacle`. A `WARNING` with two percentages means that the gain becomes a loss against another enemy: say it next to the advice.
 - `minimums` warns when a stat ends below its value. A resistance without a minimum warns when it drops.
-- `LootRarity` is the rarity of items found, in percent.
+- `LootRarity` is the rarity of items found, in percent. `SkillLevel` is the level of the main skill, `SkillLevelOverCap` the levels lost above its cap: never advise a level that would be lost.
 - `config` also works as a change of a variant, along with `characterLevel`, and `empty` next to `slot` to remove an item. An unknown name returns the close names.
 - Adding a passive also takes its path, removing one also removes its dependents.
 - `passives` at the root ranks the notables in reach and the least useful passives. `set` is 0 for shared points, 1 to 3 for the points of a set.

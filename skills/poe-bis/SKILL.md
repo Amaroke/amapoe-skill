@@ -18,6 +18,7 @@ The target is the min-max piece of every slot, whatever its price. The player sh
 ```json
 {
   "first": "LootRarity",
+  "goals": { "SkillLevel": 40 },
   "simulation": { "main": "Boneshatter", "set": 1, "config": { "conditionLeeching": true, "enemyIsBoss": "Boss" }, "minimums": { "FireResist": 75, "LootRarity": 20 } },
   "slots": {
     "Belt": {
@@ -43,6 +44,7 @@ The target is the min-max piece of every slot, whatever its price. The player sh
 - `unique` instead of `bases` names a unique, its rolls in `priorities`. `next` names the unique that replaces the piece later.
 - `changes` equips the finished piece in the simulator, with its runes, anoint and passives for a jewel. The slot of a jewel is `Jewel <node>`.
 - `first` is the stat that ranks before DPS and EHP, when the player has one. `enemyIsBoss` is the enemy that ranks the gains, and `minimums` are the thresholds of the profile, by the stat names of the simulator.
+- `goals` are values that the finished build reaches as a whole, from every slot together, by the stat names of the simulator. They never raise a warning. `SkillLevel` is the level of the main skill, which stops at 40: a level above it is lost.
 - `rules` are shared by several slots, `Ring` and `Charm` without number. `finish` holds the other changes of the finished build: supports, attributes.
 
 The Target section of `profile.md` holds what `target.json` does not say, per slot: the excluded stats, so that they are never offered again, the catalyst, the corruption, the reasons and the choices to test. Never copy the stats there.
