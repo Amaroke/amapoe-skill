@@ -66,7 +66,7 @@ Written in the game folder: NeverSink level 6, with every Stackable Currency, Om
 node lib/config.js
 ```
 
-   `WAYSTONE MODS` explains the choices. `SELL` counts the items covered, and names those that no search can isolate and those that also show other items: repeat both to the player. When it is `ERROR`, the old Sell searches stay. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`. All up to date: say so and go to step 5.
+   `WAYSTONE MODS` explains the choices. `SELL` counts the items covered, and names those that no search can isolate and those that also show other items: repeat both to the player. When it is `ERROR`, the old Sell searches stay. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`. All up to date: say so and stop there.
 3. **Ask for approval.** Show every change in plain words, with old and new values and the reason of each discarded mod, except the Sell searches, summed up by their number and minimum, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. On a no, stop there.
 4. **Apply** with the id after `PLAN` in the approved preview:
 
@@ -75,7 +75,7 @@ node lib/config.js --apply <id>
 ```
 
    If the changes are no longer the approved ones, the script applies nothing: preview and ask again. Prices move, so this can happen with the Sell searches alone. Then run the preview once more: `KALANDRA` and the filter must be `UP TO DATE`, and Kalandra must be running. If the filter changed, tell the player to reload it in the game options, or to select it the first time.
-5. **List the differences with NeverSink**, if the filter changed or the user asks:
+5. **List the differences with NeverSink**, only if the player asks:
 
 ```bash
 node lib/config.js --differences

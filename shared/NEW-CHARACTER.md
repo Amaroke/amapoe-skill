@@ -7,20 +7,15 @@
    3. Enemy that ranks the gains: ordinary boss, final boss or map monsters. Default: ordinary boss.
    4. Fixed choices, never to be questioned: skills, weapon sets, ascendancy, uniques. Default: the main skill and the ascendancy.
 3. Deduce the build rules from keystones, skills and ascendancy: defence conversions, tags of the main skill, dead affixes.
-4. Deduce the simulated conditions: those the build keeps up in a boss fight, each with its source.
+4. Deduce the simulated conditions: those the build keeps up in a boss fight, each with its source. A wrong one distorts every gain: have the player confirm them with AskUserQuestion before writing them.
 5. Build the search for close builds:
 
 ```text
 https://poe.ninja/poe2/builds/<league>?class=<ascendancy>&skills=<main skill>
 ```
 
-6. Write `characters/<name>/profile.md` with the sections Priorities, Fixed choices, Current goals, Progress, Build rules, Simulated conditions and Target. Progress starts with every goal of the league file of [poe-progression](../skills/poe-progression/SKILL.md), one line each, by family, all `unknown`. Simulated conditions holds the source of each condition.
-7. Write `target.json` with the conditions, the enemy, the thresholds that the simulator measures and no slot yet. Leave `first` out without a stat to rank first:
-
-```json
-{ "first": "LootRarity", "simulation": { "main": "<main skill>", "set": 1, "config": { "enemyIsBoss": "Boss" }, "minimums": { "FireResist": 75, "ColdResist": 75, "LightningResist": 75 } }, "slots": {}, "rules": [], "gems": {}, "finish": [] }
-```
-
-8. If the character is the one to play now, put its link in `character` in `settings.local.json`: the filters adapt to it.
+6. Write `characters/<name>/profile.md`: the search of step 5 at the top, then the sections Priorities, Fixed choices, Current goals, Progress, Build rules, Simulated conditions and Target. Leave Progress empty: [poe-progression](../skills/poe-progression/SKILL.md) fills it. Simulated conditions holds the source of each condition.
+7. Write `target.json` in the format of [poe-bis](../skills/poe-bis/SKILL.md), section Saved form: `simulation` with the conditions, the enemy and the thresholds that the simulator measures, then `slots`, `rules`, `gems` and `finish` empty. Leave `first` out without a stat to rank first.
+8. Without a `character` in `settings.local.json`, put the link there: the filters adapt to it. If another one is there, ask whether to replace it.
 
 Then resume the part that was asked for, without reading the character again.

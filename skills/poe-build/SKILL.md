@@ -10,7 +10,7 @@ First read `${CLAUDE_PLUGIN_ROOT}/shared/SETUP.md`: folders, commands, choice of
 
 Each run brings the worn character closer to its **target**, the best in slot build of `target.json`. The target is read-only here: `/amapoe:poe-bis`, typed by the player, is what changes it.
 
-An advice is worth giving when it is simulated, keeps every minimum and requirement, and lowers neither DPS nor EHP. Among those, `first` of `target.json` ranks before DPS and EHP. Priorities of the profile win over this rule.
+An advice is worth giving when it is simulated and keeps every minimum and requirement. A loss of DPS or EHP is acceptable when what it brings is worth it, mostly quality of life: movement speed, rarity, resource comfort, area. Judge it, and always give the loss next to the advice. Among those, `first` of `target.json` ranks before DPS and EHP. Priorities of the profile win over this rule.
 
 ## Steps
 
@@ -38,7 +38,7 @@ node lib/target.js <character.xml> <target.json of the character folder> --save
    A change that costs less than 1 Chaos Orb counts as free, with its price.
 
 5. **Three purchases, in cascade.** Go down the slots of the comparison, jewels and uniques included. For each, simulate a **step**: the base and affixes of the target, at values that can be found, usually below the top tier. Simulate the second purchase with the first one equipped, the third with both. Each step must hold on every weapon set of the character:
-   - no `WARNING` in the simulation
+   - no `WARNING` in the simulation, except a loss of DPS or EHP that the gain is worth
    - every rule `OK` in the comparison: a leech or a spirit affix that leaves with the old piece must come back
    - the fixed choices of the profile
 
@@ -53,7 +53,7 @@ node lib/prices.js "Soul Core of Topotante" "Skysliver"
 7. **Save** the new XML and JSON over those of the character folder, in the profile what the player decided, and in today's entry of `history.json` the advice given. An advice that is still open and given again stays where it is:
 
 ```json
-{ "date": "2026-01-31", "dps": 142000, "ehp": 20400, "rarity": 34, "advice": [{ "what": "Gold Amulet: +2 Melee Skills, 120 Life", "state": "open" }] }
+{ "date": "2026-01-31", "dps": 50000, "ehp": 10000, "rarity": 20, "advice": [{ "what": "Heavy Belt: 150 Life, 40% Fire Resistance", "state": "open" }] }
 ```
 
 ## Simulate
@@ -64,21 +64,21 @@ Path of Building is the source of every gain announced, on the character read in
 node lib/simulate.js <character.xml> <request.json>
 ```
 
-Copy `main`, `set`, `config` and `minimums` from `simulation` in `target.json`. Each variant starts again from the original build. Every request is measured against three enemies, so put all the variants of a step in one request, two at most at once:
+Copy `main`, `set`, `config` and `minimums` from `simulation` in `target.json`. Each variant starts again from the original build. Every request is measured against three enemies, so put all the variants of a step in one request, four at most at once:
 
 ```json
 {
-  "main": "Charged Slash",
+  "main": "Boneshatter",
   "set": 1,
   "config": { "conditionLeeching": true, "enemyIsBoss": "Boss" },
-  "minimums": { "FireResist": 75, "LootRarity": 30 },
+  "minimums": { "FireResist": 75, "LootRarity": 20 },
   "variants": [
-    { "name": "sword", "changes": [{ "slot": "Weapon 2", "item": "Rarity: RARE\nTest\nHoly Longsword\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nImplicits: 0\n150% increased Physical Damage\n20% increased Attack Speed" }] },
+    { "name": "mace", "changes": [{ "slot": "Weapon 1", "item": "Rarity: RARE\nTest\nAnvil Maul\nQuality: 20\nSockets: S S\nRune: Greater Iron Rune\nRune: Greater Iron Rune\nImplicits: 0\n150% increased Physical Damage\n20% increased Attack Speed" }] },
     { "name": "runes", "changes": [{ "slot": "Gloves", "runes": ["Perfect Body Rune"] }] },
     { "name": "anoint", "changes": [{ "slot": "Amulet", "anoint": "Frazzled" }] },
-    { "name": "gems", "changes": [{ "skill": "Charged Slash", "remove": ["Rage III"], "add": ["Rapid Attacks II"], "level": 20, "quality": 20, "sets": [1] }] },
-    { "name": "passives", "changes": [{ "passives": { "set": 0, "remove": [58827], "add": [27950], "attributes": { "14340": "Strength" } } }] },
-    { "name": "jewel", "changes": [{ "slot": "Jewel 2491", "item": "Rarity: RARE\nTest\nDiamond\nImplicits: 0\n12% increased Melee Damage" }] }
+    { "name": "gems", "changes": [{ "skill": "Boneshatter", "remove": ["Brutality I"], "add": ["Brutality II"], "level": 20, "quality": 20, "sets": [1] }] },
+    { "name": "passives", "changes": [{ "passives": { "set": 0, "remove": [10772], "add": [1087], "attributes": { "10247": "Strength" } } }] },
+    { "name": "jewel", "changes": [{ "slot": "Jewel 344", "item": "Rarity: RARE\nTest\nDiamond\nImplicits: 0\n12% increased Melee Damage" }] }
   ],
   "passives": { "set": 0, "points": 4 }
 }
@@ -112,7 +112,7 @@ armour, evasion or energy shield = (base + flat) * (1 + sum of %) * 1.20
 ```
 
 - With a budget, it goes in the price filter of the trade site.
-- Corruption is only advised on a duplicate, never on the equipped gem or item.
+- Never advise corruption, even on a duplicate.
 
 ## Answer
 

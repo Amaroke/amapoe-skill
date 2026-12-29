@@ -18,23 +18,23 @@ The target is the min-max piece of every slot, whatever its price. The player sh
 ```json
 {
   "first": "LootRarity",
-  "simulation": { "main": "Charged Slash", "set": 1, "config": { "conditionLeeching": true, "enemyIsBoss": "Boss" }, "minimums": { "FireResist": 75, "LootRarity": 30 } },
+  "simulation": { "main": "Boneshatter", "set": 1, "config": { "conditionLeeching": true, "enemyIsBoss": "Boss" }, "minimums": { "FireResist": 75, "LootRarity": 20 } },
   "slots": {
     "Belt": {
       "validated": "2026-01-31",
-      "bases": ["Plate Belt"],
-      "next": "Mageblood",
+      "bases": ["Heavy Belt"],
+      "next": "Headhunter",
       "priorities": ["+179 to maximum Life", "+351 to Armour", ["+45% to Fire Resistance", "+45% to Cold Resistance"]],
       "acceptable": [
         { "count": 1, "side": "prefix", "stats": ["+124 to maximum Mana"] },
         { "count": 2, "side": "suffix", "stats": ["+45% to Fire Resistance", "+27% to Chaos Resistance"] }
       ],
-      "changes": [{ "slot": "Belt", "item": "Rarity: RARE\nTarget\nPlate Belt\nImplicits: 0\n+179 to maximum Life" }]
+      "changes": [{ "slot": "Belt", "item": "Rarity: RARE\nTarget\nHeavy Belt\nImplicits: 0\n+179 to maximum Life" }]
     }
   },
-  "rules": [{ "name": "Life Leech", "stats": ["Leech 9.9% of Physical Attack Damage as Life"], "slots": ["Gloves", "Ring"], "count": 1 }],
-  "gems": { "Charged Slash": ["Close Combat II"] },
-  "finish": [{ "skill": "Charged Slash", "add": ["Close Combat II"] }]
+  "rules": [{ "name": "Mana Leech", "stats": ["Leech 8.9% of Physical Attack Damage as Mana"], "slots": ["Gloves", "Ring"], "count": 1 }],
+  "gems": { "Boneshatter": ["Brutality II"] },
+  "finish": [{ "skill": "Boneshatter", "add": ["Brutality II"] }]
 }
 ```
 

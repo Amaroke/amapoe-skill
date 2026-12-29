@@ -19,7 +19,7 @@ Never commit an account name, a character name, a poe.ninja character link or a 
 
 ## Git
 
-Commit and push directly to `main`, without a branch or pull request. Commit messages in English. Run the tests before each push.
+Commit messages in English. Run the tests before each push.
 
 ## Try local changes
 
