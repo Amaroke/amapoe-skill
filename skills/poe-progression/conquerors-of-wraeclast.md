@@ -1,12 +1,12 @@
 # Goals of Conquerors of Wraeclast
 
-Read on 2026-12-28, patch 1.0. `?` marks what a single source, an old guide or conflicting sources say.
+Read on 2026-12-29, patch 1.0.1 Hotfix 7. `?` marks what a single source, an old guide or conflicting sources say.
 
 ## Order
 
 The only list of the Progress section, in this order:
 
-1. **Permanent bonuses**: Campaign bonuses. Martyr of the First Edict, +1 passive, Site of the Chosen. Medved's Boon, 5% life and mana. Vorana's Boon, 5% to all elemental resistances. Uhtred's Boon, +10 spirit. Olroth's Boon, +1 weapon set point. The four boons come from ten-rune Expedition Remnants, or from the bosses of the Expedition quest `?`.
+1. **Permanent bonuses**: Campaign bonuses. Martyr of the First Edict, +1 passive, Site of the Chosen. Medved's Boon, 5% life and mana. Vorana's Boon, 5% to all elemental resistances. Uhtred's Boon, +10 spirit. Olroth's Boon, +1 weapon set point. The four boons come from ten-rune Expedition Remnants, in Expeditions of area level 78 or higher, tier 14 Waystone `?`: choose the boon in the Runeshape Tome, kill the nine waves, Shatter Remnant, then right-click the boon.
 2. **League challenges**, lost when the league ends: Ascendent, General, Collector, Master, Wayfarer, Forgemaster, Commander, Reaper.
 3. **Atlas quests**: Doryani's Science, Hilda's Hunting, Jado's Spycraft, Expedition quest with its five bosses.
 4. **Atlas trees**: Main, Abyss, Breach, Ritual, Delirium, Expedition, Temple.
@@ -27,7 +27,7 @@ Conquerors of Wraeclast, eight challenges, counted per account. The game shows t
 | The Wayfarer | Three of six: 5 Maps within a Rite of the Nameless, a Simulacrum, a Hive Fortress, an Abyssal Depths boss, a Grand Expedition, Xipocado in Atziri's Temple |
 | The Forgemaster | Use 12 of the 17 Reforging Currencies, found in castle treasuries among others |
 | The Commander | Fully upgrade the Castle |
-| The Reaper | Defeat Sevira, Rithva, Eldra and Laukoto. Warlords are only Beckoned in tier 15 Maps and higher `?` |
+| The Reaper | Defeat Sevira, Rithva, Eldra and Laukoto. Warlords are only Beckoned in tier 15 Maps and higher |
 
 ## Achievements
 
@@ -90,6 +90,8 @@ The Books of Knowledge of each mechanic also give points of its tree.
 - [Destructoid, league challenges](https://tech.yahoo.com/gaming/articles/conquerors-wraeclast-challenges-rewards-path-083410295.html)
 - [Gamertag Mythras, achievements](https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-achievements-trophies)
 - [RankedBoost, achievements](https://rankedboost.com/path-of-exile-2/achievements/)
+- [AllThings, Expedition boons](https://allthings.how/path-of-exile-2-medveds-boon/)
+- [AllThings, 1.0.1 patch notes](https://allthings.how/path-of-exile-2-1-0-1-patch-notes/)
 - [PoE2DB, quests](https://poe2db.tw/us/Quest)
 - [Maxroll, Atlas](https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping)
 - [AllThings, Atlas](https://allthings.how/path-of-exile-2-atlas-endgame-guide/)
