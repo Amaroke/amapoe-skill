@@ -42,11 +42,6 @@
     "best": { "rare monsters": "of rare m", "effectiveness": "d eff", "random modifiers": "m modif", "omens": "omens", "desecrated currency": "desecr", "hiveblood": "hiveb", "splinters": "simul", "verisium": "l veris" },
     "good": { "items, waystones and wombgifts found": "of [iw].+ found", "experience": "experience", "tribute": "tribute", "rerolls": "rerolling", "pit rewards": "twice as l", "closed pits": "reward for", "unique bosses": "unique bosses", "deliriousness": "deliriousness", "boss waystones": "tones dr", "frozen bosses": "encased", "logbooks": "logb" }
   },
-  "sell": {
-    "minimum": 20,
-    "lists": ["Currency", "UncutGems", "LineageSupportGems", "Runes", "SoulCores", "Idols", "Essences", "Ritual", "Breach", "Abyss", "Expedition", "Delirium"],
-    "keep": ["Divine Orb"]
-  },
   "filter": {
     "name": "Amapoe",
     "goldMinimum": 500,

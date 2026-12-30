@@ -1,6 +1,6 @@
 ---
 name: poe-filter
-description: Path of Exile 2 filters. Use it to set up, check or change the waystone, tablet and Sell stash searches, the Kalandra overlay or the loot filter.
+description: Path of Exile 2 filters. Use it to set up, check or change the waystone and tablet stash searches, the Kalandra overlay or the loot filter.
 argument-hint: "[what to change]"
 ---
 
@@ -19,7 +19,6 @@ Defences and the loot filter are read again at each run, nothing to install:
 | Dangerous waystone mods and big bonuses | `waystones.ratings`, `waystones.juicy` and `waystones.juicyPlus` in `settings.json`, a judgement on the tier 15 values of poe2db |
 | Tablet mods | `tablets.best` and `tablets.good` in `settings.json`, a choice: no source publishes prices per mod |
 | Character defences | Path of Building export of poe.ninja |
-| What to sell | prices of poe.ninja, item descriptions of repoe-fork |
 | Loot filter | NeverSink |
 | Wording of the mods | poe2db, copied in `lib/mods.json`, to update after a patch |
 
@@ -40,13 +39,10 @@ Adapted to the character:
 - `character`: poe.ninja link, in `settings.local.json` only.
 - `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label. `discardFrom`, `ratings` by label, `juicy` and `juicyPlus`, the minimum of each bonus in multiples of 10.
 - `tablets`: `best` and `good`, a name and the piece of text to search.
-- `sell`: `minimum`, the price in Chaos Orbs of one item, `lists`, the poe.ninja categories to sell among those of `LISTS` in `lib/sell.js`, and `keep`, the names never to sell. A local `keep` replaces the default one: repeat Divine Orb in it.
 - `filter`: filter name, gold minimum, minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden currency and trial keys (`hidden`), items always shown (`shown`).
 - `kalandra`, `widgets`, `priceKey`, `modsKey`: Kalandra options, stash tab, trash threshold and keys.
 
-The Sell searches cover the items of `sell.lists` worth `sell.minimum` or more: by default the Currency, Gem, Augment, Essence, Ritual, Breach, Abyss, Expedition and Delirium stash tabs, the most expensive first, in as many searches as the 250 characters need. Each one works on any stash tab. Fragments, tablets, rares and unique gear are left out. Offer to put in `keep` the priced items of the target: runes, supports, `next`.
-
-The section "Search template" of the plugin's `README.md` holds the other stash searches. The section name becomes the search name in Kalandra.
+The section "Search template" of the plugin's `README.md` holds the stash searches. The section name becomes the search name in Kalandra.
 
 ## Loot filter
 
@@ -66,15 +62,15 @@ Written in the game folder: NeverSink level 6, with every Stackable Currency, Om
 node lib/config.js
 ```
 
-   `WAYSTONE MODS` explains the choices. `SELL` counts the items covered, and names those that no search can isolate and those that also show other items: repeat both to the player. When it is `ERROR`, the old Sell searches stay. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`. All up to date: say so and stop there.
-3. **Ask for approval.** Show every change in plain words, with old and new values and the reason of each discarded mod, except the Sell searches, summed up by their number and minimum, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. On a no, stop there.
+   `WAYSTONE MODS` explains the choices. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`. All up to date: say so and stop there.
+3. **Ask for approval.** Show every change in plain words, with old and new values and the reason of each discarded mod, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. On a no, stop there.
 4. **Apply** with the id after `PLAN` in the approved preview:
 
 ```bash
 node lib/config.js --apply <id>
 ```
 
-   If the changes are no longer the approved ones, the script applies nothing: preview and ask again. Prices move, so this can happen with the Sell searches alone. Then run the preview once more: `KALANDRA` and the filter must be `UP TO DATE`, and Kalandra must be running. If the filter changed, tell the player to reload it in the game options, or to select it the first time.
+   If the changes are no longer the approved ones, the script applies nothing: preview and ask again. Then run the preview once more: `KALANDRA` and the filter must be `UP TO DATE`, and Kalandra must be running. If the filter changed, tell the player to reload it in the game options, or to select it the first time.
 5. **List the differences with NeverSink**, only if the player asks:
 
 ```bash
