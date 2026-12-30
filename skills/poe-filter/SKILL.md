@@ -56,30 +56,39 @@ Written in the game folder: NeverSink level 6, with every Stackable Currency, Om
 
 ## Steps
 
-Each run is a guided review, even when everything is up to date. Skip the questions only when the player asks for one precise change.
+Every run starts with the question of step 1 and ends with the summary of step 7, whether something changed or not.
 
-1. **Preview**. It writes nothing:
+1. **Ask what to change**, before anything else, with AskUserQuestion and several choices allowed: loot filter, waystones, tablets, or nothing, only the summary. When the player already named the part or the change, do not ask again.
+2. **Preview**. It writes nothing:
 
 ```bash
 node lib/config.js
 ```
 
    `WAYSTONE MODS` gives the defences of the character, the score of every mod, what is discarded alone or in a pair, and the pairs that the search has no room for. `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`.
-2. **Review with the player**, one part after the other, each with its current values in a short table, then AskUserQuestion with "keep" as an option and your recommendation first:
-   - Danger: from the defences, the recovery and the fixed choices of `profile.md`, estimate what each mod of score 3 or more does to this character, and propose the scores to change with the reason. Name the pairs that the search misses.
-   - Juicy waystones: the minimums of `juicy.alone` and `juicy.together`.
+3. **Review the chosen parts only**, one after the other, each with its current values in a short table, then AskUserQuestion with "keep" as an option and your recommendation first. A precise change already given needs no question.
+   - Loot filter: what is hidden, what is shown and the volumes, from the differences of step 7.
+   - Waystones: from the defences, the recovery and the fixed choices of `profile.md`, estimate what each mod of score 3 or more does to this character, and propose the scores to change with the reason. Then the minimums of `juicy.alone` and `juicy.together`.
    - Tablets: the stats and their minimum roll.
-   - Loot filter: what is hidden, shown or changed in volume compared with NeverSink, from `node lib/config.js --differences`, grouped by effect for the player, with item names: hidden here, shown here and hidden by NeverSink with the volume, changed volume. Sum up a group of more than twenty items by family, with its exceptions.
-3. **Change the settings** that the player chose, then preview again. No change and all up to date: say so and stop there. Write in the personal `settings.local.json`, which overrides any key of `settings.json`, never in the plugin folder nor in Kalandra's config. Changing a default or the search template for everyone is done in the plugin's Git repo, with its tests. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra.
-4. **Ask for approval.** Show every change in plain words, with old and new values and the reason of each discarded mod, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. On a no, stop there.
-5. **Apply** with the id after `PLAN` in the approved preview:
+4. **Change the settings** that the player chose, in the personal `settings.local.json`, which overrides any key of `settings.json`, never in the plugin folder nor in Kalandra's config, then preview again. Changing a default or the search template for everyone is done in the plugin's Git repo, with its tests. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra.
+5. **Ask for approval** when something is `TO CHANGE`, even if the player changed no setting. Show every change in plain words, with old and new values and the reason of each discarded mod, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. All up to date, or a no: go to step 7.
+6. **Apply** with the id after `PLAN` in the approved preview:
 
 ```bash
 node lib/config.js --apply <id>
 ```
 
    If the changes are no longer the approved ones, the script applies nothing: preview and ask again. Then run the preview once more: `KALANDRA` and the filter must be `UP TO DATE`, and Kalandra must be running. If the filter changed, tell the player to reload it in the game options, or to select it the first time.
-6. **End with "What changed"**, in the user's language: searches, Kalandra marks and settings, loot filter, before and after. `THRESHOLD` and `MOVED` often come from a NeverSink update.
+7. **Always end with the summary**, in the user's language, of the three parts, even those that the player did not choose. Start with what changed, before and after, or say that nothing did, and name what was refused or is in `ERROR`. `THRESHOLD` and `MOVED` often come from a NeverSink update. Then:
+   - **Loot filter**: what is different from NeverSink, from the command below. Group by effect for the player, with item names, in this order: hidden here, shown here and hidden by NeverSink with the volume, changed volume. Sum up a group of more than twenty items by family, with its exceptions.
+   - **Waystones**: what makes the score, with the defences of the character, every mod by score from 5 to 0 and the reason of each score that the character raised or lowered. Then the levels: what is Trash alone, what is Trash in a pair, the pairs that the search misses, and the minimums that make a waystone Juicy.
+   - **Tablets**: each stat that counts with its minimum roll, what is Juicy and what never counts.
+
+```bash
+node lib/config.js --differences
+```
+
+   The minimums and the tablet stats are in `settings.json`, overridden by `settings.local.json`.
 
 ## Guarantees
 
