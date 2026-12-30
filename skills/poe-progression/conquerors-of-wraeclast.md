@@ -1,12 +1,12 @@
 # Goals of Conquerors of Wraeclast
 
-Read on 2026-12-29, patch 1.0.1 Hotfix 7. `?` marks what a single source, an old guide or conflicting sources say.
+Read on 2026-12-30, patch 1.0.1 Hotfix 8. `?` marks what a single source, an old guide or conflicting sources say.
 
 ## Order
 
 The only list of the Progress section, in this order:
 
-1. **Permanent bonuses**: Campaign bonuses. Martyr of the First Edict, +1 passive, Site of the Chosen. Medved's Boon, 5% life and mana. Vorana's Boon, 5% to all elemental resistances. Uhtred's Boon, +10 spirit. Olroth's Boon, +1 weapon set point. The four boons come from ten-rune Expedition Remnants, in Expeditions of area level 78 or higher, tier 14 Waystone `?`: choose the boon in the Runeshape Tome, kill the nine waves, Shatter Remnant, then right-click the boon.
+1. **Permanent bonuses**: Campaign bonuses. Martyr of the First Edict, +1 passive, Site of the Chosen. Medved's Boon, 5% life and mana. Vorana's Boon, 5% to all elemental resistances. Uhtred's Boon, +10 spirit. Olroth's Boon, +1 weapon set point. The four boons come from ten-rune Expedition Remnants, in Expeditions of area level 78 or higher, tier 14 Waystone or higher: choose the boon in the Runeshape Tome, kill the nine waves, each one adds a rune, Shatter Remnant, then right-click the boon. First rune: Rage for Medved, Death for Vorana, Ward for Uhtred, Oath for Olroth `?`.
 2. **League challenges**, lost when the league ends: Ascendent, General, Collector, Master, Wayfarer, Forgemaster, Commander, Reaper.
 3. **Atlas quests**: Doryani's Science, Hilda's Hunting, Jado's Spycraft, Expedition quest with its five bosses.
 4. **Atlas trees**: Main, Abyss, Breach, Ritual, Delirium, Expedition, Temple.
@@ -91,6 +91,7 @@ The Books of Knowledge of each mechanic also give points of its tree.
 - [Gamertag Mythras, achievements](https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-achievements-trophies)
 - [RankedBoost, achievements](https://rankedboost.com/path-of-exile-2/achievements/)
 - [AllThings, Expedition boons](https://allthings.how/path-of-exile-2-medveds-boon/)
+- [PoE2DB, Medved's Boon](https://poe2db.tw/us/Medveds_Boon)
 - [AllThings, 1.0.1 patch notes](https://allthings.how/path-of-exile-2-1-0-1-patch-notes/)
 - [PoE2DB, quests](https://poe2db.tw/us/Quest)
 - [Maxroll, Atlas](https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping)
