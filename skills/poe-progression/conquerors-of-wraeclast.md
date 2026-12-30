@@ -27,7 +27,7 @@ Conquerors of Wraeclast, eight challenges, counted per account. The game shows t
 | The Wayfarer | Three of six: 5 Maps within a Rite of the Nameless, a Simulacrum, a Hive Fortress, an Abyssal Depths boss, a Grand Expedition, Xipocado in Atziri's Temple |
 | The Forgemaster | Use 12 of the 17 Reforging Currencies, found in castle treasuries among others |
 | The Commander | Fully upgrade the Castle |
-| The Reaper | Defeat Sevira, Rithva, Eldra and Laukoto. Warlords are only Beckoned in tier 15 Maps and higher |
+| The Reaper | Defeat Sevira, Rithva, Eldra and Laukoto. Warlords are only Beckoned in tier 15 Maps and higher. Sevira needs the Signets of the three others, dropped or bought. Counter stuck at 3 of 4: speak to Doryani in the hideout or type `/recheck_achievements` `?` |
 
 ## Achievements
 
@@ -38,11 +38,11 @@ Conquerors of Wraeclast, eight challenges, counted per account. The game shows t
 | The Ascendant, Transcendance, Unlimited Potential | Earn the 1st, 2nd and 3rd set of Ascendancy points |
 | Adventurer, Journeyman, Pioneer | Complete a tier 5, 10 and 15 Map |
 | Into the Abyss | Discover the Well of Souls |
-| Forced Entry | Discover the Deserted Kalguuran Post |
+| Forced Entry | Discover the Deserted Kalguuran Post, Act 4: bring the four Torn Map Pieces of Whakapanu Island, Kedge Bay, Isle of Kin and Shrike Island to Dannig in Kingsmarch, sail to Plunder's Point, detonate the explosives, survive the Expedition and enter |
 | Archaeologist | Discover the Lost Temple, through the Vaal Ruins |
 | Twist of Fate | Defeat Zarokh, Trial of the Sekhemas |
 | Controlled Chaos | Defeat the Trialmaster, Trial of Chaos |
-| Master of the Atlas | Defeat the final Endgame Boss |
+| Master of the Atlas | Defeat the final Endgame Boss, the Arbiter of Divinity |
 | Liberator | Defeat 100 different bosses |
 | Treasure Hunter | Open 50 rare chests |
 | Illustrious Collector | Identify 10 unique items |
@@ -90,6 +90,9 @@ The Books of Knowledge of each mechanic also give points of its tree.
 - [Destructoid, league challenges](https://tech.yahoo.com/gaming/articles/conquerors-wraeclast-challenges-rewards-path-083410295.html)
 - [Gamertag Mythras, achievements](https://gamertagmythras.com/blog/path-of-exile-2/path-of-exile-2-achievements-trophies)
 - [RankedBoost, achievements](https://rankedboost.com/path-of-exile-2/achievements/)
+- [Games.gg, achievements](https://games.gg/path-of-exile-2/guides/path-of-exile-2-achievements-all-25-how-to-get-them/)
+- [Games.gg, Deserted Kalguuran Post](https://games.gg/path-of-exile-2/guides/path-of-exile-2-deserted-kalguuran-post-guide/)
+- [DTGRE, The Reaper stuck at 3 of 4](https://www.dtgre.com/2026/12/poe-2-reaper-challenge-stuck-3-4-sevira-credit-fix.html)
 - [AllThings, Expedition boons](https://allthings.how/path-of-exile-2-medveds-boon/)
 - [PoE2DB, Medved's Boon](https://poe2db.tw/us/Medveds_Boon)
 - [AllThings, 1.0.1 patch notes](https://allthings.how/path-of-exile-2-1-0-1-patch-notes/)
