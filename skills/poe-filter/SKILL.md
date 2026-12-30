@@ -39,7 +39,7 @@ Adapted to the character:
 
 - `character`: poe.ninja link, in `settings.local.json` only.
 - `waystones`: `add` and `keep`, mods to always discard or always accept, by their Kalandra label. `discardFrom`, `pairFrom`, `ratings` by label, `juicy.alone` and `juicy.together`, the minimum of each bonus in multiples of 10.
-- `tablets`: a name and the piece of text to search, with its minimum roll.
+- `tablets`: a name and the piece of text to search, with its minimum roll. `null` turns a stat off.
 - `filter`: filter name, gold minimum, minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), sound volume from 0 to 300 by NeverSink tier (`tiers`) and by item (`volumes`, which wins), hidden currency and trial keys (`hidden`), items always shown (`shown`).
 - `kalandra`, `widgets`, `priceKey`, `modsKey`: Kalandra options, stash tab, trash threshold and keys.
 
