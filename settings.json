@@ -2,7 +2,8 @@
   "waystones": {
     "add": [],
     "keep": [],
-    "discardFrom": 4,
+    "discardFrom": 5,
+    "pairFrom": 4,
     "ratings": {
       "Monster Damage Penetrates #% Elemental Resistances": { "danger": 5, "against": "elemental" },
       "#% maximum Player Resistances": { "danger": 4, "against": "elemental" },
@@ -35,12 +36,18 @@
       "Monsters take #% reduced Extra Damage from Critical Hits": { "danger": 0 },
       "#% less effect of Curses on Monsters": { "danger": 0 }
     },
-    "juicy": { "itemRarity": 50, "monsterRarity": 50, "packSize": 30, "monsterEffectiveness": 40, "waystoneDropChance": 110 },
-    "juicyPlus": { "itemRarity": 60, "monsterRarity": 60, "packSize": 40, "monsterEffectiveness": 50, "waystoneDropChance": 120 }
+    "juicy": {
+      "alone": { "itemRarity": 50, "monsterRarity": 50, "packSize": 30, "monsterEffectiveness": 40 },
+      "together": { "itemRarity": 40, "monsterRarity": 40, "packSize": 20, "monsterEffectiveness": 30 }
+    }
   },
   "tablets": {
-    "best": { "rare monsters": "of rare m", "effectiveness": "d eff", "random modifiers": "m modif", "omens": "omens", "desecrated currency": "desecr", "hiveblood": "hiveb", "splinters": "simul", "verisium": "l veris" },
-    "good": { "items, waystones and wombgifts found": "of [iw].+ found", "experience": "experience", "tribute": "tribute", "rerolls": "rerolling", "pit rewards": "twice as l", "closed pits": "reward for", "unique bosses": "unique bosses", "deliriousness": "deliriousness", "boss waystones": "tones dr", "frozen bosses": "encased", "logbooks": "logb" }
+    "item rarity, 10 or more": "1[0-2]% increased rarity of items f",
+    "monster rarity, 18 or more": "(1[89]|20)% increased monster r",
+    "rare monsters, 30 or more": "3.% increased number of rare m",
+    "magic monsters, 35 or more": "(3[5-9]|40)% increased magic m",
+    "pack size, 6 or more": "[67]% increased pack size in",
+    "effectiveness, 13 or more": "have 1[3-5]% increased eff"
   },
   "filter": {
     "name": "Amapoe",

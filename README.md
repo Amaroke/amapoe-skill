@@ -23,8 +23,8 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 Ready to click in Kalandra, with values adapted to your character:
 
-- **Waystones**: To Alch, To Exalt, To Corrupt, Trash, Good, Juicy for about the best quarter and Juicy + for about the best 5%. Every tier 15 mod listed by poe2db has a danger rating from 0 to 5 in the settings. Your character's defences raise or lower it, and a mod rated 4 or more is discarded.
-- **Tablets**: Tablets To Alch, then Good, Juicy and Juicy + by the best mod of the tablet, whatever its mechanic.
+- **Waystones**: To Alch, To Exalt, To Corrupt, Trash and Juicy. Every tier 15 mod listed by poe2db has a danger score from 0 to 5 in the settings, raised or lowered by your character's defences. A mod of score 5 is discarded alone, and those of score 4 when two of them are together. Juicy is about the best quarter of the others.
+- **Tablets**: Tablets To Alch, and Juicy Tablets for a good roll of a stat of the map, never for a mechanic.
 
 The template is in [Search template](#search-template). You can always refuse or accept a mod yourself in the settings.
 
@@ -75,7 +75,7 @@ Your files are in `amapoe`, in your user folder, or in the folder given by the `
 
 | File | Content | Place |
 | --- | --- | --- |
-| [settings.json](settings.json) | Defaults: waystone danger ratings and big bonuses, tablet mods, sounds, shown and hidden items, gold threshold, overlay options | plugin |
+| [settings.json](settings.json) | Defaults: waystone danger scores and big bonuses, tablet stats, sounds, shown and hidden items, gold threshold, overlay options | plugin |
 | `settings.local.json` | Your character, account and league, plus any default you want to override | `amapoe` |
 | `characters/<name>/` | Your profile, your target, your stats and advice history | `amapoe` |
 | `data/` | Affixes, bases, runes and passives downloaded from Path of Building | `amapoe` |
@@ -84,10 +84,11 @@ Your settings always win over what you changed inside Kalandra, except for the s
 
 ## Limits
 
-- No source publishes tablet prices per mod: the list of good mods is a choice, in the settings.
+- The game search cannot add scores: it only finds one mod, or two mods together. When it has no room left for every pair, the preview names the missing ones.
+- The rolls that make a tablet Juicy are a choice, in the settings.
 - The danger ratings are a judgement on the tier 15 values, not a simulation of the waystone. Desecrated mods are not rated.
 - Prices of rare items are never estimated, and the trade site is never queried.
-- The Juicy and Juicy + shares come from a draw of six mods with equal chances: the real odds are not published.
+- The Juicy share comes from a draw of six mods with equal chances: the real odds are not published.
 - The searches are tested on sample waystone and tablet texts, not by the game itself.
 
 ## Search template
@@ -96,11 +97,9 @@ The script reads the searches in this section.
 
 English game client, 250 characters at most each. The section name becomes the search name in Kalandra.
 
-The script fills the braces: `{trash}` with the waystone mods to discard, `{juicy}` and `{juicyPlus}` with the big bonuses, `{bestTablet}` and `{goodTablet}` with the tablet mods. A value written `{name?}` is left out when the search would be too long.
+The script fills the braces: `{trash}` with the waystone mods to discard alone, `{pair}` with the pairs to discard, by repeating its group, `{juicyRarity}` and `{juicyMonsters}` with the big bonuses, `{juicyTablet}` with the tablet stats. A value written `{name?}` is left out when the search would be too long.
 
-Waystones: every tier 15 or 16 waystone matches exactly one of the searches 1 to 7. When too many mods are discarded, Juicy has no room left to exclude Juicy + and shows both.
-
-Tablets: the best mod of a rare gives its level, whatever its mechanic. Uniques match no search: their price depends on their name.
+Waystones: sort Trash first. A pair of risky mods can only be searched, not excluded, so such a waystone also shows in To Exalt, To Corrupt or Juicy. A corrupted waystone that matches neither Trash nor Juicy is an ordinary one to play.
 
 ### 1. To Alch
 
@@ -134,45 +133,25 @@ Action: Vaal Orb to try for tier 16. The waystone can also drop to tier 14.
 
 ### 4. Trash
 
-Rares and corrupted waystones with at least one trash mod, or of tier 14.
+Rares and corrupted waystones with a trash mod, with two risky mods, or of tier 14. Use it before the other searches.
 
 Action: sell or discard.
 
 ```text
-"er 1[4-6]\)" "y: r|corr" "er 14\)|{trash}"
+"er 1[4-6]\)" "y: r|corr" "er 14\)|{trash}|{pair}"
 ```
 
-### 5. Good
+### 5. Juicy
 
-Every corrupted tier 15 or 16 waystone without a trash mod or a big bonus, whatever its rarity.
-
-Action: play.
-
-```text
-"er 1[56]\)" "corr" "!{trash}|{juicy}"
-```
-
-### 6. Juicy
-
-Corrupted waystones without a trash mod, with at least one bonus that reaches its minimum in `waystones.juicy`: about the best quarter.
-
-Action: play with good tablets.
-
-```text
-"er 1[56]\)" "corr" "{juicy}" "!{trash}|{juicyPlus?}"
-```
-
-### 7. Juicy +
-
-The same with the minimums of `waystones.juicyPlus`: about the best 5%.
+Corrupted waystones without a trash mod, with one bonus that reaches its minimum in `waystones.juicy.alone`, or a rarity and a pack size or effectiveness that both reach theirs in `waystones.juicy.together`: about the best quarter.
 
 Action: play with your best tablets.
 
 ```text
-"er 1[56]\)" "corr" "{juicyPlus}" "!{trash}"
+"er 1[56]\)" "corr" "{juicyRarity}" "{juicyMonsters}" "!{trash?}"
 ```
 
-### 8. Tablets To Alch
+### 6. Tablets To Alch
 
 Every uncorrupted normal or magic tablet. A tablet can only become rare with the Atlas passives Environment of the Exceptional or Divine Power.
 
@@ -182,34 +161,14 @@ Action: Orb of Alchemy, which replaces the mods of magic tablets.
 "tablet" "y: [nm]" "!corr"
 ```
 
-### 9. Good Tablets
+### 7. Juicy Tablets
 
-Rares without a mod of `tablets.best` or `tablets.good`.
-
-Action: play on Good waystones.
-
-```text
-"tablet" "y: r" "!{bestTablet}|{goodTablet}"
-```
-
-### 10. Juicy Tablets
-
-Rares with a mod of `tablets.good` and none of `tablets.best`.
+Rares with a good roll of a stat in `tablets`.
 
 Action: play on Juicy waystones.
 
 ```text
-"tablet" "y: r" "{goodTablet}" "!{bestTablet}"
-```
-
-### 11. Juicy + Tablets
-
-Rares with a mod of `tablets.best`.
-
-Action: play on Juicy + waystones, or price check before selling.
-
-```text
-"tablet" "y: r" "{bestTablet}"
+"tablet" "y: r" "{juicyTablet}"
 ```
 
 ### Waystone pieces
