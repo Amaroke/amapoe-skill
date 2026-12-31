@@ -33,7 +33,7 @@ The loot filter is read again at each run, nothing to install:
 - `character`: poe.ninja link, in `settings.local.json` only.
 - `waystones`: `juicy.alone` and `juicy.together`, the minimum of each bonus in multiples of 10.
 - `tablets`: a name and the piece of text to search, with its minimum roll. `null` turns a stat off.
-- `filter`: filter name, gold minimum (`null` keeps the one of NeverSink), minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), hidden currency and trial keys (`hidden`), items always shown (`shown`), and:
+- `filter`: filter name, gold minimum (`null` keeps the one of NeverSink), minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), hidden currency, trial keys and uniques by base (`hidden`), items always shown (`shown`), and:
   - `allCurrency`: `false` starts from level 6 as it is, instead of showing every currency.
   - Sound volume from 0 to 300, the last one wins: currency by NeverSink tier (`tiers`), any type or rule (`sounds`), item (`volumes`). `null` turns a default off.
   - A rule is written `type tier`, such as `ut->rare gear5b`. `hiddenRules` hides it, `disabledRules` removes it so that the next rules decide, `onlyBases` replaces its bases.
