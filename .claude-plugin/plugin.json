@@ -2,6 +2,6 @@
   "name": "amapoe",
   "description": "Path of Exile 2 assistant: stash searches, Kalandra overlay, loot filter and next upgrades for your character",
   "author": { "name": "Amaroke" },
-  "repository": "https://github.com/Amaroke/amapoe-skill",
+  "repository": "https://github.com/Amaroke/poe-skills",
   "license": "MIT"
 }

@@ -1,4 +1,4 @@
-# amapoe-skill
+# poe-skills
 
 A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give it your character: it sets up your stash searches, price overlay and loot filter, then tells you what to improve next.
 
@@ -30,7 +30,7 @@ The template is in [Search template](#search-template), and the minimums are in 
 
 ### Loot filter
 
-The filter starts from the strictest level of [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), then shows what your settings ask for: currency, Greater Runes, Verisium, gems and relics, with your own sound volumes. Trial keys (Inscribed Ultimatum and Barya) and Uncut Skill and Spirit Gems below level 19 are hidden. It is generated on your PC from the latest NeverSink version and is not stored in this repo.
+The filter starts from the strictest level of [NeverSink's filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), then shows what your settings ask for: currency, Greater Runes, Verisium, gems and relics, with your own sound volumes. Trial keys (Inscribed Ultimatum and Barya) and Uncut Skill and Spirit Gems below level 19 are hidden. It can also keep NeverSink's choices and only hide, show or quiet the rules you name. It is generated on your PC from the latest NeverSink version and is not stored in this repo. An example of the result: [poe-filter](https://github.com/Amaroke/poe-filter).
 
 ### Nothing changes without your approval
 
@@ -48,7 +48,7 @@ The filter starts from the strictest level of [NeverSink's filter](https://githu
 ## Setup
 
 ```bash
-claude plugin marketplace add Amaroke/amapoe-skill
+claude plugin marketplace add Amaroke/poe-skills
 claude plugin install amapoe@amapoe
 ```
 

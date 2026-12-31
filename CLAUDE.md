@@ -1,4 +1,4 @@
-# amapoe-skill
+# poe-skills
 
 Claude Code plugin for Path of Exile 2. The game client is in English: keep item and stat names in English.
 
