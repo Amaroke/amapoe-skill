@@ -46,7 +46,7 @@ The section "Search template" of the plugin's `README.md` holds the stash search
 
 Written in the game folder: NeverSink level 6. By default every Stackable Currency, Omen and Greater Rune is shown except `hidden`, and gold from the minimum set.
 
-- `shown`: `types`, the NeverSink types where nothing is hidden, except gems below `gemMinimum`, and `bases`, the uniques and currency to show by base. The sound of those that level 6 hid is set to `volume`.
+- `shown`: `types`, the NeverSink types where nothing is hidden, except gems below `gemMinimum`, and `bases`, the uniques, currency and runes to show by base. The sound of those that level 6 hid is set to `volume`, and a base without a sound gets one.
 - Source: the most recent between NeverSink's GitHub and the online copy downloaded by the game.
 - Style of an item that level 6 hides: the one of the strictest level that shows it.
 - Never edit the generated file by hand.
