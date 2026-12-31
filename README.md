@@ -21,12 +21,12 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 ### Stash searches
 
-Ready to click in Kalandra, with values adapted to your character:
+Ready to click in Kalandra:
 
-- **Waystones**: To Alch, To Exalt, To Corrupt, Trash and Juicy. Every tier 15 mod listed by poe2db has a danger score from 0 to 5 in the settings, raised or lowered by your character's defences. A mod of score 5 is discarded alone, and those of score 4 when two of them are together. Juicy is about the best quarter of the others.
-- **Tablets**: Tablets To Alch, and Juicy Tablets for a good roll of a stat of the map, never for a mechanic.
+- **Waystones**: Juicy, about the best quarter of the 6-mod waystones, from their bonuses only. Dangerous mods are ignored.
+- **Tablets**: Juicy Tablets, for a good roll of a stat of the map, never for a mechanic.
 
-The template is in [Search template](#search-template). You can always refuse or accept a mod yourself in the settings.
+The template is in [Search template](#search-template), and the minimums are in the settings.
 
 ### Loot filter
 
@@ -75,18 +75,17 @@ Your files are in `amapoe`, in your user folder, or in the folder given by the `
 
 | File | Content | Place |
 | --- | --- | --- |
-| [settings.json](settings.json) | Defaults: waystone danger scores and big bonuses, tablet stats, sounds, shown and hidden items, gold threshold, overlay options | plugin |
+| [settings.json](settings.json) | Defaults: waystone bonuses, tablet stats, sounds, shown and hidden items, gold threshold, overlay options | plugin |
 | `settings.local.json` | Your character, account and league, plus any default you want to override | `amapoe` |
 | `characters/<name>/` | Your profile, your target, your stats and advice history | `amapoe` |
 | `data/` | Affixes, bases, runes and passives downloaded from Path of Building | `amapoe` |
 
-Your settings always win over what you changed inside Kalandra, except for the searches you added and your orange and green marks, which are kept.
+Your settings always win over what you changed inside Kalandra, except for the searches you added and your marks on the mods, which are kept.
 
 ## Limits
 
-- The game search cannot add scores: it only finds one mod, or two mods together. When it has no room left for every pair, the preview names the missing ones.
 - The rolls that make a tablet Juicy are a choice, in the settings.
-- The danger ratings are a judgement on the tier 15 values, not a simulation of the waystone. Desecrated mods are not rated.
+- Juicy only looks at the bonuses of a waystone: check its mods yourself before you play it.
 - Prices of rare items are never estimated, and the trade site is never queried.
 - The Juicy share comes from a draw of six mods with equal chances: the real odds are not published.
 - The searches are tested on sample waystone and tablet texts, not by the game itself.
@@ -97,71 +96,19 @@ The script reads the searches in this section.
 
 English game client, 250 characters at most each. The section name becomes the search name in Kalandra.
 
-The script fills the braces: `{trash}` with the waystone mods to discard alone, `{pair}` with the pairs to discard, by repeating its group, `{juicyRarity}` and `{juicyMonsters}` with the big bonuses, `{juicyTablet}` with the tablet stats. A value written `{name?}` is left out when the search would be too long.
+The script fills the braces: `{juicyRarity}` and `{juicyMonsters}` with the big bonuses, `{juicyTablet}` with the tablet stats.
 
-Waystones: sort Trash first. A pair of risky mods can only be searched, not excluded, so such a waystone also shows in To Exalt, To Corrupt or Juicy. A corrupted waystone that matches neither Trash nor Juicy is an ordinary one to play.
+### 1. Juicy
 
-### 1. To Alch
-
-Every uncorrupted normal or magic waystone, even with a trash mod.
-
-Action: Orb of Alchemy, which replaces the mods of magic waystones.
-
-```text
-"er 1[56]\)" "y: [nm]" "!corr"
-```
-
-### 2. To Exalt
-
-Uncorrupted rares without a trash mod that still have an open mod slot.
-
-Action: Exalted Orb down to 0 revives, which means 6 mods. The waystone then leaves this search.
-
-```text
-"er 1[56]\)" "y: r" "le: [1-9]" "!corr|{trash}"
-```
-
-### 3. To Corrupt
-
-Uncorrupted rares with 6 mods and no trash mod.
-
-Action: Vaal Orb to try for tier 16. The waystone can also drop to tier 14.
-
-```text
-"er 1[56]\)" "y: r" "le: 0" "!corr|{trash}"
-```
-
-### 4. Trash
-
-Rares and corrupted waystones with a trash mod, with two risky mods, or of tier 14. Use it before the other searches.
-
-Action: sell or discard.
-
-```text
-"er 1[4-6]\)" "y: r|corr" "er 14\)|{trash}|{pair}"
-```
-
-### 5. Juicy
-
-Corrupted waystones without a trash mod, with one bonus that reaches its minimum in `waystones.juicy.alone`, or a rarity and a pack size or effectiveness that both reach theirs in `waystones.juicy.together`: about the best quarter.
+Tier 15 or 16 waystones, corrupted or not, with one bonus that reaches its minimum in `waystones.juicy.alone`, or a rarity and a pack size or effectiveness that both reach theirs in `waystones.juicy.together`. Their mods are not checked.
 
 Action: play with your best tablets.
 
 ```text
-"er 1[56]\)" "corr" "{juicyRarity}" "{juicyMonsters}" "!{trash?}"
+"er 1[56]\)" "{juicyRarity}" "{juicyMonsters}"
 ```
 
-### 6. Tablets To Alch
-
-Every uncorrupted normal or magic tablet. A tablet can only become rare with the Atlas passives Environment of the Exceptional or Divine Power.
-
-Action: Orb of Alchemy, which replaces the mods of magic tablets.
-
-```text
-"tablet" "y: [nm]" "!corr"
-```
-
-### 7. Juicy Tablets
+### 2. Juicy Tablets
 
 Rares with a good roll of a stat in `tablets`.
 
@@ -176,15 +123,10 @@ Action: play on Juicy waystones.
 | Piece | Meaning |
 | --- | --- |
 | `er 1[56]\)` | tier 15 or 16 |
-| `er 1[4-6]\)` | tier 14, 15 or 16 |
-| `y: [nm]` | Normal or Magic |
 | `y: r` | Rare |
-| `le: 0` | 0 revives, so 6 mods |
-| `le: [1-9]` | at least 1 revive, so 5 mods at most |
-| `corr` | corrupted |
 | `rarity: \+([5-9].\|1..)%` | Item Rarity or Monster Rarity of 50% or more, and so on for each bonus |
 
-A space between two groups means AND, `|` means OR, `!` excludes.
+A space between two groups means AND, `|` means OR.
 
 ## Tests
 
