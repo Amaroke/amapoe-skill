@@ -25,6 +25,7 @@ Ready to click in Kalandra:
 
 - **Waystones**: Juicy, about the best quarter of the 6-mod waystones, from their bonuses only. Dangerous mods are ignored.
 - **Tablets**: Juicy Tablets, for a good roll of a stat of the map, never for a mechanic.
+- **Breach Farm**: the waystones and the Breach Tablets of [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
 
 The template is in [Search template](#search-template), and the minimums are in the settings.
 
@@ -118,11 +119,32 @@ Action: play on Juicy waystones.
 "tablet" "y: r" "{juicyTablet}"
 ```
 
+### 3. Breach Farm Waystones
+
+Tier 15 waystones with six mods, Item Rarity of 50% or more and Monster Effectiveness of 20% or more, corrupted or not.
+
+Action: play in Faridun Cities, then in Desert maps.
+
+```text
+"er 15\)" "le: 0" "m rarity: \+([5-9].|1..)%" "iveness: \+([2-9].|1..)%"
+```
+
+### 4. Breach Farm Tablets
+
+Breach Tablets whose Unstable Breaches spawn 2 additional Rare Monsters when Stabilised, with at least two of these mods: Monster Effectiveness, Effectiveness of Rare Breach Monsters, Rarity of Items, additional random Modifier. Each group of three contains at least one of them, which means two of the four.
+
+Action: play on Breach Farm waystones.
+
+```text
+"spawn 2 additional rare" "rs have 1.% i|ss of rare|y of items f" "rs have 1.% i|ss of rare|random m" "rs have 1.% i|y of items f|random m" "ss of rare|y of items f|random m"
+```
+
 ### Waystone pieces
 
 | Piece | Meaning |
 | --- | --- |
 | `er 1[56]\)` | tier 15 or 16 |
+| `le: 0` | 0 revives, so six mods |
 | `y: r` | Rare |
 | `rarity: \+([5-9].\|1..)%` | Item Rarity or Monster Rarity of 50% or more, and so on for each bonus |
 
