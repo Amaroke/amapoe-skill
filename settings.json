@@ -1,18 +1,4 @@
 {
-  "waystones": {
-    "juicy": {
-      "alone": { "itemRarity": 50, "monsterRarity": 50, "packSize": 30, "monsterEffectiveness": 40 },
-      "together": { "itemRarity": 40, "monsterRarity": 40, "packSize": 20, "monsterEffectiveness": 30 }
-    }
-  },
-  "tablets": {
-    "item rarity, 10 or more": "1[0-2]% increased rarity of items f",
-    "monster rarity, 18 or more": "(1[89]|20)% increased monster r",
-    "rare monsters, 30 or more": "3.% increased number of rare m",
-    "magic monsters, 35 or more": "(3[5-9]|40)% increased magic m",
-    "pack size, 6 or more": "[67]% increased pack size in",
-    "effectiveness, 13 or more": "have 1[3-5]% increased eff"
-  },
   "filter": {
     "name": "Amapoe",
     "goldMinimum": 500,
