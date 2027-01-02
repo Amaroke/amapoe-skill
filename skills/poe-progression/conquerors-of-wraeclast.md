@@ -1,6 +1,6 @@
 # Goals of Conquerors of Wraeclast
 
-Read on 2026-12-30, patch 1.0.1 Hotfix 8. `?` marks what a single source, an old guide or conflicting sources say.
+Read on 2027-01-02, patch 1.0.1 Hotfix 10. `?` marks what a single source, an old guide or conflicting sources say.
 
 ## Order
 
@@ -75,14 +75,14 @@ The goal is every point of each tree. The game shows the exact totals.
 | Tree | Quest | Points |
 | --- | --- | --- |
 | Main, 70 or 75 points `?` | Legacy of the Precursors, Cataclysm's Wake | Precursor Fortress maps, Crystalline Cores of Knowledge, Arbiter of Divinity |
-| Abyss | Abyssal Power | Maps near the Well of Souls, Vessel of Kulemak |
-| Breach | Keepers of the Flame | Maps near the Monastery of the Keepers, Xesht |
-| Ritual | Legacy of the Maji | Maps near Caer Tarth, The Bodach, The King in the Mists |
-| Delirium | Strange Reflection | Maps near Withered Willow, The Raven Trickster |
+| Abyss, 35 `?` | Abyssal Power | Maps near the Well of Souls, Lightless Books, Vessel of Kulemak with Kulemak's Invitation from Tasgul or Vandroth |
+| Breach, 32 `?` | Keepers of the Flame | Maps near the Monastery of the Keepers, Otherworldly Books, Xesht with a Breachlord Sac from Tul and Esh |
+| Ritual, 34 or 36 `?` | Legacy of the Maji | Maps near Caer Tarth, Ritualistic Books, The Bodach with 5 Effigy Pieces, The King in the Mists with An Audience with the King |
+| Delirium, 31 `?` | Strange Reflection | Maps near Withered Willow, Deranging Books, The Raven Trickster with the Raven's Reflection of a Simulacrum |
 | Expedition | The Grand Expedition | Expedition bosses, Ruins of Kingsmarch |
-| Temple | None found | Maps near the Vaal Ruins, its pinnacle boss |
+| Temple, 36 `?` | None found | Maps near the Vaal Ruins, Atziri at the end of her Temple |
 
-The Books of Knowledge of each mechanic also give points of its tree.
+A marked map gives 1 point `?`, the pinnacle boss of a tree 3 and a Book of Knowledge 2. Abyss, Breach, Ritual and Delirium have four books each, none is known for Temple. No source says whether a second kill of the same boss gives points.
 
 ## Sources
 
@@ -99,6 +99,8 @@ The Books of Knowledge of each mechanic also give points of its tree.
 - [PoE2DB, quests](https://poe2db.tw/us/Quest)
 - [Maxroll, Atlas](https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping)
 - [AllThings, Atlas](https://allthings.how/path-of-exile-2-atlas-endgame-guide/)
+- [AllThings, Breach tree](https://allthings.how/path-of-exile-2-breach-atlas-tree/)
+- [FragManSaul, 1.0.1 Hotfix 10](https://fragmansaul.com/2027/01/02/poe2-1-0-1-hotfix-10-patch-notes-headlines/)
 - [Vulkk, Doryani's Science](https://vulkk.com/2026/06/17/path-of-exile-2-atlas-masters-doryanis-science/)
 - [Games Horizon, Immured Fury](https://gameshorizon.com/guides/path-of-exile-2-how-to-reach-immured-fury/)
 - [Gamerblurb, Loreweave](https://gamerblurb.com/articles/poe-2-loreweave-how-to-get-it-and-which-ring-mods-matter)
