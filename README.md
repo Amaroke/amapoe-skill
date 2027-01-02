@@ -4,7 +4,7 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 | Command | What it does |
 | --- | --- |
-| `/amapoe:poe-filter` | Updates [Kalandra](https://github.com/davidcristian/Kalandra) from GitHub, its settings, your waystone and tablet searches and your loot filter |
+| `/amapoe:poe-filter` | Updates [Kalandra](https://github.com/davidcristian/Kalandra) from GitHub, its settings, your waystone searches and your loot filter |
 | `/amapoe:poe-build` | Compares your character with its best in slot target, then gives at most three free changes and three purchases, with a trade search |
 | `/amapoe:poe-progression` | Lists everything you have left to finish: permanent bonuses, quests, hidden quests, league challenges, Atlas trees, bosses and achievements |
 | `/amapoe:poe-bis` | Designs the best in slot piece of each slot, which you validate one by one |
@@ -23,7 +23,7 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 Ready to click in Kalandra:
 
-- **Good Breach Waystones**, **Juicy Breach Waystones**, **Good Breach Tablets** and **Juicy Breach Tablets**: what to play for [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
+- **Good Breach Waystones** and **Juicy Breach Waystones**: what to play for [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
 
 The template is in [Search template](#search-template).
 
@@ -85,10 +85,10 @@ Your settings always win over what you changed inside Kalandra, except for the s
 
 ## Limits
 
-- The waystone minimums and the Good ones are a choice, the Juicy tablet ones come from the guide.
+- The minimums are a choice, lower than those of the guide.
 - The searches only look at the bonuses of a waystone: check its mods yourself before you play it.
 - Prices of rare items are never estimated, and the trade site is never queried.
-- The searches are tested on sample waystone and tablet texts, not by the game itself.
+- The searches are tested on sample waystone texts, not by the game itself.
 
 ## Search template
 
@@ -112,24 +112,6 @@ Item Rarity of 30% or more and Monster Effectiveness of 20% or more.
 "er 1[56]\)" "le: 0" "m rarity: \+([3-9].|1..)%" "iveness: \+([2-9].|1..)%"
 ```
 
-### 3. Good Breach Tablets
-
-- Breach Tablets: Unstable Breaches spawn 2 additional Rare Monsters when Stabilised, with one of these mods: Monster Effectiveness, Effectiveness of Rare Breach Monsters, Rarity of Items, additional random Modifier.
-- Wraeclast Besieged: 3 additional Rare Monsters or more.
-
-```text
-"spawn [2-5] additional rare" "wn [3-5] a|rs have 1.% i|ss of rare|y of items f|random m"
-```
-
-### 4. Juicy Breach Tablets
-
-- Breach Tablets: the same mod, with two of the four others. Each of the last four groups leaves one of them out, which means two of the four.
-- Wraeclast Besieged: 5 additional Rare Monsters.
-
-```text
-"spawn [25] additional rare" "wn 5|rs have 1.% i|ss of rare|y of items f" "wn 5|rs have 1.% i|ss of rare|random m" "wn 5|rs have 1.% i|y of items f|random m" "wn 5|ss of rare|y of items f|random m"
-```
-
 ### Pieces
 
 | Piece | Meaning |
@@ -137,11 +119,6 @@ Item Rarity of 30% or more and Monster Effectiveness of 20% or more.
 | `er 1[56]\)` | tier 15 or 16 |
 | `le: 0` | 0 revives, so six mods |
 | `m rarity: \+([3-9].\|1..)%` | Item Rarity of 30% or more, and so on for each bonus |
-| `wn 5` | Unstable Breaches spawn 5 additional Rare Monsters |
-| `rs have 1.% i` | Monster Effectiveness |
-| `ss of rare` | Effectiveness of Rare Breach Monsters |
-| `y of items f` | Rarity of Items found |
-| `random m` | additional random Modifier |
 
 A space between two groups means AND, `|` means OR.
 
@@ -158,7 +135,7 @@ The simulator tests need Path of Building, downloaded on the first run.
 - [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2) for the loot filter, MIT license
 - [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) for the simulator and the game data, MIT license
 - [poe.ninja](https://poe.ninja) for characters, builds and prices
-- [poe2db](https://poe2db.tw) for the waystone and tablet mods
+- [poe2db](https://poe2db.tw) for the waystone mods
 - [Kalandra](https://github.com/davidcristian/Kalandra) for the overlay
 
 This project is under the [MIT license](LICENSE). It is not affiliated with or endorsed by Grinding Gear Games.
