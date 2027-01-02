@@ -20,8 +20,8 @@ The loot filter is read again at each run, nothing to install:
 | Loot filter | NeverSink |
 | Wording of the mods | poe2db, copied in `lib/mods.json`, to update after a patch |
 
-- Good Breach and Juicy Breach follow https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy
-- Each search finds waystones and tablets together, and a Juicy item is also Good. Only the bonuses of a waystone count, never its mods: dangerous mods are ignored.
+- The Good and Juicy searches, for waystones and for tablets, follow https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy
+- A Juicy item is also Good. Only the bonuses of a waystone count, never its mods: dangerous mods are ignored.
 - After a patch, in the plugin's Git repo, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones.
 
 ## Settings

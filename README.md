@@ -23,9 +23,9 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 Ready to click in Kalandra:
 
-- **Good Breach** and **Juicy Breach**: the waystones and tablets of [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
+- **Good Breach Waystones**, **Juicy Breach Waystones**, **Good Breach Tablets** and **Juicy Breach Tablets**: what to play for [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
 
-Each search finds waystones and tablets together. The template is in [Search template](#search-template).
+The template is in [Search template](#search-template).
 
 ### Loot filter
 
@@ -94,26 +94,40 @@ Your settings always win over what you changed inside Kalandra, except for the s
 
 The script reads the searches in this section.
 
-English game client, 250 characters at most each. The section name becomes the search name in Kalandra. Each search finds both the waystones and the tablets of the strategy, and a Juicy item is also Good. The waystones are of tier 15 or 16, with six mods.
+English game client, 250 characters at most each. The section name becomes the search name in Kalandra. A Juicy item is also Good. The waystones are of tier 15 or 16, with six mods.
 
-### 1. Good Breach
+### 1. Good Breach Waystones
 
-- Waystones: Item Rarity of 30% or more and Monster Effectiveness of 10% or more.
+Item Rarity of 30% or more and Monster Effectiveness of 10% or more.
+
+```text
+"er 1[56]\)" "le: 0" "m rarity: \+([3-9].|1..)%" "iveness: \+([1-9].|1..)%"
+```
+
+### 2. Juicy Breach Waystones
+
+Item Rarity of 50% or more and Monster Effectiveness of 20% or more, the target of the guide.
+
+```text
+"er 1[56]\)" "le: 0" "m rarity: \+([5-9].|1..)%" "iveness: \+([2-9].|1..)%"
+```
+
+### 3. Good Breach Tablets
+
 - Breach Tablets: Unstable Breaches spawn 2 additional Rare Monsters when Stabilised, with one of these mods: Monster Effectiveness, Effectiveness of Rare Breach Monsters, Rarity of Items, additional random Modifier.
 - Wraeclast Besieged: 3 additional Rare Monsters or more.
 
 ```text
-"er 1[56]\)|wn [2-5] a" "le: 0|wn [2-5] a" "m rarity: .(1.|[3-9]).%|wn [2-5] a" "iveness: .[1-9]\d|wn [2-5] a" "le:|wn [3-5] a|rs have 1.%|re b|ms f|ndom"
+"spawn [2-5] additional rare" "wn [3-5] a|rs have 1.% i|ss of rare|y of items f|random m"
 ```
 
-### 2. Juicy Breach
+### 4. Juicy Breach Tablets
 
-- Waystones: Item Rarity of 50% or more and Monster Effectiveness of 20% or more, the target of the guide.
 - Breach Tablets: the same mod, with two of the four others. Each of the last four groups leaves one of them out, which means two of the four.
 - Wraeclast Besieged: 5 additional Rare Monsters.
 
 ```text
-"er 1[56]\)|wn [25] a" "le: 0|wn [25] a" "m rarity: .(1.|[5-9]).%|wn [25] a" "iveness: .(1.|[2-9]).%|wn [25] a" "le:|wn 5|rs have 1.%|re b|ms f" "le:|wn 5|rs have 1.%|re b|ndom" "le:|wn 5|rs have 1.%|ms f|ndom" "le:|wn 5|re b|ms f|ndom"
+"spawn [25] additional rare" "wn 5|rs have 1.% i|ss of rare|y of items f" "wn 5|rs have 1.% i|ss of rare|random m" "wn 5|rs have 1.% i|y of items f|random m" "wn 5|ss of rare|y of items f|random m"
 ```
 
 ### Pieces
@@ -122,12 +136,12 @@ English game client, 250 characters at most each. The section name becomes the s
 | --- | --- |
 | `er 1[56]\)` | tier 15 or 16 |
 | `le: 0` | 0 revives, so six mods |
-| `le:` | any waystone |
-| `wn [25] a` | Unstable Breaches spawn 2 or 5 additional Rare Monsters |
-| `rs have 1.%` | Monster Effectiveness |
-| `re b` | Effectiveness of Rare Breach Monsters |
-| `ms f` | Rarity of Items found |
-| `ndom` | additional random Modifier |
+| `m rarity: \+([5-9].\|1..)%` | Item Rarity of 50% or more, and so on for each bonus |
+| `wn 5` | Unstable Breaches spawn 5 additional Rare Monsters |
+| `rs have 1.% i` | Monster Effectiveness |
+| `ss of rare` | Effectiveness of Rare Breach Monsters |
+| `y of items f` | Rarity of Items found |
+| `random m` | additional random Modifier |
 
 A space between two groups means AND, `|` means OR.
 
