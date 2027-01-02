@@ -8,7 +8,7 @@ Claude Code plugin for Path of Exile 2. The game client is in English: keep item
 - `skills/`: `poe-filter` (searches, Kalandra, loot filter), `poe-build` (next upgrades towards the target) and `poe-progression` (quests, challenges, Atlas trees, one file per league).
 - `shared/`: what the skills share, folders, commands and new characters.
 - `skills/poe-bis/`: designs the target, only started by the player.
-- `lib/`: all the code. `config.js` previews and applies the filters, `simulate.js` runs Path of Building and `target.js` compares a character with its target.
+- `lib/`: all the code. `config.js` previews and applies the filters, `kalandra-update.js` updates Kalandra from GitHub, `simulate.js` runs Path of Building and `target.js` compares a character with its target.
 - `settings.json`: public defaults.
 - `README.md`: also the search template, read by `lib/searches.js`: keep the format of its numbered sections.
 - `~/amapoe`: personal files, outside the repo: `settings.local.json`, `characters/<name>/` and `data/`. `lib/home.js` gives the path.

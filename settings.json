@@ -33,6 +33,7 @@
     "ritualPrices": true,
     "alternativePricing": false
   },
+  "kalandraChannel": "stable",
   "priceKey": "F6",
   "modsKey": "F7",
   "widgets": {
