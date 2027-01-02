@@ -23,11 +23,10 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 Ready to click in Kalandra:
 
-- **Waystones**: Juicy, about the best quarter of the 6-mod waystones, from their bonuses only. Dangerous mods are ignored.
-- **Tablets**: Juicy Tablets, for a good roll of a stat of the map, never for a mechanic.
-- **Breach Farm**: the waystones and the Breach Tablets of [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
+- **Good Breach** and **Juicy Breach**: the waystones and tablets of [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
+- **Good Wraeclast** and **Juicy Wraeclast**: those of [Maxroll's castle rushing](https://maxroll.gg/poe2/currency/conquerors-of-wraeclast-castle-rushing).
 
-The template is in [Search template](#search-template), and the minimums are in the settings.
+Each search finds waystones and tablets together. The template is in [Search template](#search-template).
 
 ### Loot filter
 
@@ -78,7 +77,7 @@ Your files are in `amapoe`, in your user folder, or in the folder given by the `
 
 | File | Content | Place |
 | --- | --- | --- |
-| [settings.json](settings.json) | Defaults: waystone bonuses, tablet stats, sounds, shown and hidden items, gold threshold, overlay options | plugin |
+| [settings.json](settings.json) | Defaults: sounds, shown and hidden items, gold threshold, overlay options | plugin |
 | `settings.local.json` | Your character, account and league, plus any default you want to override | `amapoe` |
 | `characters/<name>/` | Your profile, your target, your stats and advice history | `amapoe` |
 | `data/` | Affixes, bases, runes and passives downloaded from Path of Building | `amapoe` |
@@ -87,68 +86,68 @@ Your settings always win over what you changed inside Kalandra, except for the s
 
 ## Limits
 
-- The rolls that make a tablet Juicy are a choice, in the settings.
-- Juicy only looks at the bonuses of a waystone: check its mods yourself before you play it.
+- The Good minimums are a choice, the Juicy ones come from the guides.
+- The searches only look at the bonuses of a waystone: check its mods yourself before you play it.
 - Prices of rare items are never estimated, and the trade site is never queried.
-- The Juicy share comes from a draw of six mods with equal chances: the real odds are not published.
 - The searches are tested on sample waystone and tablet texts, not by the game itself.
 
 ## Search template
 
 The script reads the searches in this section.
 
-English game client, 250 characters at most each. The section name becomes the search name in Kalandra.
+English game client, 250 characters at most each. The section name becomes the search name in Kalandra. Each search finds both the waystones and the tablets of its strategy, and a Juicy item is also Good. The waystones are of tier 15 or 16, with six mods.
 
-The script fills the braces: `{juicyRarity}` and `{juicyMonsters}` with the big bonuses, `{juicyTablet}` with the tablet stats.
+### 1. Good Breach
 
-### 1. Juicy
-
-Tier 15 or 16 waystones, corrupted or not, with one bonus that reaches its minimum in `waystones.juicy.alone`, or a rarity and a pack size or effectiveness that both reach theirs in `waystones.juicy.together`. Their mods are not checked.
-
-Action: play with your best tablets.
+- Waystones: Item Rarity of 30% or more and Monster Effectiveness of 10% or more.
+- Breach Tablets: Unstable Breaches spawn 2 additional Rare Monsters when Stabilised, with one of these mods: Monster Effectiveness, Effectiveness of Rare Breach Monsters, Rarity of Items, additional random Modifier.
+- Wraeclast Besieged: 3 additional Rare Monsters or more.
 
 ```text
-"er 1[56]\)" "{juicyRarity}" "{juicyMonsters}"
+"er 1[56]\)|wn [2-5] a" "le: 0|wn [2-5] a" "m rarity: .(1.|[3-9]).%|wn [2-5] a" "iveness: .[1-9]\d|wn [2-5] a" "le:|wn [3-5] a|rs have 1.%|re b|ms f|ndom"
 ```
 
-### 2. Juicy Tablets
+### 2. Juicy Breach
 
-Rares with a good roll of a stat in `tablets`.
-
-Action: play on Juicy waystones.
+- Waystones: Item Rarity of 50% or more and Monster Effectiveness of 20% or more, the target of the guide.
+- Breach Tablets: the same mod, with two of the four others. Each of the last four groups leaves one of them out, which means two of the four.
+- Wraeclast Besieged: 5 additional Rare Monsters.
 
 ```text
-"tablet" "y: r" "{juicyTablet}"
+"er 1[56]\)|wn [25] a" "le: 0|wn [25] a" "m rarity: .(1.|[5-9]).%|wn [25] a" "iveness: .(1.|[2-9]).%|wn [25] a" "le:|wn 5|rs have 1.%|re b|ms f" "le:|wn 5|rs have 1.%|re b|ndom" "le:|wn 5|rs have 1.%|ms f|ndom" "le:|wn 5|re b|ms f|ndom"
 ```
 
-### 3. Breach Farm Waystones
+### 3. Good Wraeclast
 
-Tier 15 waystones with six mods, Item Rarity of 50% or more and Monster Effectiveness of 20% or more, corrupted or not.
-
-Action: play in Faridun Cities, then in Desert maps.
+- Waystones: any with six mods.
+- Irradiated Tablets: increased Quantity of Waystones found in Map.
 
 ```text
-"er 15\)" "le: 0" "m rarity: \+([5-9].|1..)%" "iveness: \+([2-9].|1..)%"
+"er 1[56]\)|irradiated" "le: 0|y of waystones f"
 ```
 
-### 4. Breach Farm Tablets
+### 4. Juicy Wraeclast
 
-Breach Tablets whose Unstable Breaches spawn 2 additional Rare Monsters when Stabilised, with at least two of these mods: Monster Effectiveness, Effectiveness of Rare Breach Monsters, Rarity of Items, additional random Modifier. Each group of three contains at least one of them, which means two of the four.
-
-Action: play on Breach Farm waystones.
+- Waystones: the same, corrupted.
+- Irradiated Tablets: the same mod, with Monster Effectiveness.
 
 ```text
-"spawn 2 additional rare" "rs have 1.% i|ss of rare|y of items f" "rs have 1.% i|ss of rare|random m" "rs have 1.% i|y of items f|random m" "ss of rare|y of items f|random m"
+"er 1[56]\)|irradiated" "le: 0|y of waystones f" "er 1[56]\)|rs have 1.% i" "corrupted|irradiated"
 ```
 
-### Waystone pieces
+### Pieces
 
 | Piece | Meaning |
 | --- | --- |
 | `er 1[56]\)` | tier 15 or 16 |
 | `le: 0` | 0 revives, so six mods |
-| `y: r` | Rare |
-| `rarity: \+([5-9].\|1..)%` | Item Rarity or Monster Rarity of 50% or more, and so on for each bonus |
+| `le:` | any waystone |
+| `wn [25] a` | Unstable Breaches spawn 2 or 5 additional Rare Monsters |
+| `rs have 1.%` | Monster Effectiveness |
+| `re b` | Effectiveness of Rare Breach Monsters |
+| `ms f` | Rarity of Items found |
+| `ndom` | additional random Modifier |
+| `y of waystones f` | Quantity of Waystones found |
 
 A space between two groups means AND, `|` means OR.
 

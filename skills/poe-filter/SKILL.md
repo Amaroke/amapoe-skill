@@ -16,14 +16,13 @@ The loot filter is read again at each run, nothing to install:
 
 | Value | Source |
 | --- | --- |
-| Waystone bonuses | `waystones.juicy` in `settings.json`, a choice from the tier 15 values of poe2db |
-| Tablet stats | `tablets` in `settings.json`, a choice of good rolls among the ranges of poe2db |
+| Waystone and tablet searches | the section "Search template" of `README.md`, from two Maxroll guides |
 | Loot filter | NeverSink |
 | Wording of the mods | poe2db, copied in `lib/mods.json`, to update after a patch |
 
-- Juicy only looks at the bonuses of a waystone, never at its mods: dangerous mods are ignored.
-- `waystones.juicy` aims at about the best quarter of the 6-mod waystones, estimated by drawing six mods with equal chances: one bonus of `alone`, or a rarity and a pack size or effectiveness of `together`.
-- A rare tablet is Juicy with a good roll of one stat of the map. The mods of a mechanic never count.
+- Good Breach and Juicy Breach follow https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy
+- Good Wraeclast and Juicy Wraeclast follow https://maxroll.gg/poe2/currency/conquerors-of-wraeclast-castle-rushing
+- Each search finds waystones and tablets together, and a Juicy item is also Good. Only the bonuses of a waystone count, never its mods: dangerous mods are ignored.
 - After a patch, in the plugin's Git repo, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones.
 
 ## Settings
@@ -31,8 +30,6 @@ The loot filter is read again at each run, nothing to install:
 `settings.json` holds the public defaults, `settings.local.json` the personal ones, which win. A list replaces the default list.
 
 - `character`: poe.ninja link, in `settings.local.json` only.
-- `waystones`: `juicy.alone` and `juicy.together`, the minimum of each bonus in multiples of 10.
-- `tablets`: a name and the piece of text to search, with its minimum roll. `null` turns a stat off.
 - `filter`: filter name, gold minimum (`null` keeps the one of NeverSink), minimum level of Uncut Skill and Spirit Gems (`gemMinimum`), hidden currency, trial keys and uniques by base (`hidden`), items always shown (`shown`), and:
   - `allCurrency`: `false` starts from level 6 as it is, instead of showing every currency.
   - Sound volume from 0 to 300, the last one wins: currency by NeverSink tier (`tiers`), any type or rule (`sounds`), item (`volumes`). `null` turns a default off.
@@ -80,8 +77,7 @@ node lib/config.js
    `KALANDRA` and the filter name are `UP TO DATE`, `TO CHANGE` or `ERROR`.
 4. **Review the chosen parts only**, one after the other, each with its current values in a short table, then AskUserQuestion with "keep" as an option and your recommendation first. A precise change already given needs no question.
    - Loot filter: what is hidden, what is shown and the volumes, from the differences of step 9.
-   - Waystones: the minimums of `juicy.alone` and `juicy.together`.
-   - Tablets: the stats and their minimum roll.
+   - Waystones and tablets: the minimums and mods of each search, in the search template.
 5. **Change the settings** that the player chose, in the personal `settings.local.json`, which overrides any key of `settings.json`, never in the plugin folder nor in Kalandra's config, then preview again. Changing a default or the search template for everyone is done in the plugin's Git repo, with its tests. Kalandra's format comes from its code: https://github.com/davidcristian/Kalandra.
 6. **Ask for approval** when something is `TO CHANGE`, even if the player changed no setting. Show every change in plain words, with old and new values, then ask with AskUserQuestion. Point out a Kalandra setting that the player changed and that will be replaced, and that Kalandra will be closed and restarted if its section changes. Apply nothing without a clear yes. All up to date, or a no: go to step 9.
 7. **Apply** with the id after `PLAN` in the approved preview:
@@ -94,14 +90,14 @@ node lib/config.js --apply <id>
 8. **Publish**, only when `publish` is set and the filter there differs from the one of the game folder. Copy it over the `.filter` file of that clone, update the README when a choice changed, check that no account, character or poe.ninja link is in the diff, then commit and push. The yes of step 6 covers it when the question named the repo.
 9. **Always end with the summary**, in the user's language, of the three parts, even those that the player did not choose. Start with what changed, before and after, the version of Kalandra included, or say that nothing did, and name what was refused or is in `ERROR`. `THRESHOLD` and `MOVED` often come from a NeverSink update. Then:
    - **Loot filter**: what is different from NeverSink, from the command below. Group by effect for the player, with item names, in this order: hidden here, shown here and hidden by NeverSink with the volume, changed volume. Sum up a group of more than twenty items by family, with its exceptions.
-   - **Waystones**: the minimums that make a waystone Juicy, alone and together.
-   - **Tablets**: each stat that counts with its minimum roll, what is Juicy and what never counts.
+   - **Waystones**: the minimums of Good and Juicy, for Breach and Wraeclast.
+   - **Tablets**: the mods of Good and Juicy, for Breach and Wraeclast.
 
 ```bash
 node lib/config.js --differences
 ```
 
-   The minimums and the tablet stats are in `settings.json`, overridden by `settings.local.json`.
+   They are described in the search template.
 
 ## Guarantees
 
