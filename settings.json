@@ -30,13 +30,14 @@
     "language": "en",
     "readClientLog": true,
     "priceOverlay": true,
-    "ritualPrices": true,
-    "alternativePricing": false
+    "ritualPrices": true
   },
+  "kalandraChannel": "stable",
   "priceKey": "F6",
   "modsKey": "F7",
   "widgets": {
-    "stash-prices": { "enabled": true, "tabName": "kalandra", "searchBudget": 400, "trashThreshold": { "amount": 1, "currency": "chaos" } },
+    "stash-prices": { "enabled": true, "trashThreshold": { "amount": 1, "currency": "chaos" } },
+    "appraiser": { "enabled": true, "tabName": "kalandra", "searchBudget": 400 },
     "price-check": { "expeditionPrices": true, "suggestedPrice": true }
   }
 }

@@ -4,7 +4,7 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 
 | Command | What it does |
 | --- | --- |
-| `/amapoe:poe-filter` | Updates your waystone and tablet searches, the [Kalandra](https://github.com/davidcristian/Kalandra) overlay and your loot filter |
+| `/amapoe:poe-filter` | Updates [Kalandra](https://github.com/davidcristian/Kalandra) from GitHub, its settings, your waystone and tablet searches and your loot filter |
 | `/amapoe:poe-build` | Compares your character with its best in slot target, then gives at most three free changes and three purchases, with a trade search |
 | `/amapoe:poe-progression` | Lists everything you have left to finish: permanent bonuses, quests, hidden quests, league challenges, Atlas trees, bosses and achievements |
 | `/amapoe:poe-bis` | Designs the best in slot piece of each slot, which you validate one by one |
@@ -36,6 +36,8 @@ The filter starts from the strictest level of [NeverSink's filter](https://githu
 ### Nothing changes without your approval
 
 `/amapoe:poe-filter` first shows every change with its old and new value. It applies them only after you agree, and refuses if anything changed in between. Kalandra's config is backed up before each write.
+
+It also looks for a new version of Kalandra on GitHub, and installs it only after you agree and when the file has the SHA-256 that GitHub publishes. Set `kalandraChannel` to `prerelease` to also get the pre-releases.
 
 ## Requirements
 
