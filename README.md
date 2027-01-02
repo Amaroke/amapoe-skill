@@ -24,7 +24,6 @@ A [Claude Code](https://claude.com/claude-code) plugin for Path of Exile 2. Give
 Ready to click in Kalandra:
 
 - **Good Breach** and **Juicy Breach**: the waystones and tablets of [Maxroll's rare monster strategy](https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy).
-- **Good Wraeclast** and **Juicy Wraeclast**: those of [Maxroll's castle rushing](https://maxroll.gg/poe2/currency/conquerors-of-wraeclast-castle-rushing).
 
 Each search finds waystones and tablets together. The template is in [Search template](#search-template).
 
@@ -95,7 +94,7 @@ Your settings always win over what you changed inside Kalandra, except for the s
 
 The script reads the searches in this section.
 
-English game client, 250 characters at most each. The section name becomes the search name in Kalandra. Each search finds both the waystones and the tablets of its strategy, and a Juicy item is also Good. The waystones are of tier 15 or 16, with six mods.
+English game client, 250 characters at most each. The section name becomes the search name in Kalandra. Each search finds both the waystones and the tablets of the strategy, and a Juicy item is also Good. The waystones are of tier 15 or 16, with six mods.
 
 ### 1. Good Breach
 
@@ -117,24 +116,6 @@ English game client, 250 characters at most each. The section name becomes the s
 "er 1[56]\)|wn [25] a" "le: 0|wn [25] a" "m rarity: .(1.|[5-9]).%|wn [25] a" "iveness: .(1.|[2-9]).%|wn [25] a" "le:|wn 5|rs have 1.%|re b|ms f" "le:|wn 5|rs have 1.%|re b|ndom" "le:|wn 5|rs have 1.%|ms f|ndom" "le:|wn 5|re b|ms f|ndom"
 ```
 
-### 3. Good Wraeclast
-
-- Waystones: any with six mods.
-- Irradiated Tablets: increased Quantity of Waystones found in Map.
-
-```text
-"er 1[56]\)|irradiated" "le: 0|y of waystones f"
-```
-
-### 4. Juicy Wraeclast
-
-- Waystones: the same, corrupted.
-- Irradiated Tablets: the same mod, with Monster Effectiveness.
-
-```text
-"er 1[56]\)|irradiated" "le: 0|y of waystones f" "er 1[56]\)|rs have 1.% i" "corrupted|irradiated"
-```
-
 ### Pieces
 
 | Piece | Meaning |
@@ -147,7 +128,6 @@ English game client, 250 characters at most each. The section name becomes the s
 | `re b` | Effectiveness of Rare Breach Monsters |
 | `ms f` | Rarity of Items found |
 | `ndom` | additional random Modifier |
-| `y of waystones f` | Quantity of Waystones found |
 
 A space between two groups means AND, `|` means OR.
 

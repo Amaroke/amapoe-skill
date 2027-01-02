@@ -16,12 +16,11 @@ The loot filter is read again at each run, nothing to install:
 
 | Value | Source |
 | --- | --- |
-| Waystone and tablet searches | the section "Search template" of `README.md`, from two Maxroll guides |
+| Waystone and tablet searches | the section "Search template" of `README.md`, from a Maxroll guide |
 | Loot filter | NeverSink |
 | Wording of the mods | poe2db, copied in `lib/mods.json`, to update after a patch |
 
 - Good Breach and Juicy Breach follow https://maxroll.gg/poe2/currency/breach-rare-monster-farming-strategy
-- Good Wraeclast and Juicy Wraeclast follow https://maxroll.gg/poe2/currency/conquerors-of-wraeclast-castle-rushing
 - Each search finds waystones and tablets together, and a Juicy item is also Good. Only the bonuses of a waystone count, never its mods: dangerous mods are ignored.
 - After a patch, in the plugin's Git repo, compare `lib/mods.json` with the `Waystones_top_tier` mods of https://poe2db.tw/us/Waystones.
 
@@ -90,8 +89,8 @@ node lib/config.js --apply <id>
 8. **Publish**, only when `publish` is set and the filter there differs from the one of the game folder. Copy it over the `.filter` file of that clone, update the README when a choice changed, check that no account, character or poe.ninja link is in the diff, then commit and push. The yes of step 6 covers it when the question named the repo.
 9. **Always end with the summary**, in the user's language, of the three parts, even those that the player did not choose. Start with what changed, before and after, the version of Kalandra included, or say that nothing did, and name what was refused or is in `ERROR`. `THRESHOLD` and `MOVED` often come from a NeverSink update. Then:
    - **Loot filter**: what is different from NeverSink, from the command below. Group by effect for the player, with item names, in this order: hidden here, shown here and hidden by NeverSink with the volume, changed volume. Sum up a group of more than twenty items by family, with its exceptions.
-   - **Waystones**: the minimums of Good and Juicy, for Breach and Wraeclast.
-   - **Tablets**: the mods of Good and Juicy, for Breach and Wraeclast.
+   - **Waystones**: the minimums of Good Breach and Juicy Breach.
+   - **Tablets**: the mods of Good Breach and Juicy Breach.
 
 ```bash
 node lib/config.js --differences
