@@ -110,4 +110,4 @@ node lib/config.js --differences
 - If GitHub does not answer or NeverSink changes its format, the script shows an error and keeps the old filter.
 - The game's own config is never modified.
 
-The player must make the premium tab named in `tabName` public themselves, without prices on it.
+The player must make the premium tab named in `widgets.appraiser.tabName` public themselves, without prices on it. Kalandra compares the name with its case: when the tab has another name, write it in `settings.local.json`.
