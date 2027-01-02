@@ -98,18 +98,18 @@ English game client, 250 characters at most each. The section name becomes the s
 
 ### 1. Good Breach Waystones
 
-Item Rarity of 20% or more and Monster Effectiveness of 10% or more.
+Item Rarity of 30% or more and Monster Effectiveness of 10% or more.
 
 ```text
-"er 1[56]\)" "le: 0" "m rarity: \+([2-9].|1..)%" "iveness: \+([1-9].|1..)%"
+"er 1[56]\)" "le: 0" "m rarity: \+([3-9].|1..)%" "iveness: \+([1-9].|1..)%"
 ```
 
 ### 2. Juicy Breach Waystones
 
-Item Rarity of 30% or more and Monster Effectiveness of 20% or more.
+Item Rarity of 40% or more and Monster Effectiveness of 20% or more.
 
 ```text
-"er 1[56]\)" "le: 0" "m rarity: \+([3-9].|1..)%" "iveness: \+([2-9].|1..)%"
+"er 1[56]\)" "le: 0" "m rarity: \+([4-9].|1..)%" "iveness: \+([2-9].|1..)%"
 ```
 
 ### Pieces
@@ -118,7 +118,7 @@ Item Rarity of 30% or more and Monster Effectiveness of 20% or more.
 | --- | --- |
 | `er 1[56]\)` | tier 15 or 16 |
 | `le: 0` | 0 revives, so six mods |
-| `m rarity: \+([3-9].\|1..)%` | Item Rarity of 30% or more, and so on for each bonus |
+| `m rarity: \+([4-9].\|1..)%` | Item Rarity of 40% or more, and so on for each bonus |
 
 A space between two groups means AND, `|` means OR.
 
