@@ -85,7 +85,7 @@ Your settings always win over what you changed inside Kalandra, except for the s
 
 ## Limits
 
-- The Good minimums are a choice, the Juicy ones come from the guides.
+- The waystone minimums and the Good ones are a choice, the Juicy tablet ones come from the guide.
 - The searches only look at the bonuses of a waystone: check its mods yourself before you play it.
 - Prices of rare items are never estimated, and the trade site is never queried.
 - The searches are tested on sample waystone and tablet texts, not by the game itself.
@@ -98,18 +98,18 @@ English game client, 250 characters at most each. The section name becomes the s
 
 ### 1. Good Breach Waystones
 
-Item Rarity of 30% or more and Monster Effectiveness of 10% or more.
+Item Rarity of 20% or more and Monster Effectiveness of 10% or more.
 
 ```text
-"er 1[56]\)" "le: 0" "m rarity: \+([3-9].|1..)%" "iveness: \+([1-9].|1..)%"
+"er 1[56]\)" "le: 0" "m rarity: \+([2-9].|1..)%" "iveness: \+([1-9].|1..)%"
 ```
 
 ### 2. Juicy Breach Waystones
 
-Item Rarity of 50% or more and Monster Effectiveness of 20% or more, the target of the guide.
+Item Rarity of 30% or more and Monster Effectiveness of 20% or more.
 
 ```text
-"er 1[56]\)" "le: 0" "m rarity: \+([5-9].|1..)%" "iveness: \+([2-9].|1..)%"
+"er 1[56]\)" "le: 0" "m rarity: \+([3-9].|1..)%" "iveness: \+([2-9].|1..)%"
 ```
 
 ### 3. Good Breach Tablets
@@ -136,7 +136,7 @@ Item Rarity of 50% or more and Monster Effectiveness of 20% or more, the target 
 | --- | --- |
 | `er 1[56]\)` | tier 15 or 16 |
 | `le: 0` | 0 revives, so six mods |
-| `m rarity: \+([5-9].\|1..)%` | Item Rarity of 50% or more, and so on for each bonus |
+| `m rarity: \+([3-9].\|1..)%` | Item Rarity of 30% or more, and so on for each bonus |
 | `wn 5` | Unstable Breaches spawn 5 additional Rare Monsters |
 | `rs have 1.% i` | Monster Effectiveness |
 | `ss of rare` | Effectiveness of Rare Breach Monsters |
